@@ -13,7 +13,7 @@ There are two ways to install it. They produce the same result.
 | Way | Use it when |
 |---|---|
 | [Step-by-step commands](backup-instance-manual-setup.md) | You want to see and run every command yourself. The guide is self-contained: it needs nothing from this repository on the host |
-| `deploy/mirror-registry/install.sh` | You have the repository on the host and want one command. Edit `quay-virtual-repos.env` and `config.json` first, then run `./install.sh` as root. Safe to run again |
+| `deploy/podman-host/install.sh` | You have the repository on the host and want one command. Edit `quay-virtual-repos.env` and `config.json` first, then run `./install.sh` as root. Safe to run again |
 
 ## What ends up on the host
 

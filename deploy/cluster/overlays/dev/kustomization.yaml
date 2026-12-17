@@ -1,6 +1,5 @@
 ---
-# Small overlay for a test cluster: the proxy alone, two pods, no sync job and
-# no monitoring. Shows how to change values with patches and no edits to base.
+# Small overlay for a test cluster: the proxy alone, two pods, no monitoring. Shows how to change values with patches and no edits to base.
 #
 #   oc apply -k deploy/cluster/overlays/dev
 apiVersion: kustomize.config.k8s.io/v1beta1

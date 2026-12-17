@@ -16,24 +16,39 @@ All notable changes to this project are recorded here. The format follows
 - Release workflow: on a version tag, publishes both images to the GitHub
   container registry, signs them with cosign, attaches an SBOM and build
   provenance, and creates a GitHub release with static binaries.
-- `test/e2e/e2e.sh`: end-to-end test of the proxy and the sync job.
+- `test/e2e/e2e.sh`: end-to-end test of the proxy with a real registry.
 - `docs/examples/`: a minimal and a multi-version config; a minimal IDMS in
   `deploy/idms/`.
 - `docs/`: architecture with diagrams, configuration, installation on
-  OpenShift and on a podman host, sync, monitoring, operations, development
-  and release guides. Ten SVG diagrams in `docs/diagrams/`, drawn by
+  OpenShift and on a podman host, monitoring, operations, development
+  and release guides. Nine SVG diagrams in `docs/diagrams/`, drawn by
   `docs/diagrams/diagrams.py` (`make diagrams`).
 - `test/check-manifests.sh`: checks the manifest file rules.
 
+### Removed
+
+- **The registry sync job moved to its own project,
+  [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).** Gone from here:
+  `cmd/quay-virtual-repos-sync`, `internal/regsync`, the sync CronJob, the
+  `RegistrySyncFailed` and `RegistrySyncStale` alerts and `docs/sync.md`. The
+  tools image no longer carries the sync binary. In the new project the
+  binary is `quay-registry-sync`, `--vrepo-config` is `--proxy-config` and
+  `--namespaces` is `--orgs`.
+- `deploy/quay-setup/quay-org-setup.sh`: `quay-all-orgs-setup.sh` does the
+  same for one org or all of them.
+
 ### Changed
 
+- `deploy/mirror-registry` is now `deploy/podman-host`, which is what it
+  deploys to.
+
 - **`deploy/cluster` now follows the base and overlays layout.** The proxy is
-  `deploy/cluster/base`; the sync CronJob and the ServiceMonitor and alert
-  rules are opt-in components under `deploy/cluster/components/`;
-  `deploy/cluster/overlays/main` (proxy, sync, monitoring) and
+  `deploy/cluster/base`; the ServiceMonitor and alert rules are an opt-in
+  component under `deploy/cluster/components/`;
+  `deploy/cluster/overlays/main` (proxy, monitoring) and
   `deploy/cluster/overlays/dev` (proxy only, two pods) hold the site values.
   Inside each root, files sit at `<section>/<group>/<kind>/<kind>-<name>.yaml`.
-  `deploy/sync` is gone: apply an overlay instead of `oc apply -k deploy/sync`.
+  `deploy/sync` is gone (see "Removed").
 - **Nine objects were renamed so each name ends with its kind**:
   ServiceAccount `quay-virtual-repos-service-account`, ConfigMap
   `trusted-ca-config-map`, Service `quay-virtual-repos-service`, Route

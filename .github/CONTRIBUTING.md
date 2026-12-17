@@ -20,8 +20,7 @@ These are checked by CI, so a change that breaks one will not merge.
    downloads. `make deps-check` enforces it.
 2. **Never `latest`.** Every image, tool and action is pinned to an exact
    version or major version. `make manifests` rejects a `latest` tag.
-3. **Read-only.** The proxy never writes to a registry. The sync job only adds;
-   it never deletes and never replaces a tag unless explicitly told to.
+3. **Read-only.** The proxy never writes to a registry.
 4. **Manifest file rules.** Each YAML file holds one object, starts with `---`
    and ends with `...`. Under `deploy/cluster` (Kustomize) a file sits at
    `<root>/<section>/<group>/<kind>/<kind>-<name>.yaml`, for example
@@ -40,7 +39,7 @@ You need Go (the version in `go.mod`), `make`, and for the wider checks
 make help         # list every task
 make test         # unit tests with the race detector
 make lint         # gofmt, vet, standard-library check, shellcheck, manifests
-make e2e          # real registries + skopeo through the proxy, and the sync job
+make e2e          # a real registry + real skopeo through the proxy
 make check        # all of the above
 make image        # build the proxy image (needs access to the UBI base images)
 ```

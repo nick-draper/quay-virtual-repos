@@ -13,7 +13,7 @@ quay-virtual-repos --check-config --config docs/examples/multi-version.json
 ```
 
 The Kustomize overlays are in [`deploy/cluster/overlays/`](../../deploy/cluster/overlays/):
-`main` (proxy, sync job, monitoring) and `dev` (proxy only, two pods). Render
+`main` (proxy, monitoring) and `dev` (proxy only, two pods). Render
 one to see exactly what would be applied:
 
 ```bash

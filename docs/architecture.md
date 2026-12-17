@@ -39,12 +39,12 @@ One instance fronts exactly one registry. Production runs two instances of
 the same image and the IDMS lists both. An existing registry can stay as an
 optional third mirror while you migrate.
 
-![Production layout: main instance on the cluster, backup instance on the mirror registry host, sync job between the registries](diagrams/layout.svg)
+![Production layout: main instance on the cluster, backup instance on the mirror registry host, a sync job between the registries](diagrams/layout.svg)
 
 | | Main | Backup |
 |---|---|---|
 | Runs on | OpenShift, namespace `quay-virtual-repos` | mirror registry host, systemd + podman |
-| Deploy files | `deploy/cluster/` (Kustomize base, overlays, components) | `deploy/mirror-registry/` |
+| Deploy files | `deploy/cluster/` (Kustomize base, overlays, components) | `deploy/podman-host/` |
 | Upstream | cluster registry (Quay operator) | mirror registry |
 | TLS | Route (edge) | the proxy itself, with the host certificate |
 | Config change | edit the overlay's `config.json`, `oc apply -k` | edit `/etc/quay-virtual-repos/config.json` |
@@ -56,10 +56,12 @@ matters because the cluster registry's own images are pulled through this
 path.
 
 **Keep the two `config.json` files in step**: same virtual names, same org
-names. The sync job keeps the *images* aligned; the config files are yours.
+names. Keeping the *images* aligned is a separate job,
+[quay-registry-sync](https://github.com/nick-draper/quay-registry-sync), which can read the org list straight from
+the proxy config. The config files are yours.
 
 A single instance in front of a single registry also works. The second
-instance and the sync job are there for resilience.
+instance and the registry sync are there for resilience.
 
 ## How a pull is served
 
@@ -110,10 +112,8 @@ backup without waiting for timeouts.
 | Package | Role |
 |---|---|
 | `cmd/quay-virtual-repos` | flags, HTTP servers, TLS with certificate reload, graceful shutdown |
-| `cmd/quay-virtual-repos-sync` | sync job: flags, report, exit codes |
 | `internal/config` | config file parsing, validation and hot reload |
 | `internal/oci` | registry handler: lookup order, token exchange, redirects, streaming |
-| `internal/regsync` | registry compare and copy planning; runs skopeo |
 | `internal/metrics` | Prometheus text exporter |
 
 ## Design decisions
@@ -133,4 +133,4 @@ backup without waiting for timeouts.
 - Read-only. Mirror into the real orgs with oc-mirror.
 - One upstream registry per instance (by design: run one instance per registry).
 - `_catalog` isn't supported. Referrers return the first org's answer; they aren't merged.
-- The sync job does not create orgs and does not delete anything.
+- It does not copy images between registries. That is [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).

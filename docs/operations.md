@@ -14,7 +14,7 @@
 |---|---|---|
 | 1. Mirror | Create org `pipelines-1-20` on **both** registries with the read team, then `oc-mirror` 1.20 into the cluster registry | No |
 | 2. Publish | Add `"pipelines-1-20"` to the **front** of the list in **both** `config.json` files | No |
-| 3. Sync | Run the sync job by hand (the schedule is weekly); check its summary shows `failed: 0` | No |
+| 3. Sync | Copy the new org to the backup registry: run [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync) by hand and check its summary shows `failed: 0` (or mirror into the backup registry yourself) | No |
 | 4. Upgrade | CatalogSource → the 1.20 catalog (point it directly at a registry tag), Subscription → `pipelines-1.20`, approve the InstallPlan | No |
 | 5. Retire (soft) | Remove `"pipelines-1-19"` from both `config.json` files. Reversible. | No |
 | 6. Soak | Restart operator pods, run a PipelineRun, watch the metric below and pull events | No |

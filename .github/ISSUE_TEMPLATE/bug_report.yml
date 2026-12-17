@@ -21,8 +21,7 @@ body:
       label: Where does it run?
       options:
         - OpenShift (deploy/cluster)
-        - podman + systemd host (deploy/mirror-registry)
-        - Sync job (deploy/cluster/components/sync)
+        - podman + systemd host (deploy/podman-host)
         - Other
     validations:
       required: true

@@ -3,7 +3,7 @@
 # registry host (RHEL 8, podman 4.0). Run as root from this directory:
 #
 #   sudo -i
-#   cd .../deploy/mirror-registry
+#   cd .../deploy/podman-host
 #   ./install.sh
 #
 # Safe to run again: it replaces the config, certificate copy and unit, then

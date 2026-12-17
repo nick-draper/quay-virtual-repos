@@ -37,14 +37,3 @@ func TestParseRejectsBadConfig(t *testing.T) {
 		}
 	}
 }
-
-func TestNamespaces(t *testing.T) {
-	c, err := Parse([]byte(`{"upstream":"https://q","virtualRepos":{"x":["b","a"],"y":["a","c/sub"]}}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	got := c.Namespaces()
-	if len(got) != 3 || got[0] != "a" || got[1] != "b" || got[2] != "c" {
-		t.Fatalf("got %v", got)
-	}
-}

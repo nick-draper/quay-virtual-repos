@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # End-to-end test: real registries, the real proxy binary and real skopeo.
 #
-# Starts two throwaway registries (CNCF Distribution), pushes two small
-# generated images into two orgs, runs quay-virtual-repos in front of the
-# first registry and pulls through it, then runs quay-virtual-repos-sync from
-# the first registry to the second. Nothing is downloaded except the registry
-# image (when docker or podman is used to run it).
+# Starts a throwaway registry (CNCF Distribution), pushes two small generated
+# images into two orgs, runs quay-virtual-repos in front of it and pulls
+# through the proxy. Nothing is downloaded except the registry image (when
+# docker or podman is used to run it).
 #
 # Needs: bash, curl, skopeo, sha256sum, tar, and either
 #   - a container engine (docker or podman), or
@@ -14,8 +13,8 @@
 # Usage: make e2e        (builds ./bin first)
 #        BIN_DIR=./bin test/e2e/e2e.sh
 #
-# The registries here have no login, so this test proves routing, lookup
-# order, streaming, read-only behaviour and the sync job. Quay's token login
+# The registry here has no login, so this test proves routing, lookup
+# order, streaming and read-only behaviour. Quay's token login
 # is covered by the unit tests (a fake Quay) and by test/functional/smoke.sh
 # against a real Quay.
 set -uo pipefail
@@ -25,13 +24,11 @@ REGISTRY_IMAGE=${REGISTRY_IMAGE:-docker.io/library/registry:3.0.0}
 REGISTRY_BIN=${REGISTRY_BIN:-}
 ENGINE=${ENGINE:-}
 SRC_PORT=${SRC_PORT:-5001}
-DST_PORT=${DST_PORT:-5002}
 PROXY_PORT=${PROXY_PORT:-5080}
 ADMIN_PORT=${ADMIN_PORT:-5081}
 
 PROXY="$BIN_DIR/quay-virtual-repos"
-SYNC="$BIN_DIR/quay-virtual-repos-sync"
-[[ -x $PROXY && -x $SYNC ]] || { echo "build first: make build (looked in $BIN_DIR)"; exit 2; }
+[[ -x $PROXY ]] || { echo "build first: make build (looked in $BIN_DIR)"; exit 2; }
 for t in curl skopeo sha256sum tar; do
   command -v "$t" >/dev/null || { echo "missing tool: $t"; exit 2; }
 done
@@ -112,12 +109,11 @@ make_image() { # dir, text
 push() { skopeo copy -q --preserve-digests --dest-tls-verify=false "oci:$1" "docker://$2"; }
 digest_of() { skopeo inspect --tls-verify=false --creds e2e:e2e --format '{{.Digest}}' "docker://$1" 2>/dev/null; }
 
-SRC=127.0.0.1:$SRC_PORT DST=127.0.0.1:$DST_PORT VREPO=127.0.0.1:$PROXY_PORT ADMIN=127.0.0.1:$ADMIN_PORT
+SRC=127.0.0.1:$SRC_PORT VREPO=127.0.0.1:$PROXY_PORT ADMIN=127.0.0.1:$ADMIN_PORT
 ACCEPT='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json'
 
 echo "== Setup"
 start_registry src "$SRC_PORT" || { echo "source registry did not start"; exit 1; }
-start_registry dst "$DST_PORT" || { echo "destination registry did not start"; exit 1; }
 OLD_DIGEST=$(make_image "$WORK/img-old" "version one")
 NEW_DIGEST=$(make_image "$WORK/img-new" "version two")
 # team-old has 1.0 and stable; team-new has 2.0 and its own stable.
@@ -195,28 +191,6 @@ for _ in $(seq 1 40); do
   sleep 1
 done
 check "retiring an org takes effect without a restart" test "$reloaded" = 0
-
-echo "== Sync"
-cat > "$WORK/sync.json" <<JSON
-{ "upstream": "http://$SRC", "virtualRepos": { "apps": ["team-new", "team-old"] }, "streamBlobs": true, "allowAnonymous": false }
-JSON
-"$SYNC" --mode compare --insecure --source "http://$SRC" --dest "http://$DST" --vrepo-config "$WORK/sync.json" >"$WORK/sync1.log" 2>&1
-check "compare reports differences (exit 2)" test $? = 2
-"$SYNC" --mode sync --insecure --source "http://$SRC" --dest "http://$DST" --vrepo-config "$WORK/sync.json" \
-  --report "$WORK/report.json" >"$WORK/sync2.log" 2>&1
-rc=$?
-check "sync copies everything (exit 0)" test $rc = 0
-[[ $rc == 0 ]] || tail -20 "$WORK/sync2.log"
-check "digests are identical on the destination" test "$(digest_of "$DST/team-new/apps/demo:2.0")" = "$NEW_DIGEST"
-check "second org was copied too" test "$(digest_of "$DST/team-old/apps/demo:1.0")" = "$OLD_DIGEST"
-"$SYNC" --mode compare --insecure --source "http://$SRC" --dest "http://$DST" --vrepo-config "$WORK/sync.json" >"$WORK/sync3.log" 2>&1
-check "compare is clean after the sync (exit 0)" test $? = 0
-# A tag that points at different images on the two sides must be flagged and left alone.
-push "$WORK/img-old" "$DST/team-new/apps/demo:2.0" || bad "could not create the mismatch"
-"$SYNC" --mode sync --insecure --source "http://$SRC" --dest "http://$DST" --vrepo-config "$WORK/sync.json" >"$WORK/sync4.log" 2>&1
-check "tag mismatch fails the run (exit 3)" test $? = 3
-check "tag mismatch is logged" grep -q 'tag mismatch' "$WORK/sync4.log"
-check "mismatched tag is not replaced" test "$(digest_of "$DST/team-new/apps/demo:2.0")" = "$OLD_DIGEST"
 
 echo
 echo "passed: $PASS   failed: $FAIL"

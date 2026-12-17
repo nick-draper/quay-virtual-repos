@@ -72,8 +72,6 @@ The PrometheusRule in `deploy/cluster/components/monitoring/`:
 | `RegistryProxyServerErrors` | more than 5% of responses are 5xx |
 | `RegistryProxySheddingLoad` | the in-flight limit was hit and pulls were refused |
 | `RegistryProxyConfigRejected` | a config change was rejected (the last good one is still serving) |
-| `RegistrySyncFailed` | a sync run failed, including a tag mismatch |
-| `RegistrySyncStale` | no successful sync for 8 days |
 
 ## Dashboard (Perses)
 

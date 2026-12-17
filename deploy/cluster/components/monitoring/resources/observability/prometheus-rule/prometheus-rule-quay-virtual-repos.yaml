@@ -58,23 +58,4 @@ spec:
           annotations:
             summary: A change to quay-virtual-repos-config was rejected.
             description: The last good configuration is still active. Check the pod logs for the parse error.
-        - alert: RegistrySyncFailed
-          expr: kube_job_failed{namespace="quay-virtual-repos",job_name=~"quay-virtual-repos-sync-.*"} > 0
-          for: 5m
-          labels:
-            severity: warning
-          annotations:
-            summary: A registry sync run failed.
-            description: >-
-              The backup registry may be missing images, or a tag points at
-              different images on the two registries. Read the summary,
-              "copy failed" and "tag mismatch" lines in the job log. A tag
-              mismatch is never repaired by the job; decide which image is
-              right and fix the tag by hand.
-        - alert: RegistrySyncStale
-          expr: time() - kube_cronjob_status_last_successful_time{namespace="quay-virtual-repos",cronjob="quay-virtual-repos-sync"} > 691200
-          labels:
-            severity: warning
-          annotations:
-            summary: The weekly registry sync has not completed successfully for 8 days.
 ...

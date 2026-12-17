@@ -5,8 +5,8 @@ with the Kustomize layout in `deploy/cluster/`. Written for OpenShift 4.20.
 
 > **Status.** These manifests render with Kustomize and pass the checks in CI,
 > and the same image has run as the backup instance against Quay 3.12 with
-> cluster nodes pulling through it. The cluster deployment itself, the sync
-> CronJob and the monitoring objects have not yet been run on a live cluster.
+> cluster nodes pulling through it. The cluster deployment itself and the
+> monitoring objects have not yet been run on a live cluster.
 > Go step by step and check each result.
 
 ![Eight install steps](diagrams/install-openshift.svg)
@@ -23,7 +23,8 @@ with the Kustomize layout in `deploy/cluster/`. Written for OpenShift 4.20.
 
 ## 1. Images
 
-Two images: the proxy and the tools image (sync job, skopeo, smoke test).
+Two images: the proxy and the tools image (skopeo and the smoke test, for
+checking a deployment from inside the cluster).
 Either build them ([development guide](development.md#build)) or copy a
 release from the GitHub container registry, once a release has been tagged:
 
@@ -66,9 +67,8 @@ skopeo inspect docker://quay.apps.example.com/redhat-operators-4.20/SOME/REPO@sh
 ```
 deploy/cluster/
   base/                  the proxy, with example values
-  components/sync/       the sync CronJob (opt-in)
   components/monitoring/ ServiceMonitor and alert rules (opt-in)
-  overlays/main/         proxy + sync + monitoring: your values go here
+  overlays/main/         proxy + monitoring: your values go here
   overlays/dev/          proxy only, two pods
 ```
 
@@ -80,14 +80,11 @@ point its `resources:` at a release tag of this one.
 |---|---|
 | `generators/workload/config-map/config.json` | `upstream` (your Quay URL) and the `virtualRepos` map |
 | `patches/network/route/route-quay-virtual-repos.yaml` | `spec.host` |
-| `patches/workload/cron-job/cron-job-quay-virtual-repos-sync.yaml` | `SYNC_SOURCE` and `SYNC_DEST` |
-| `kustomization.yaml` | `images:` to where you put the two images, exact tags; remove a line under `components:` to leave the sync job or monitoring out |
+| `kustomization.yaml` | `images:` to where you put the proxy image, exact tag; remove the line under `components:` to leave monitoring out |
 
-Without a backup registry, remove `../../components/sync` and the CronJob
-patch line. Without user workload monitoring, remove
-`../../components/monitoring`.
+Without user workload monitoring, remove `../../components/monitoring`.
 
-Check the config, create the namespace and the two secrets, then apply:
+Check the config, create the namespace and the pull secret, then apply:
 
 ```bash
 OVERLAY=deploy/cluster/overlays/main
@@ -99,11 +96,6 @@ oc apply -f deploy/cluster/base/resources/cluster/namespace/namespace-quay-virtu
 oc create secret docker-registry mirror-registry-pull -n quay-virtual-repos \
   --docker-server=mirror.example.com:8443 \
   --docker-username='REPLACE' --docker-password='REPLACE'
-
-# only with the sync component: a read login for the source, a write login for the destination
-oc create secret generic quay-virtual-repos-sync-credentials -n quay-virtual-repos \
-  --from-literal=source-username='REPLACE' --from-literal=source-password='REPLACE' \
-  --from-literal=dest-username='REPLACE'   --from-literal=dest-password='REPLACE'
 
 oc kustomize $OVERLAY | less          # read what will be applied
 oc apply -k $OVERLAY
@@ -186,17 +178,19 @@ oc get mcp -w                # wait for UPDATED=True on every pool
 Then pull an image by its source name on a node, or start a pod that uses
 one, and look for the `request` line in the proxy log.
 
-## 7. Sync job (only with a backup registry)
+## 7. Backup registry (only with a backup instance)
 
-The CronJob was created in step 3 by the sync component. Run it once by hand
-rather than waiting for the weekly schedule:
+The backup instance can only serve what the backup registry holds, so the two
+registries must carry the same images under the same paths and digests. This
+project does not copy images. Use [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync), which runs
+as a CronJob beside the proxy and takes its org list from the proxy's config:
 
 ```bash
-oc create job -n quay-virtual-repos --from=cronjob/quay-virtual-repos-sync sync-first
-oc logs -n quay-virtual-repos -f job/sync-first
+# from a checkout of quay-registry-sync
+oc apply -k deploy/cluster/overlays/with-quay-virtual-repos
 ```
 
-Details and exit codes: [sync](sync.md).
+Its own guide covers the logins and the first run.
 
 ## 8. Monitoring
 

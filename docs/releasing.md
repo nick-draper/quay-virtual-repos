@@ -10,7 +10,7 @@ A release is made by pushing a version tag. The
 2. Set the new version in the places that carry it: `ARG APP_VERSION` in the
    `build/Containerfile`, `VERSION` in the `Makefile`, `newTag` in the
    `kustomization.yaml` files under `deploy/cluster`, `IMAGE` in
-   `deploy/mirror-registry/quay-virtual-repos.env`.
+   `deploy/podman-host/quay-virtual-repos.env`.
 3. In `CHANGELOG.md`, rename "Unreleased" to the new version with today's
    date, add a fresh empty "Unreleased" above it and update the links at the
    bottom.

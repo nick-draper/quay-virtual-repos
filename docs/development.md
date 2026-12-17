@@ -4,15 +4,13 @@
 
 ```
 cmd/quay-virtual-repos/   proxy: flags, HTTP servers, TLS, graceful shutdown
-cmd/quay-virtual-repos-sync/   sync job: flags, report, exit codes
 internal/config/           config file parsing, validation and hot reload
 internal/oci/              registry (v2) handler: lookup order, token exchange, streaming
-internal/regsync/          registry compare and copy planning; skopeo runner
 internal/metrics/          Prometheus text exporter (stdlib only)
 deploy/cluster/base/       MAIN instance: Deployment, Service, Route, PDB, HPA, NetworkPolicy
-deploy/cluster/components/ opt-in parts: sync (CronJob), monitoring (ServiceMonitor, alert rules)
-deploy/cluster/overlays/   main (proxy + sync + monitoring) and dev (proxy only, two pods): your values go here
-deploy/mirror-registry/    BACKUP instance: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
+deploy/cluster/components/ opt-in parts: monitoring (ServiceMonitor, alert rules)
+deploy/cluster/overlays/   main (proxy + monitoring) and dev (proxy only, two pods): your values go here
+deploy/podman-host/        BACKUP instance: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
 deploy/idms/               IDMS listing both instances by version-free paths
 deploy/monitoring/backup/  scrape the backup instance from the cluster (Service + Endpoints + ServiceMonitor)
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
@@ -33,7 +31,7 @@ make build        # both binaries into ./bin
 make test         # unit tests with the race detector
 make cover        # the same with a coverage report (coverage.html)
 make lint         # gofmt, vet, standard-library check, shellcheck, manifests
-make e2e          # real registries + skopeo through the proxy, and the sync job
+make e2e          # a real registry + real skopeo through the proxy
 make check        # lint + test + e2e: what CI runs, minus the image build
 make image        # proxy image;  make image-tools  for the tools image
 make dist         # static release binaries and SHA256SUMS into ./dist
@@ -51,8 +49,8 @@ script and the SVG together.
 
 | Level | What it proves | How |
 |---|---|---|
-| Unit | Lookup order, token exchange against a fake Quay, redirects, tag merging, read-only, hot reload, the 1.0.0 regression cases, sync planning | `make test` (also run inside every image build) |
-| End to end | The real binary in front of a real registry, pulled with real skopeo; hot reload; the sync job including a tag mismatch | `make e2e` ([`test/e2e/e2e.sh`](../test/e2e/e2e.sh)) |
+| Unit | Lookup order, token exchange against a fake Quay, redirects, tag merging, read-only, hot reload, the 1.0.0 regression cases, the metrics exporter | `make test` (also run inside every image build) |
+| End to end | The real binary in front of a real registry, pulled with real skopeo; hot reload | `make e2e` ([`test/e2e/e2e.sh`](../test/e2e/e2e.sh)) |
 | Functional | A **deployed** instance against its real Quay, including logins | [`test/functional/smoke.sh`](../test/functional/smoke.sh), or `vrepo-smoke` in the tools pod |
 | Load | Request latency and throughput, proxy compared with direct Quay | `test/load/pull.js` with k6 v2.4.0 |
 | Pull storm | Cold image pulls across nodes through the IDMS | `test/load/vrepo-pull-storm-job.yaml` (set parallelism to your worker count) |
@@ -98,12 +96,12 @@ Every image and toolchain is pinned to a specific version; nothing uses `latest`
 | Runtime image | `ubi9/ubi-minimal:9.9-1797315903` | `ARG UBI_MINIMAL_TAG` in `build/Containerfile` |
 | Tools image base | `ubi9/skopeo:9.9-1797341472` | `ARG SKOPEO_TAG` in `build/Containerfile` |
 | Go toolchain | `go1.27.4` (`GOTOOLCHAIN=local`, never downloads) | `toolchain` line in `go.mod` |
-| Release version | `1.0.0` | `ARG APP_VERSION` in `build/Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/mirror-registry/quay-virtual-repos.env` |
+| Release version | `1.0.0` | `ARG APP_VERSION` in `build/Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/podman-host/quay-virtual-repos.env` |
 
 | Image | Build target | Contents | Use |
 |---|---|---|---|
 | `quay-virtual-repos:1.0.0` | default (last stage) | proxy on `ubi-minimal` | both proxy instances |
-| `quay-virtual-repos-tools:1.0.0` | `--target tools` | proxy, `quay-virtual-repos-sync`, `skopeo`, `vrepo-smoke` | sync CronJob, tools pod |
+| `quay-virtual-repos-tools:1.0.0` | `--target tools` | proxy, `skopeo`, `vrepo-smoke` | tools pod |
 
 On the connected build server (`go vet` and all tests run inside the build, so
 a failing test stops it):

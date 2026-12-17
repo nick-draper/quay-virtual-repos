@@ -9,8 +9,7 @@
 **Virtual repositories for Red Hat Quay.** A small, read-only proxy that makes
 several Quay organisations look like one repository path, so an OpenShift
 ImageDigestMirrorSet never has to change when you mirror a new operator
-version. It also ships a job that keeps a main and a backup registry holding
-the same images.
+version.
 
 ![One virtual path in front of several Quay organisations](docs/diagrams/overview.svg)
 
@@ -42,11 +41,26 @@ With this proxy:
 | Observable | One JSON log line per call, Prometheus metrics, alert rules, a Perses dashboard |
 | No dependencies | Go standard library only; builds in a disconnected environment |
 
+## What is in the box
+
+| Part | What it is | Needed? |
+|---|---|---|
+| The proxy | One small Go binary and its image | Yes, this is the product |
+| OpenShift deployment | Kustomize base and overlays for the main instance | To run it on a cluster |
+| Podman host deployment | systemd unit and install script for a second instance beside a mirror registry | Only for a backup instance |
+| IDMS examples | Mirror sets that name virtual paths | To point nodes at it |
+| Monitoring | Call log, Prometheus metrics, alert rules, an untested Perses dashboard | Optional |
+| Tools image and tests | skopeo, a smoke test for a deployed instance, load tests | Optional |
+| Quay team setup script | Creates a read team in every org through the Quay API | Optional helper |
+
+Copying images between a main and a backup registry is a separate project:
+[quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).
+
 ## Quick start
 
-See it work on a laptop, with no Quay and no cluster. This starts two
-throwaway registries, pushes two small images into two orgs, pulls them
-through the proxy and runs the sync job (needs Go, skopeo and docker or
+See it work on a laptop, with no Quay and no cluster. This starts a
+throwaway registry, pushes two small images into two orgs and pulls them
+through the proxy (needs Go, skopeo and docker or
 podman):
 
 ```bash
@@ -84,8 +98,7 @@ skopeo inspect --tls-verify=false --creds 'USER:PASSWORD' \
 | Where | Guide | Files |
 |---|---|---|
 | OpenShift (main instance) | [docs/install-openshift.md](docs/install-openshift.md) | [`deploy/cluster/`](deploy/cluster/): Kustomize `base/`, `overlays/main` and `overlays/dev`, `components/` |
-| RHEL host with podman (backup instance) | [docs/install-podman-host.md](docs/install-podman-host.md) | [`deploy/mirror-registry/`](deploy/mirror-registry/) |
-| Sync job | [docs/sync.md](docs/sync.md) | [`deploy/cluster/components/sync/`](deploy/cluster/components/sync/) |
+| RHEL host with podman (backup instance) | [docs/install-podman-host.md](docs/install-podman-host.md) | [`deploy/podman-host/`](deploy/podman-host/) |
 | Mirror list | [docs/install-openshift.md, step 6](docs/install-openshift.md#6-idms) | [`deploy/idms/`](deploy/idms/) |
 | Monitoring | [docs/monitoring.md](docs/monitoring.md) | [`deploy/cluster/components/monitoring/`](deploy/cluster/components/monitoring/), [`deploy/monitoring/`](deploy/monitoring/) |
 
@@ -95,7 +108,7 @@ signed, with an SBOM and build provenance
 
 ```
 ghcr.io/nick-draper/quay-virtual-repos:1.0.0          the proxy
-ghcr.io/nick-draper/quay-virtual-repos-tools:1.0.0    sync job, skopeo, smoke test
+ghcr.io/nick-draper/quay-virtual-repos-tools:1.0.0    skopeo and the smoke test, for checking a deployment
 ```
 
 Every image, tool and action in this repository is pinned to a version;
@@ -107,9 +120,8 @@ nothing uses `latest`.
 |---|---|
 | [Architecture](docs/architecture.md) | What it is, how a pull is served, failure behaviour, design decisions. Diagrams |
 | [Configuration](docs/configuration.md) | `config.json`, name resolution, flags, logins and permissions |
-| [Install on OpenShift](docs/install-openshift.md) | Main instance, pull secret, IDMS, sync job, monitoring |
+| [Install on OpenShift](docs/install-openshift.md) | Main instance, pull secret, IDMS, monitoring |
 | [Install on a podman host](docs/install-podman-host.md) | Backup instance beside a mirror registry |
-| [Registry sync](docs/sync.md) | Keeping two registries in step, exit codes |
 | [Monitoring](docs/monitoring.md) | Call log, metrics, alerts, dashboard, queries |
 | [Operations](docs/operations.md) | Add or retire a version, upgrade, troubleshooting |
 | [Development](docs/development.md) | Layout, build, tests |
@@ -119,10 +131,10 @@ nothing uses `latest`.
 ## Repository layout
 
 ```
-cmd/            the proxy and the sync job (entry points)
-internal/       config, registry handler, sync logic, metrics
+cmd/            the proxy (entry point)
+internal/       config, registry handler, metrics
 build/          Containerfile for the two images, base image tag check
-deploy/         cluster (Kustomize base, overlays, components), mirror-registry host, idms,
+deploy/         cluster (Kustomize base, overlays, components), podman-host, idms,
                 monitoring, tools, quay-setup (team setup through the Quay API)
 docs/           guides with diagrams, example configs
 test/           end-to-end, functional smoke, load and pull-storm tests, manifest check
@@ -137,7 +149,7 @@ Version 1.0.0.
 |---|---|
 | Proxy | Unit tests with the race detector and an end-to-end test against real registries run in CI |
 | Backup instance (systemd + podman) | Has run on RHEL 8.6 with podman 4.0.2 against Quay 3.12, with cluster nodes pulling through it |
-| Cluster deployment, sync CronJob | Render with Kustomize and pass the manifest checks; not yet run on a live cluster |
+| Cluster deployment | Renders with Kustomize and passes the manifest checks; not yet run on a live cluster |
 | Perses dashboard, backup scrape | Syntax-checked only; not yet run on a live cluster |
 
 Treat the parts marked "not yet run" as untested and go step by step.

@@ -67,7 +67,7 @@ jobs:
           cache: false
       - name: Make sure skopeo is present
         run: command -v skopeo || (sudo apt-get update && sudo apt-get install -y skopeo)
-      - name: Real registries, skopeo through the proxy, and the sync job
+      - name: A real registry and real skopeo through the proxy
         run: make e2e ENGINE=docker
 
   image:
@@ -101,7 +101,7 @@ jobs:
           got=$(docker run --rm quay-virtual-repos:ci --version)
           echo "proxy image says: $got"
           grep -q "$want" <<<"$got"
-          docker run --rm quay-virtual-repos-tools:ci quay-virtual-repos-sync --version
+          docker run --rm quay-virtual-repos-tools:ci quay-virtual-repos --version
           docker run --rm quay-virtual-repos-tools:ci skopeo --version
           # Runs as a non-root user.
           test "$(docker inspect -f '{{.Config.User}}' quay-virtual-repos:ci)" = 1001

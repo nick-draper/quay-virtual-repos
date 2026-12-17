@@ -97,24 +97,6 @@ func Parse(data []byte) (*Config, error) {
 	return &c, nil
 }
 
-// Namespaces returns every real Quay namespace named in the config, sorted.
-// The registry sync job uses it so the two registries stay aligned with
-// whatever the proxy serves.
-func (c *Config) Namespaces() []string {
-	set := map[string]struct{}{}
-	for _, orgs := range c.VirtualRepos {
-		for _, o := range orgs {
-			set[strings.SplitN(o, "/", 2)[0]] = struct{}{}
-		}
-	}
-	out := make([]string, 0, len(set))
-	for o := range set {
-		out = append(out, o)
-	}
-	sort.Strings(out)
-	return out
-}
-
 // UpstreamURL is the parsed Upstream.
 func (c *Config) UpstreamURL() *url.URL { return c.upstreamURL }
 
