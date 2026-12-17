@@ -34,7 +34,7 @@ jobs:
         run: |
           version=${GITHUB_REF_NAME#v}
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          in_file=$(awk -F= '/^ARG APP_VERSION=/ {print $2}' Containerfile)
+          in_file=$(awk -F= '/^ARG APP_VERSION=/ {print $2}' build/Containerfile)
           if [[ $in_file != "$version" ]]; then
             echo "tag says $version but the Containerfile says $in_file"; exit 1
           fi
@@ -66,7 +66,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: Containerfile
+          file: build/Containerfile
           platforms: linux/amd64
           push: true
           sbom: true
@@ -84,7 +84,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: Containerfile
+          file: build/Containerfile
           target: tools
           platforms: linux/amd64
           push: true

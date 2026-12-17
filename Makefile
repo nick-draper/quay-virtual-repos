@@ -39,7 +39,7 @@ deps-check: ## Fail if anything outside the standard library is imported
 	if [ -n "$$out" ]; then echo "non-standard-library imports:"; echo "$$out"; exit 1; fi
 
 shellcheck: ## Lint the shell scripts
-	shellcheck -S warning scripts/*.sh test/functional/*.sh test/e2e/*.sh deploy/mirror-registry/install.sh
+	shellcheck -S warning scripts/*.sh build/*.sh test/functional/*.sh test/e2e/*.sh deploy/mirror-registry/install.sh
 
 manifests: ## Render every kustomization and check the YAML file rules
 	$(KUSTOMIZE) deploy/cluster/base >/dev/null
@@ -56,11 +56,11 @@ check: lint test e2e ## Everything CI runs, except the image build
 
 image: ## Build the proxy image
 	$(ENGINE) build --platform linux/amd64 --build-arg BASE_REGISTRY=$(BASE_REGISTRY) \
-	  --build-arg APP_VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -f Containerfile .
+	  --build-arg APP_VERSION=$(VERSION) -t $(IMAGE):$(VERSION) -f build/Containerfile .
 
 image-tools: ## Build the tools image (sync job, skopeo, smoke test)
 	$(ENGINE) build --platform linux/amd64 --target tools --build-arg BASE_REGISTRY=$(BASE_REGISTRY) \
-	  --build-arg APP_VERSION=$(VERSION) -t $(TOOLS_IMAGE):$(VERSION) -f Containerfile .
+	  --build-arg APP_VERSION=$(VERSION) -t $(TOOLS_IMAGE):$(VERSION) -f build/Containerfile .
 
 dist: ## Static release binaries and checksums into ./dist
 	@mkdir -p dist

@@ -41,6 +41,9 @@ All notable changes to this project are recorded here. The format follows
   their names. The optional Secret for anonymous pulls is now
   `quay-virtual-repos-quay-login-secret`. Nothing else in the rendered
   objects changed. An existing deployment must delete the old objects.
+- The `Containerfile` and `check-base-tags.sh` moved to `build/`. Build with
+  `make image`, or `podman build -f build/Containerfile .` from the repository
+  root.
 - The README is now a short overview that links to `docs/`.
 - `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
   so it follows the manifest file rules.

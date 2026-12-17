@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 TIMEOUT=${TIMEOUT:-120s}
 REGISTRY=registry.access.redhat.com
 
-pinned() { sed -n "s/^ARG $1=//p" Containerfile; }
+pinned() { sed -n "s/^ARG $1=//p" build/Containerfile; }
 
 newest() {
   local repo=$1 pattern=$2 tags
@@ -42,7 +42,7 @@ printf '%-18s %-26s %-26s\n' skopeo      "$sko_pin" "$sko_new"
 
 if [[ "$go_pin" != "$go_new" || "$ubi_pin" != "$ubi_new" || "$sko_pin" != "$sko_new" ]]; then
   echo
-  echo "Newer tags exist. Update the ARGs in Containerfile (and the toolchain"
+  echo "Newer tags exist. Update the ARGs in build/Containerfile (and the toolchain"
   echo "line in go.mod if the Go version changed), or build with:"
   echo "  --build-arg GO_TOOLSET_TAG=$go_new --build-arg UBI_MINIMAL_TAG=$ubi_new \\"
   echo "  --build-arg SKOPEO_TAG=$sko_new"

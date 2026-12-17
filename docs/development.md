@@ -17,7 +17,8 @@ deploy/idms/               IDMS listing both instances by version-free paths
 deploy/monitoring/backup/  scrape the backup instance from the cluster (Service + Endpoints + ServiceMonitor)
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
 deploy/tools/              throwaway tools pod
-scripts/                   check-base-tags.sh, check-manifests.sh, Quay team and permission setup through the API
+build/                     Containerfile (proxy and tools images), check-base-tags.sh
+scripts/                   check-manifests.sh, Quay team and permission setup through the API
 docs/                      architecture, install, operations and reference guides
 examples/                  sample configs, a Kustomize overlay, a minimal IDMS
 .github/                   CI and release workflows, issue and pull request templates
@@ -85,12 +86,12 @@ Every image and toolchain is pinned to a specific version; nothing uses `latest`
 
 | Component | Pinned to | Where |
 |---|---|---|
-| Base image registry | `registry.access.redhat.com/ubi9` (in a disconnected environment pass `--build-arg BASE_REGISTRY=<your registry>/ubi9`) | `ARG BASE_REGISTRY` in `Containerfile` |
-| Builder image | `ubi9/go-toolset:1.27.4-1797222830` | `ARG GO_TOOLSET_TAG` in `Containerfile` |
-| Runtime image | `ubi9/ubi-minimal:9.9-1797315903` | `ARG UBI_MINIMAL_TAG` in `Containerfile` |
-| Tools image base | `ubi9/skopeo:9.9-1797341472` | `ARG SKOPEO_TAG` in `Containerfile` |
+| Base image registry | `registry.access.redhat.com/ubi9` (in a disconnected environment pass `--build-arg BASE_REGISTRY=<your registry>/ubi9`) | `ARG BASE_REGISTRY` in `build/Containerfile` |
+| Builder image | `ubi9/go-toolset:1.27.4-1797222830` | `ARG GO_TOOLSET_TAG` in `build/Containerfile` |
+| Runtime image | `ubi9/ubi-minimal:9.9-1797315903` | `ARG UBI_MINIMAL_TAG` in `build/Containerfile` |
+| Tools image base | `ubi9/skopeo:9.9-1797341472` | `ARG SKOPEO_TAG` in `build/Containerfile` |
 | Go toolchain | `go1.27.4` (`GOTOOLCHAIN=local`, never downloads) | `toolchain` line in `go.mod` |
-| Release version | `1.0.0` | `ARG APP_VERSION` in `Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/mirror-registry/quay-virtual-repos.env` |
+| Release version | `1.0.0` | `ARG APP_VERSION` in `build/Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/mirror-registry/quay-virtual-repos.env` |
 
 | Image | Build target | Contents | Use |
 |---|---|---|---|
@@ -101,11 +102,11 @@ On the connected build server (`go vet` and all tests run inside the build, so
 a failing test stops it):
 
 ```bash
-./scripts/check-base-tags.sh          # pinned vs newest tags; bump the ARGs if newer
+./build/check-base-tags.sh          # pinned vs newest tags; bump the ARGs if newer
 podman build --platform linux/amd64 \
-  -t mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 -f Containerfile .
+  -t mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 -f build/Containerfile .
 podman build --platform linux/amd64 --target tools \
-  -t mirror.example.com:8443/platform/quay-virtual-repos-tools:1.0.0 -f Containerfile .
+  -t mirror.example.com:8443/platform/quay-virtual-repos-tools:1.0.0 -f build/Containerfile .
 podman run --rm mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 --version   # 1.0.0
 ```
 

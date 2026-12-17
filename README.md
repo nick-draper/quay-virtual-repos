@@ -130,10 +130,11 @@ nothing uses `latest`.
 ```
 cmd/            the proxy and the sync job (entry points)
 internal/       config, registry handler, sync logic, metrics
+build/          Containerfile for the two images, base image tag check
 deploy/         cluster (Kustomize base, overlays, components), mirror-registry host, idms, monitoring, tools
 examples/       sample configs, a minimal IDMS
 docs/           guides with diagrams
-scripts/        base image tag check, manifest check, Quay team setup through the API
+scripts/        manifest check, Quay team setup through the API
 test/           end-to-end, functional smoke, load and pull-storm tests
 .github/        CI and release workflows, issue and pull request templates
 ```

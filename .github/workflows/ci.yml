@@ -80,7 +80,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: Containerfile
+          file: build/Containerfile
           platforms: linux/amd64
           load: true
           push: false
@@ -89,7 +89,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: Containerfile
+          file: build/Containerfile
           target: tools
           platforms: linux/amd64
           load: true
@@ -97,7 +97,7 @@ jobs:
           tags: quay-virtual-repos-tools:ci
       - name: The images run and report their version
         run: |
-          want=$(awk -F= '/^ARG APP_VERSION=/ {print $2}' Containerfile)
+          want=$(awk -F= '/^ARG APP_VERSION=/ {print $2}' build/Containerfile)
           got=$(docker run --rm quay-virtual-repos:ci --version)
           echo "proxy image says: $got"
           grep -q "$want" <<<"$got"

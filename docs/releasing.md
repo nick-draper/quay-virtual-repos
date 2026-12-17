@@ -5,10 +5,10 @@ A release is made by pushing a version tag. The
 
 ## Steps
 
-1. Run `scripts/check-base-tags.sh` on a connected host and bump the base
-   image `ARG`s in the `Containerfile` if newer tags exist.
+1. Run `build/check-base-tags.sh` on a connected host and bump the base
+   image `ARG`s in the `build/Containerfile` if newer tags exist.
 2. Set the new version in the places that carry it: `ARG APP_VERSION` in the
-   `Containerfile`, `VERSION` in the `Makefile`, `newTag` in the
+   `build/Containerfile`, `VERSION` in the `Makefile`, `newTag` in the
    `kustomization.yaml` files under `deploy/cluster`, `IMAGE` in
    `deploy/mirror-registry/quay-virtual-repos.env`.
 3. In `CHANGELOG.md`, rename "Unreleased" to the new version with today's
@@ -23,7 +23,7 @@ A release is made by pushing a version tag. The
    ```
 
 The workflow refuses to continue if the tag does not match the version in the
-`Containerfile` or `CHANGELOG.md` has no section for it. Then it:
+`build/Containerfile` or `CHANGELOG.md` has no section for it. Then it:
 
 - runs vet and the unit tests
 - builds static binaries for linux/amd64 and linux/arm64 with `SHA256SUMS`
