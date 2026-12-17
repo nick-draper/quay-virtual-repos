@@ -1,4 +1,4 @@
-# Virtual Repositories for Quay
+# Quay Virtual Repositories
 
 [![CI](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/nick-draper/quay-virtual-repos?sort=semver)](https://github.com/nick-draper/quay-virtual-repos/releases)
