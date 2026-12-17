@@ -45,7 +45,7 @@ into your registry from there.
 
 Create the orgs, then give one account read access to all of them.
 `deploy/quay-setup/quay-all-orgs-setup.sh` does the second part for every org through
-the Quay API (it needs only bash and curl):
+the Quay API (it needs only bash and curl; see the [Quay team setup guide](quay-setup.md)):
 
 ```bash
 QUAY=https://quay.apps.example.com TOKEN='an OAuth token' \
@@ -129,7 +129,7 @@ Pods that stay not-ready mean `/readyz` cannot reach the registry: check
 For a fuller test, run the functional smoke test from the tools pod:
 
 ```bash
-oc apply -n quay-virtual-repos -f deploy/tools/quay-virtual-repos-tools-pod.yaml
+oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
 oc rsh -n quay-virtual-repos quay-virtual-repos-tools      # then: vrepo-smoke (see test/functional/smoke.sh)
 oc delete pod -n quay-virtual-repos quay-virtual-repos-tools
 ```

@@ -17,7 +17,7 @@ ARG APP_VERSION=1.0.0
 # Two images from one Containerfile:
 #   podman build .                  -> production image (last stage, minimal): the proxy
 #   podman build --target tools .   -> proxy + skopeo + smoke test, for testing and
-#                                      debugging inside the cluster (deploy/tools).
+#                                      debugging inside the cluster (deploy/smoke-test).
 
 # ---------------------------------------------------------------------------
 # Build stage. Stdlib-only Go: no module downloads, so this builds cleanly in

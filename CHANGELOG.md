@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `docs/quay-setup.md`: why the read login needs a team in every org, what
+  the setup script does and how to run it, with a diagram.
 - Apache 2.0 licence, security policy, contributing guide and code of conduct.
 - `Makefile` with build, test, coverage, lint, end-to-end and image tasks.
 - CI workflow: formatting, vet, standard-library check, unit tests with the
@@ -21,7 +23,7 @@ All notable changes to this project are recorded here. The format follows
   `deploy/idms/`.
 - `docs/`: architecture with diagrams, configuration, installation on
   OpenShift and on a podman host, monitoring, operations, development
-  and release guides. Nine SVG diagrams in `docs/diagrams/`, drawn by
+  and release guides. Ten SVG diagrams in `docs/diagrams/`, drawn by
   `docs/diagrams/diagrams.py` (`make diagrams`).
 - `test/check-manifests.sh`: checks the manifest file rules.
 
@@ -48,6 +50,8 @@ All notable changes to this project are recorded here. The format follows
   same for one org or all of them.
 
 ### Changed
+
+- `deploy/tools` is now `deploy/smoke-test`, which is what its pod is for.
 
 - `deploy/mirror-registry` is now `deploy/podman-host`, which is what it
   deploys to.

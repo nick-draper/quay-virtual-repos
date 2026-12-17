@@ -13,7 +13,7 @@ deploy/cluster/overlays/   main (proxy + monitoring) and dev (proxy only, two po
 deploy/podman-host/        on a RHEL host: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
 deploy/idms/               IDMS examples with version-free paths
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
-deploy/tools/              throwaway tools pod
+deploy/smoke-test/         throwaway pod for the smoke test
 build/                     Containerfile (proxy and tools images), check-base-tags.sh
 deploy/quay-setup/         Quay team and permission setup through the API
 docs/                      architecture, install, operations and reference guides, example configs

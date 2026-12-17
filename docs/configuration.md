@@ -103,7 +103,7 @@ answers now.
   permission looks exactly like a missing image.
   [`deploy/quay-setup/quay-all-orgs-setup.sh`](../deploy/quay-setup/quay-all-orgs-setup.sh)
   creates a `readers` team with a default read permission in every org
-  through the Quay API.
+  through the Quay API ([guide](quay-setup.md)).
 - `allowAnonymous: true` lets clients pull with no login; the proxy then uses
   its own account (`QUAY_VREPOS_QUAY_USERNAME`, `QUAY_VREPOS_QUAY_PASSWORD`).
   Anyone who can reach the proxy can then pull everything that account can
