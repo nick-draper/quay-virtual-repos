@@ -21,13 +21,14 @@ const (
 // fetch tries each candidate namespace in order; first hit wins.
 func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config, authz, kind, name, suffix string) {
 	start := time.Now()
-	note(w, func(a *access) { a.kind, a.repo, a.ref = kind, name, suffix[strings.LastIndex(suffix, "/")+1:] })
+	a := record(r.Context())
+	a.kind, a.repo, a.ref = kind, name, suffix[strings.LastIndex(suffix, "/")+1:]
 	if !nameRe.MatchString(name) {
 		p.fail(w, kind, http.StatusBadRequest, "NAME_INVALID", "invalid repository name")
 		return
 	}
 	key, candidates, ok := cfg.Resolve(name)
-	note(w, func(a *access) { a.virtual = key })
+	a.virtual = key
 	if !ok {
 		p.fail(w, kind, http.StatusNotFound, "NAME_UNKNOWN", "not a virtual repository: "+name)
 		return
@@ -47,7 +48,7 @@ func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config
 	var authFails, upstreamErrs int
 	for _, repo := range candidates {
 		ns := strings.SplitN(repo, "/", 2)[0]
-		note(w, func(a *access) { a.tried++ })
+		a.tried++
 		resp, res, err := p.tryOne(r, cfg, authz, kind, repo, suffix)
 		if resp == nil {
 			switch res {
@@ -58,7 +59,7 @@ func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config
 				upstreamErrs++
 				p.m.Upstream(key, ns, kind, "error")
 				p.log.Warn("upstream error", "kind", kind, "repo", repo, "err", err)
-				note(w, func(a *access) { a.err = errString(err) })
+				a.err = errString(err)
 			default:
 				p.m.Upstream(key, ns, kind, "miss")
 			}
@@ -80,7 +81,7 @@ func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config
 		} else {
 			p.m.Observe(kind, time.Since(start))
 		}
-		note(w, func(a *access) { a.ns, a.err = ns, errString(serr) })
+		a.ns, a.err = ns, errString(serr)
 		return
 	}
 

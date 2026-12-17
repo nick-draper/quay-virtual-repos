@@ -13,6 +13,7 @@ import (
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	a := &access{ResponseWriter: w, kind: "other"}
+	r = r.WithContext(withAccess(r.Context(), a))
 	p.serveRegistry(a, r)
 	if a.status == 0 {
 		a.status = http.StatusOK
@@ -36,7 +37,7 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 	cfg := p.store.Get()
 
 	if path == "/v2" || path == "/v2/" {
-		note(w, func(a *access) { a.kind = "ping" })
+		record(r.Context()).kind = "ping"
 		if _, ok := p.clientAuthz(r, cfg); !ok {
 			p.challenge(w)
 			return

@@ -21,7 +21,8 @@ func (p *Proxy) tags(w http.ResponseWriter, r *http.Request, cfg *config.Config,
 		return
 	}
 	key, candidates, ok := cfg.Resolve(name)
-	note(w, func(a *access) { a.kind, a.repo, a.virtual, a.tried = "tags", name, key, len(candidates) })
+	a := record(r.Context())
+	a.kind, a.repo, a.virtual, a.tried = "tags", name, key, len(candidates)
 	if !ok {
 		p.fail(w, "tags", http.StatusNotFound, "NAME_UNKNOWN", "not a virtual repository: "+name)
 		return

@@ -1,6 +1,7 @@
 package oci
 
 import (
+	"context"
 	"net"
 	"net/http"
 	"strings"
@@ -41,11 +42,22 @@ func (a *access) Write(b []byte) (int, error) {
 // Unwrap lets http.ResponseController reach Flush and write deadlines.
 func (a *access) Unwrap() http.ResponseWriter { return a.ResponseWriter }
 
-// note records request details on the access record, if there is one.
-func note(w http.ResponseWriter, f func(*access)) {
-	if a, ok := w.(*access); ok {
-		f(a)
+type accessKey struct{}
+
+// withAccess attaches the access record to the request context, so any code
+// handling the request can add to it whatever ResponseWriter it was handed.
+func withAccess(ctx context.Context, a *access) context.Context {
+	return context.WithValue(ctx, accessKey{}, a)
+}
+
+// record returns the request's access record. A request that did not come
+// through ServeHTTP has none and gets a scratch record, so callers never need
+// a nil check.
+func record(ctx context.Context) *access {
+	if a, ok := ctx.Value(accessKey{}).(*access); ok {
+		return a
 	}
+	return &access{}
 }
 
 // result names the outcome in words, for logs and metrics.
