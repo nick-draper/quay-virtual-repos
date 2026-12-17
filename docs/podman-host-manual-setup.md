@@ -2,7 +2,7 @@
 
 These are the same actions `deploy/podman-host/install.sh` performs, written out so you can run and check each one. Nothing from the repository is needed on the host: the three files are created by the commands below. Run everything as root (`sudo -i`) on `mirror.example.com`, the same way the registry behind it runs.
 
-Each step says what you should see, so on a rebuild stop at the first one that does not match.
+Where a step has output to check, it says what you should see. On a rebuild, stop at the first one that does not match.
 
 ## 1. Settings
 
@@ -78,9 +78,9 @@ install -m 0640 -o root -g 0 $TLS_KEY   $ETC/tls.key
 ls -l $ETC
 ```
 
-The container runs as user 1001 in group 0, which is why the files are group 0 and mode 0640, and other users on the server cannot read the private key.
+The container runs as user 1001 in group 0, which is why the files are group 0 and mode 0640. With that mode, other users on the server cannot read the private key.
 
-This is an example config. Its fields:
+The fields in this example:
 
 | Field | Meaning |
 |---|---|
@@ -89,7 +89,7 @@ This is an example config. Its fields:
 | `streamBlobs` | `true`: layers are streamed through the proxy, so nodes need no direct route or login to 8443 |
 | `allowAnonymous` | `false`: every call must carry a login, which is passed through to the registry |
 
-A saved change is picked up within 10 seconds with no restart. If the file has a mistake, the proxy logs an error and keeps the previous config. The login the nodes use (`registry_pull_svc`) must be in the `readers` team of every org listed.
+A saved change is picked up within 10 seconds with no restart. If the file has a mistake, the proxy logs an error and keeps the previous config. The login the nodes use (`READ_USER` below) must be in the `readers` team of every org listed.
 
 Check the config with the image before installing the service. It must end without an error:
 
@@ -221,13 +221,13 @@ curl -sS -o /dev/null -D - --cacert $CA_BUNDLE https://$HOST_FQDN:$LISTEN_PORT/v
 MIRROR=mirror.example.com:8443
 ORG=redhat-operators-4.20
 REPO=quay/quay-rhel9
-read -s -p 'Password for registry_pull_svc: ' PW; echo
-TAG=$(skopeo list-tags --creds "registry_pull_svc:$PW" docker://$MIRROR/$ORG/$REPO \
+read -s -p 'Password for READ_USER: ' PW; echo
+TAG=$(skopeo list-tags --creds "READ_USER:$PW" docker://$MIRROR/$ORG/$REPO \
       | sed -n '/"Tags"/,$p' | grep -o '"[^"]*"' | sed -n 2p | tr -d '"')
 echo "tag: $TAG"                      # must show a tag
-D=$(skopeo inspect --creds "registry_pull_svc:$PW" --format '{{.Digest}}' docker://$MIRROR/$ORG/$REPO:$TAG)
+D=$(skopeo inspect --creds "READ_USER:$PW" --format '{{.Digest}}' docker://$MIRROR/$ORG/$REPO:$TAG)
 echo "digest: $D"                     # must show sha256: and 64 characters
-skopeo copy --src-creds "registry_pull_svc:$PW" \
+skopeo copy --src-creds "READ_USER:$PW" \
   docker://mirror.example.com:8444/redhat-operators/$REPO@$D dir:/tmp/bk-test && rm -rf /tmp/bk-test
 
 # 9.5 One "request" line per call, with "proxy":"main" and "result":"hit"

@@ -17,7 +17,8 @@
 | `streamBlobs` | `true`: proxy streams layers. `false`: relay redirects to external object storage. |
 | `allowAnonymous` | Let clients pull without credentials; the proxy then uses `QUAY_VREPOS_QUAY_USERNAME`/`_PASSWORD`. |
 
-The file is **hot-reloaded** (polled every 10s). A broken file is logged once,
+The proxy polls the file every 10 seconds and reloads it when it changes. A
+broken file is logged once,
 counted in `quay_virtual_repos_config_reload_failures_total`, and ignored: the last
 good config keeps serving. Check a file before rolling it out:
 
@@ -82,6 +83,7 @@ Every flag has an environment variable; the flag wins when both are set.
 | `--stream-idle-timeout` | `QUAY_VREPOS_STREAM_IDLE_TIMEOUT` | `2m` | |
 | `--drain-delay` | `QUAY_VREPOS_DRAIN_DELAY` | `5s` | not-ready time before listeners close on SIGTERM |
 | `--shutdown-grace` | `QUAY_VREPOS_SHUTDOWN_GRACE` | `100s` | wait for running downloads on SIGTERM |
+| `--instance-name` | `QUAY_VREPOS_INSTANCE_NAME` | `main` | added to every log line and metric as the `proxy` label |
 | `--log-level` | `QUAY_VREPOS_LOG_LEVEL` | `info` | `debug` also logs every layer |
 | `--check-config`, `--version` | | | validate files and exit; print version |
 
@@ -93,17 +95,15 @@ answers now.
 - The proxy answers the `/v2/` ping with a Basic challenge, so the client
   sends its login on every request. The proxy exchanges that login at the
   registry's token endpoint for a pull token scoped to one repository.
-- **The ping accepts any username and password.** `podman login` against the
-  proxy therefore always says "Login Succeeded". Prove a login against the
-  registry behind the proxy first.
+- The ping checks the login with Quay. `podman login` against the proxy
+  asks Quay's token endpoint and fails for a wrong username or password. It
+  does not check permissions: an account that Quay knows logs in even if it
+  cannot read a single org.
 - A pull secret is matched on host and port, so the proxy and the registry
   behind it need separate entries even on the same host.
-- The login must be able to read **every** org listed in `config.json`. Quay
-  answers "not found" for an org the login cannot read, so a missing
-  permission looks exactly like a missing image.
-  [`deploy/quay-setup/quay-all-orgs-setup.sh`](../deploy/quay-setup/quay-all-orgs-setup.sh)
-  creates a `readers` team with a default read permission in every org
-  through the Quay API ([guide](quay-setup.md)).
+- The login must be able to read every org listed in `config.json`.
+  [Quay team setup](quay-setup.md) explains why and has the script that sets
+  it up.
 - `allowAnonymous: true` lets clients pull with no login; the proxy then uses
   its own account (`QUAY_VREPOS_QUAY_USERNAME`, `QUAY_VREPOS_QUAY_PASSWORD`).
   Anyone who can reach the proxy can then pull everything that account can

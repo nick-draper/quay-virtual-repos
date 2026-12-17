@@ -9,7 +9,7 @@ Proven on RHEL 8.6 with podman 4.0.2 against Quay 3.12.
 
 ![The proxy as a systemd service beside Quay on the same host](diagrams/podman-host.svg)
 
-There are two ways to install it. They produce the same result.
+Either way below produces the same result.
 
 | Way | Use it when |
 |---|---|
@@ -33,8 +33,8 @@ There are two ways to install it. They produce the same result.
 | 8444 | registry API over TLS; this host:port goes into the IDMS | cluster nodes |
 | 8445 | metrics and health, plain HTTP, no login | your Prometheus only, or bind it to `127.0.0.1` |
 
-8443 is assumed to be the registry itself, so the proxy listens beside
-it. Choose the port once: it is part of the name in the IDMS.
+This guide assumes the registry already uses 8443, so the proxy takes 8444
+and 8445. Choose the port once: it is part of the name in the IDMS.
 
 ## After installing
 

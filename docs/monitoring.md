@@ -28,8 +28,9 @@ on a podman host):
 | `bytes`, `ms` | body bytes sent and time to the last byte |
 
 The proxy sees single requests, not whole pulls. An image pull is one or two
-manifest requests and then its layers in parallel, so "pull time" is read as
-manifest time (health of the lookup) and layer time and throughput (transfer).
+manifest requests and then its layers in parallel, so there is no single
+pull-time figure. Use manifest latency to judge the lookup, and layer latency
+and throughput to judge the transfer.
 
 ## Metrics (admin port)
 

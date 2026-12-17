@@ -1,4 +1,4 @@
-# Virtual Repositories for Quay
+# Quay Virtual Repositories
 
 [![CI](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/nick-draper/quay-virtual-repos?sort=semver)](https://github.com/nick-draper/quay-virtual-repos/releases)
@@ -6,10 +6,9 @@
 [![Dependencies: none](https://img.shields.io/badge/dependencies-standard%20library%20only-brightgreen)](docs/architecture.md#design-decisions)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**Virtual repositories for Red Hat Quay.** A small, read-only proxy that makes
-several Quay organisations look like one repository path, so an OpenShift
-ImageDigestMirrorSet never has to change when you mirror a new operator
-version.
+A small, read-only proxy that makes several Red Hat Quay organisations (orgs)
+look like one repository path, so an OpenShift ImageDigestMirrorSet (IDMS)
+never has to change when you mirror a new operator version.
 
 ![One virtual path in front of several Quay organisations](docs/diagrams/overview.svg)
 
@@ -18,7 +17,7 @@ version.
 Quay has no virtual repositories. On a disconnected cluster that leaves two
 poor choices: mirror every operator version into one ever-growing org that
 can never be cleaned up, or give each version its own org and edit the IDMS
-for every version, where removing or changing a line drains every node.
+for every version. Removing or changing an IDMS line drains every node.
 
 With this proxy:
 
@@ -69,7 +68,7 @@ cd quay-virtual-repos
 make e2e
 ```
 
-A config file is this small:
+A complete config file:
 
 ```json
 {
@@ -118,7 +117,7 @@ nothing uses `latest`.
 
 | | |
 |---|---|
-| [Architecture](docs/architecture.md) | What it is, how a pull is served, failure behaviour, design decisions. Diagrams |
+| [Architecture](docs/architecture.md) | What it is, how a pull is served, failure behaviour and design decisions, with diagrams |
 | [Configuration](docs/configuration.md) | `config.json`, name resolution, flags, logins and permissions |
 | [Install on OpenShift](docs/install-openshift.md) | Deployment, pull secret, IDMS, monitoring |
 | [Install on a podman host](docs/install-podman-host.md) | A systemd service beside a Quay that runs on a host |
@@ -133,7 +132,7 @@ nothing uses `latest`.
 
 ```
 cmd/            the proxy (entry point)
-internal/       config, registry handler, metrics
+internal/       config, registry handler, servers, metrics
 build/          Containerfile for the two images, base image tag check
 deploy/         cluster (Kustomize base, overlays, components), podman-host, idms,
                 monitoring, smoke-test, quay-setup (team setup through the Quay API)
@@ -153,19 +152,14 @@ Version 1.0.0.
 | Cluster deployment | Renders with Kustomize and passes the manifest checks; not yet run on a live cluster |
 | Perses dashboard | Syntax-checked only; not yet run on a live cluster |
 
-Treat the parts marked "not yet run" as untested and go step by step.
+For the two parts not yet run on a live cluster, apply one step at a time and
+check each result.
 
-## Things to know before you deploy
+## Before you deploy
 
-- `podman login` against the proxy accepts any username and password. Prove a
-  login against the registry behind it first.
-- The login nodes use must be able to read every org in `config.json`. Quay
-  answers "not found" for an org a login cannot read, so a missing permission
-  looks like a missing image.
-- On OpenShift 4.20, adding an IDMS source or adding mirrors does not drain
-  nodes; removing or changing one does. Choose the proxy host names once.
-
-More in [operations](docs/operations.md#things-to-know).
+Read [Things to know](docs/operations.md#things-to-know) first. It covers the
+two mistakes that cost the most time: a login that cannot read every org, and
+an IDMS line that has to be changed later.
 
 ## Contributing and security
 

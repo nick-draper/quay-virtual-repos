@@ -27,9 +27,10 @@ feature. This proxy adds it in front of Quay:
 
 ![Without the proxy every version changes the IDMS; with it the IDMS never changes](diagrams/problem.svg)
 
-So:
+With the proxy in front:
 
-- **One Quay org per operator version; retiring a version is deleting its org.**
+- **One Quay org per operator version.** Retiring a version is deleting its
+  org.
 - **The IDMS never changes for a new version.** Versions are an ordered list
   in the proxy's config file, which is reloaded without a restart.
 
@@ -59,28 +60,29 @@ own `--instance-name` so logs and metrics tell them apart.
 
 ![Sequence of requests for one image pull](diagrams/pull-sequence.svg)
 
-1. Clients ping `/v2/` and get a **Basic** challenge, so CRI-O sends its pull
+1. Clients ping `/v2/` and get a Basic challenge, so CRI-O sends its pull
    secret credentials on every request.
-2. For each candidate repo, the proxy exchanges **the client's own
-   credentials** at Quay's `/v2/auth` for a pull token scoped to that repo.
-   Quay stays the authority on who can pull what. Tokens are cached briefly,
-   keyed by a hash of the credentials and scope; concurrent requests for the
-   same token share one request to Quay; a refused login is remembered for 10
-   seconds so a node with a bad pull secret cannot hammer Quay.
+2. For each candidate repo, the proxy exchanges the client's own credentials
+   at Quay's `/v2/auth` for a pull token scoped to that repo. Quay stays the
+   authority on who can pull what. Tokens are cached briefly, keyed by a hash
+   of the credentials and scope. Concurrent requests for the same token share
+   one request to Quay. A refused login is remembered for 10 seconds, so a
+   node with a bad pull secret cannot hammer Quay.
 3. **Manifests and referrers**: candidates are tried in order and the first
    hit is returned as-is. A tag that exists in several orgs resolves to the
    first org listed, so list newest first.
-4. **Blobs** (`streamBlobs: true`, use it when nodes cannot reach or log in to the registry's storage directly): the
-   proxy follows Quay's storage redirect itself and streams the layer. With
-   `false`, a redirect to external object storage is handed to the client
-   instead. The Quay token is only ever sent to Quay's `/v2/` API.
+4. **Blobs**: with `streamBlobs: true`, the proxy follows Quay's storage
+   redirect itself and streams the layer. Use it when nodes cannot reach or
+   log in to the registry's storage directly. With `false`, a redirect to
+   external object storage is handed to the client instead. The Quay token is
+   only ever sent to Quay's `/v2/` API.
 5. **Tags list**: merged across all candidate orgs.
 6. Pushes, deletes, uploads and `_catalog` are rejected; the proxy is read-only.
 
 ## What happens when something fails
 
-Every failure answer is one a node treats as "try the next mirror", so a
-problem here never leaves a pull hanging.
+Every failure answer is one a node treats as "try the next mirror". The
+longest wait is a stalled layer stream, which is cut after 2 minutes.
 
 ![A node moves to the next mirror on any error](diagrams/failover.svg)
 
@@ -104,7 +106,8 @@ to their next mirror without waiting for timeouts.
 
 | Package | Role |
 |---|---|
-| `cmd/quay-virtual-repos` | flags, HTTP servers, TLS with certificate reload, graceful shutdown |
+| `cmd/quay-virtual-repos` | flags and environment variables |
+| `internal/server` | HTTP servers, TLS with certificate reload, graceful shutdown, `--check-config` |
 | `internal/config` | config file parsing, validation and hot reload |
 | `internal/oci` | registry handler: lookup order, token exchange, redirects, streaming |
 | `internal/metrics` | Prometheus text exporter |

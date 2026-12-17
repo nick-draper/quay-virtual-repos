@@ -52,8 +52,9 @@ QUAY=https://quay.apps.example.com TOKEN='an OAuth token' \
   deploy/quay-setup/quay-all-orgs-setup.sh READ_USER
 ```
 
-Now **prove the read login against the registry itself**, not the proxy (the
-proxy's login check accepts anything):
+Now **prove the read login can read an image in the registry itself**. A
+login that succeeds only shows that Quay knows the account, so inspect a real
+image:
 
 ```bash
 podman login quay.apps.example.com -u READ_USER
@@ -105,7 +106,7 @@ oc rollout status -n quay-virtual-repos deployment/quay-virtual-repos
 What gets created: Namespace, ServiceAccount, ConfigMap (config and trusted
 CA bundle), Deployment (3 pods on 3 different nodes), Service, Route,
 PodDisruptionBudget, HorizontalPodAutoscaler (3 to 6) and NetworkPolicy, plus
-the CronJob, ServiceMonitor and PrometheusRule from the two components.
+the ServiceMonitor and PrometheusRule from the monitoring component.
 
 ## 4. Verify
 

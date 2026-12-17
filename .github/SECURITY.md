@@ -29,7 +29,7 @@ to the reporter unless you ask otherwise.
 ## What matters most for this project
 
 The proxy sits between cluster nodes and a registry and passes logins
-through, so these are the areas where a report is most valuable:
+through. We most want to hear about:
 
 - anything that lets a client read an image its own login could not read
   directly from the registry
@@ -41,10 +41,11 @@ through, so these are the areas where a report is most valuable:
 
 ## Known behaviour that is not a vulnerability
 
-- The `/v2/` ping accepts any username and password. The proxy only checks
-  that a login was sent; the registry checks it on the first real request.
-  So `podman login` against the proxy always succeeds. No content is served
-  without a login the registry accepts (unless you set `allowAnonymous`).
+- The `/v2/` ping passes a login to the registry's token endpoint and answers
+  401 when the registry refuses it. An accepted login is remembered for up to
+  five minutes and a refused one for ten seconds, so a password changed in
+  Quay can still pass the ping for a few minutes. The same limits apply to
+  pulls.
 - The admin port (`/metrics`, `/healthz`, `/readyz`) has no login. Keep it off
   any Route and restrict it with a NetworkPolicy or firewall, as the shipped
   manifests do.

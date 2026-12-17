@@ -2,7 +2,7 @@
 
 | Guide | Read it when |
 |---|---|
-| [Architecture](architecture.md) | You want to know what it is, how a pull is served, and why it is built this way. Diagrams |
+| [Architecture](architecture.md) | You want to know what it is, how a pull is served, and why it is built this way, with diagrams |
 | [Configuration](configuration.md) | You are writing `config.json`, setting flags, or sorting out logins and permissions |
 | [Install on OpenShift](install-openshift.md) | You are deploying it on a cluster, with the pull secret, the IDMS and monitoring |
 | [Install on a podman host](install-podman-host.md) | You are running it as a systemd service beside a Quay on a RHEL host |

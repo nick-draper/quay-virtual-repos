@@ -22,7 +22,8 @@ The maintainers are responsible for applying this standard and may edit or
 remove comments, commits, issues and other contributions that break it, and
 may block a contributor for a time or permanently.
 
-To report a problem, contact the maintainers privately through the
-repository's **Security** tab (**Report a vulnerability** opens a private
-channel that only maintainers can read) and say that it is a conduct report.
+GitHub gives a repository one private channel to its maintainers, the
+vulnerability report form, so conduct reports use it too. Open the
+repository's **Security** tab, choose **Report a vulnerability**, and say
+that it is a conduct report.
 Reports are handled confidentially.

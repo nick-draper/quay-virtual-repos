@@ -32,15 +32,15 @@ All notable changes to this project are recorded here. The format follows
 - The Quay team setup script no longer creates a `writers` team. That team
   was for the sync job; the proxy only needs the read team. Usage is now
   `quay-all-orgs-setup.sh READ_USER [orgs]`.
-- **The main and backup instance design is no longer part of this project.**
+- The main and backup instance design is no longer part of this project.
   The docs, diagrams and manifests now describe one instance in front of one
   registry, on OpenShift or on a podman host. Running a second instance is
   still possible and is covered by one short note in the architecture guide.
   Removed with it: `deploy/monitoring/backup/`, the fallback panels of the
   Perses dashboard, the second and third mirror lines in the IDMS examples,
   and the sync steps in the install and operations guides.
-- **The registry sync job moved to its own project,
-  [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).** Gone from here:
+- The registry sync job moved to its own project,
+  [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync). Gone from here:
   `cmd/quay-virtual-repos-sync`, `internal/regsync`, the sync CronJob, the
   `RegistrySyncFailed` and `RegistrySyncStale` alerts and `docs/sync.md`. The
   tools image no longer carries the sync binary. In the new project the
@@ -51,25 +51,36 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Behaviour change:** the `/v2/` ping now checks a login with Quay.
+  `podman login` against the proxy used to report success for any username
+  and password; it now answers 401 for a login Quay refuses and 502 when
+  Quay cannot be reached. A ping without a login is unchanged (401 with a
+  Basic challenge), so pulls from nodes behave as before.
+- Config and TLS certificate changes are detected by file content instead of
+  modification time and size, so an edit of the same size is never missed.
+- `--tls-cert` without `--tls-key` exits 1 (was 2).
+- `--help` lists the two variables that have no flag,
+  `QUAY_VREPOS_QUAY_USERNAME` and `QUAY_VREPOS_QUAY_PASSWORD`.
+- Code layout: `internal/oci/proxy.go` is split by concern, the listener
+  wiring moved from `main.go` to a tested `internal/server` package, and the
+  lookup rule is separate from HTTP response writing.
 - `deploy/tools` is now `deploy/smoke-test`, which is what its pod is for.
-
 - `deploy/mirror-registry` is now `deploy/podman-host`, which is what it
   deploys to.
-
-- **`deploy/cluster` now follows the base and overlays layout.** The proxy is
+- `deploy/cluster` now follows the base and overlays layout. The proxy is
   `deploy/cluster/base`; the ServiceMonitor and alert rules are an opt-in
   component under `deploy/cluster/components/`;
   `deploy/cluster/overlays/main` (proxy, monitoring) and
   `deploy/cluster/overlays/dev` (proxy only, two pods) hold the site values.
   Inside each root, files sit at `<section>/<group>/<kind>/<kind>-<name>.yaml`.
   `deploy/sync` is gone (see "Removed").
-- **Nine objects were renamed so each name ends with its kind**:
+- Nine objects were renamed so each name ends with its kind:
   ServiceAccount `quay-virtual-repos-service-account`, ConfigMap
   `trusted-ca-config-map`, Service `quay-virtual-repos-service`, Route
   `quay-virtual-repos-route`, and the PodDisruptionBudget,
   HorizontalPodAutoscaler, NetworkPolicy, ServiceMonitor and PrometheusRule
-  with their kind as suffix. The Namespace, Deployment and CronJob keep
-  their names. The optional Secret for anonymous pulls is now
+  with their kind as suffix. The Namespace and Deployment keep their
+  names. The optional Secret for anonymous pulls is now
   `quay-virtual-repos-quay-login-secret`. Nothing else in the rendered
   objects changed. An existing deployment must delete the old objects.
 - The `Containerfile` and `check-base-tags.sh` moved to `build/`. Build with

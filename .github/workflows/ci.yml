@@ -43,7 +43,7 @@ jobs:
       - name: Coverage summary
         env:
           # The build fails if total coverage drops below this. Raise it as coverage grows.
-          COVERAGE_FLOOR: "55"
+          COVERAGE_FLOOR: "75"
         run: |
           total=$(go tool cover -func=coverage.out | awk '/^total:/ {print $3}')
           {
