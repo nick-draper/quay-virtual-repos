@@ -14,7 +14,7 @@ func scrape(m *Metrics) string {
 }
 
 func TestExporterWritesEverySeries(t *testing.T) {
-	m := NewVersion("1.2.3")
+	m := New("1.2.3")
 	m.Request("manifest", 200)
 	m.Request("manifest", 200)
 	m.Request("blob", 404)
@@ -57,7 +57,7 @@ func TestExporterWritesEverySeries(t *testing.T) {
 }
 
 func TestHistogramBucketsAreCumulative(t *testing.T) {
-	m := New()
+	m := New("dev")
 	m.Observe("blob", time.Millisecond)
 	m.Observe("blob", time.Hour)
 	out := scrape(m)
@@ -83,7 +83,7 @@ func TestHistogramBucketsAreCumulative(t *testing.T) {
 }
 
 func TestInstanceNameIsAddedToEverySample(t *testing.T) {
-	m := New()
+	m := New("dev")
 	m.SetName("second")
 	m.Request("manifest", 200)
 	for _, line := range strings.Split(strings.TrimSpace(scrape(m)), "\n") {

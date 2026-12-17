@@ -48,6 +48,11 @@ type Options struct {
 	// LocationCacheTTL is how long the proxy remembers which namespace holds
 	// a digest. 0 means the default (10 minutes); negative disables.
 	LocationCacheTTL time.Duration
+	// ServiceUsername and ServicePassword are the Quay account used for
+	// clients that send no login, when the config allows anonymous pulls.
+	// Empty means such clients are anonymous to Quay as well.
+	ServiceUsername string
+	ServicePassword string
 }
 
 type Proxy struct {
@@ -63,11 +68,9 @@ type Proxy struct {
 	serviceAuthz string // Basic header built from service credentials, if set
 }
 
-func NewProxy(store *config.Store, client *http.Client, log *slog.Logger, m *metrics.Metrics, svcUser, svcPass string) *Proxy {
-	return NewProxyWithOptions(store, client, log, m, svcUser, svcPass, Options{})
-}
-
-func NewProxyWithOptions(store *config.Store, client *http.Client, log *slog.Logger, m *metrics.Metrics, svcUser, svcPass string, opts Options) *Proxy {
+// NewProxy builds the registry handler. client is copied; the copy never
+// follows redirects, because the proxy decides per hop.
+func NewProxy(store *config.Store, client *http.Client, log *slog.Logger, m *metrics.Metrics, opts Options) *Proxy {
 	if opts.MaxInFlight == 0 {
 		opts.MaxInFlight = 1024
 	}
@@ -93,8 +96,8 @@ func NewProxyWithOptions(store *config.Store, client *http.Client, log *slog.Log
 	if opts.LocationCacheTTL > 0 {
 		p.loc = newLocationCache(opts.LocationCacheTTL, 100000)
 	}
-	if svcUser != "" {
-		p.serviceAuthz = "Basic " + base64.StdEncoding.EncodeToString([]byte(svcUser+":"+svcPass))
+	if opts.ServiceUsername != "" {
+		p.serviceAuthz = "Basic " + base64.StdEncoding.EncodeToString([]byte(opts.ServiceUsername+":"+opts.ServicePassword))
 	}
 	return p
 }

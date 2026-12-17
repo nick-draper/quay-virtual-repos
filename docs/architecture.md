@@ -104,7 +104,8 @@ to their next mirror without waiting for timeouts.
 
 | Package | Role |
 |---|---|
-| `cmd/quay-virtual-repos` | flags, HTTP servers, TLS with certificate reload, graceful shutdown |
+| `cmd/quay-virtual-repos` | flags and environment variables |
+| `internal/server` | HTTP servers, TLS with certificate reload, graceful shutdown, `--check-config` |
 | `internal/config` | config file parsing, validation and hot reload |
 | `internal/oci` | registry handler: lookup order, token exchange, redirects, streaming |
 | `internal/metrics` | Prometheus text exporter |

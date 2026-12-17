@@ -284,11 +284,12 @@ func setupLog(t *testing.T, extra string, opts Options, log *slog.Logger) *harne
 	if err := os.WriteFile(path, []byte(cfg), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	store, err := config.NewStore(path, log)
+	store, err := config.NewStore(path, log, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := NewProxyWithOptions(store, &http.Client{Timeout: 10 * time.Second}, log, metrics.New(), "svc", "svcpass", opts)
+	opts.ServiceUsername, opts.ServicePassword = "svc", "svcpass"
+	p := NewProxy(store, &http.Client{Timeout: 10 * time.Second}, log, metrics.New("dev"), opts)
 	mux := http.NewServeMux()
 	mux.Handle("/v2/", p)
 	mux.Handle("/v2", p)

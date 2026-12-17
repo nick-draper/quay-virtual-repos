@@ -59,6 +59,8 @@ All notable changes to this project are recorded here. The format follows
 - Config and TLS certificate changes are detected by file content instead of
   modification time and size, so an edit of the same size is never missed.
 - `--tls-cert` without `--tls-key` exits 1 (was 2).
+- `--help` lists the two variables that have no flag,
+  `QUAY_VREPOS_QUAY_USERNAME` and `QUAY_VREPOS_QUAY_PASSWORD`.
 - Code layout: `internal/oci/proxy.go` is split by concern, the listener
   wiring moved from `main.go` to a tested `internal/server` package, and the
   lookup rule is separate from HTTP response writing.

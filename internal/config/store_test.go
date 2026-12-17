@@ -29,7 +29,7 @@ func TestStoreReloadOutcomes(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	write(t, path, cfgA)
 	var loads, failures int
-	s, err := NewStoreWithHook(path, quiet(), func(ok bool) {
+	s, err := NewStore(path, quiet(), func(ok bool) {
 		loads++
 		if !ok {
 			failures++
@@ -93,12 +93,12 @@ func TestStoreReloadOutcomes(t *testing.T) {
 
 func TestNewStoreFailsOnBadFile(t *testing.T) {
 	dir := t.TempDir()
-	if _, err := NewStore(filepath.Join(dir, "missing.json"), quiet()); err == nil {
+	if _, err := NewStore(filepath.Join(dir, "missing.json"), quiet(), nil); err == nil {
 		t.Fatal("missing file: want an error")
 	}
 	bad := filepath.Join(dir, "bad.json")
 	write(t, bad, `{}`)
-	if _, err := NewStore(bad, quiet()); err == nil {
+	if _, err := NewStore(bad, quiet(), nil); err == nil {
 		t.Fatal("invalid config: want an error")
 	}
 }
@@ -106,7 +106,7 @@ func TestNewStoreFailsOnBadFile(t *testing.T) {
 func TestStoreWatchAppliesEditsAndStops(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	write(t, path, cfgA)
-	s, err := NewStore(path, quiet())
+	s, err := NewStore(path, quiet(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

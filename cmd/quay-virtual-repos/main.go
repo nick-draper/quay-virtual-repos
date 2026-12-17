@@ -42,6 +42,12 @@ func main() {
 		showVersion = flag.Bool("version", false, "print version and exit")
 		checkConfig = flag.Bool("check-config", false, "validate the config file, TLS files and CA file, then exit; nothing is started")
 	)
+	flag.Usage = func() {
+		out := flag.CommandLine.Output()
+		fmt.Fprintf(out, "Usage of %s:\n", os.Args[0])
+		flag.PrintDefaults()
+		fmt.Fprint(out, envHelp)
+	}
 	flag.Parse()
 	if *showVersion {
 		fmt.Println(version)
@@ -86,6 +92,22 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+// envHelp is printed after the flags by --help. The service account has no
+// flags on purpose: a password on the command line shows up in the process
+// list.
+const envHelp = `
+Every flag except --version and --check-config can also be set through the
+environment: QUAY_VREPOS_ plus the flag name in capitals, with dashes as
+underscores (--admin-listen is QUAY_VREPOS_ADMIN_LISTEN). A flag wins over
+its variable.
+
+Set only through the environment:
+  QUAY_VREPOS_QUAY_USERNAME
+  QUAY_VREPOS_QUAY_PASSWORD
+    	Quay account the proxy uses for clients that send no login. Used only
+    	when "allowAnonymous" is true in the config file.
+`
 
 func envOr(k, def string) string {
 	if v := strings.TrimSpace(os.Getenv(k)); v != "" {

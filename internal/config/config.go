@@ -124,21 +124,14 @@ type Store struct {
 	sum  [sha256.Size]byte // content of the file last looked at, good or bad
 	log  *slog.Logger
 
-	// OnLoad, if set, is told about every load attempt (for metrics).
-	OnLoad func(ok bool)
+	onLoad func(ok bool)
 }
 
-func NewStore(path string, log *slog.Logger) (*Store, error) {
-	s := &Store{path: path, log: log}
-	if err := s.Reload(true); err != nil {
-		return nil, err
-	}
-	return s, nil
-}
-
-// NewStoreWithHook is NewStore with OnLoad set before the first load.
-func NewStoreWithHook(path string, log *slog.Logger, onLoad func(ok bool)) (*Store, error) {
-	s := &Store{path: path, log: log, OnLoad: onLoad}
+// NewStore loads the file and fails if it is missing or invalid. onLoad, if
+// not nil, is told about every load attempt, including this first one (for
+// metrics).
+func NewStore(path string, log *slog.Logger, onLoad func(ok bool)) (*Store, error) {
+	s := &Store{path: path, log: log, onLoad: onLoad}
 	if err := s.Reload(true); err != nil {
 		return nil, err
 	}
@@ -169,8 +162,8 @@ func (s *Store) Reload(force bool) error {
 		return nil
 	}
 	cfg, err := Parse(data)
-	if s.OnLoad != nil {
-		s.OnLoad(err == nil)
+	if s.onLoad != nil {
+		s.onLoad(err == nil)
 	}
 	if err != nil {
 		// Remember this content so the same error is logged once, not on

@@ -46,9 +46,8 @@ type Metrics struct {
 	started time.Time
 }
 
-func New() *Metrics { return NewVersion("dev") }
-
-func NewVersion(version string) *Metrics {
+// New returns an empty registry. version is reported in the build info metric.
+func New(version string) *Metrics {
 	return &Metrics{
 		requests:  map[[2]string]uint64{},
 		upstreams: map[[4]string]uint64{},

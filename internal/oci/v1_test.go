@@ -273,7 +273,6 @@ func (h *harness) metrics(t *testing.T) string {
 }
 
 var _ = slog.Default
-var _ = metrics.New
 
 // Every call is logged once with its outcome, the namespace that served it,
 // size and time, so the log shows what served a pull.
@@ -326,7 +325,7 @@ func TestEveryCallIsLoggedWithOutcome(t *testing.T) {
 }
 
 func TestMetricsCarryInstanceName(t *testing.T) {
-	m := metrics.NewVersion("1.0.0")
+	m := metrics.New("1.0.0")
 	m.SetName("second")
 	m.Result("redhat-operators", "manifest", "hit")
 	m.InFlight(1)

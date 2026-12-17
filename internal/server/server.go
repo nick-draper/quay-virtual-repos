@@ -73,9 +73,9 @@ func Run(ctx context.Context, o Options) error {
 		o.CertPollInterval = time.Minute
 	}
 
-	m := metrics.NewVersion(o.Version)
+	m := metrics.New(o.Version)
 	m.SetName(o.InstanceName)
-	store, err := config.NewStoreWithHook(o.ConfigPath, log, m.ConfigLoaded)
+	store, err := config.NewStore(o.ConfigPath, log, m.ConfigLoaded)
 	if err != nil {
 		return fmt.Errorf("cannot load config: %w", err)
 	}
@@ -83,8 +83,10 @@ func Run(ctx context.Context, o Options) error {
 	if err != nil {
 		return fmt.Errorf("cannot build upstream client: %w", err)
 	}
-	p := oci.NewProxyWithOptions(store, client, log, m, o.ServiceUsername, o.ServicePassword,
-		oci.Options{MaxInFlight: o.MaxInFlight, StreamIdleTimeout: o.StreamIdleTimeout})
+	p := oci.NewProxy(store, client, log, m, oci.Options{
+		MaxInFlight: o.MaxInFlight, StreamIdleTimeout: o.StreamIdleTimeout,
+		ServiceUsername: o.ServiceUsername, ServicePassword: o.ServicePassword,
+	})
 
 	var draining atomic.Bool
 	healthz := func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) }

@@ -133,7 +133,7 @@ nothing uses `latest`.
 
 ```
 cmd/            the proxy (entry point)
-internal/       config, registry handler, metrics
+internal/       config, registry handler, servers, metrics
 build/          Containerfile for the two images, base image tag check
 deploy/         cluster (Kustomize base, overlays, components), podman-host, idms,
                 monitoring, smoke-test, quay-setup (team setup through the Quay API)

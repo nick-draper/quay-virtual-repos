@@ -3,7 +3,8 @@
 ## Layout
 
 ```
-cmd/quay-virtual-repos/   proxy: flags, HTTP servers, TLS, graceful shutdown
+cmd/quay-virtual-repos/   proxy: flags and environment variables
+internal/server/           HTTP servers, TLS with certificate reload, graceful shutdown
 internal/config/           config file parsing, validation and hot reload
 internal/oci/              registry (v2) handler: lookup order, token exchange, streaming
 internal/metrics/          Prometheus text exporter (stdlib only)
