@@ -2,74 +2,76 @@
 <title id="t">Eight steps from images to monitoring</title>
 <desc id="d">Check the result of each step before the next. Steps 5 and 6 are the only ones that touch the nodes.</desc>
 <defs>
-<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.h{font-family:'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
-<clipPath id="frame"><rect width="1040" height="400" rx="14"/></clipPath>
-<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.c{font-family:Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif}.f{font-family:'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#8E99A8"/></marker>
 </defs>
-<rect width="1040" height="400" rx="14" fill="#FAF8F4"/>
-<g clip-path="url(#frame)"><rect width="644.8" height="6" fill="#0E7C7B"/><rect x="644.8" width="270.4" height="6" fill="#6B4FBB"/><rect x="915.2" width="124.8" height="6" fill="#1C2230"/></g>
-<rect x=".5" y=".5" width="1039" height="399" rx="14" fill="none" stroke="#CFC8BA"/>
-<rect x="40" y="29" width="54" height="20" rx="4" fill="#1C2230"/>
-<text class="m" x="67" y="43" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">FIG 09</text>
-<text class="s" x="104" y="43" font-size="10" font-weight="700" letter-spacing="1.8" fill="#0B6E6D">INSTALL ON OPENSHIFT</text>
-<text class="h" x="40" y="80" font-size="25" font-weight="700" fill="#1C2230">Eight steps from images to monitoring</text>
-<text class="s" x="40" y="103" font-size="13" fill="#566072">Check the result of each step before the next. Steps 5 and 6 are the only ones that touch the nodes.</text>
-<rect x="974" y="30" width="26" height="4" rx="2" fill="#0E7C7B"/>
-<rect x="980" y="37" width="20" height="4" rx="2" fill="#6B4FBB"/>
-<rect x="986" y="44" width="14" height="4" rx="2" fill="#AEB5C0"/>
-<text class="m" x="964" y="43" font-size="9.5" fill="#8A93A3" text-anchor="end">quay-virtual-repos</text>
-<rect x="40" y="150" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="60" cy="172" r="10" fill="#0E7C7B"/>
-<text class="s" x="60" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">1</text>
-<text class="s" x="77" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Images</text>
-<text class="s" x="54" y="198" font-size="11" fill="#566072">Copy both images to a registry the</text>
-<text class="s" x="54" y="213" font-size="11" fill="#566072">cluster registry does not back.</text>
-<path d="M266.5,200 L282.5,200" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="285.5" y="150" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="305.5" cy="172" r="10" fill="#0E7C7B"/>
-<text class="s" x="305.5" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">2</text>
-<text class="s" x="322.5" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Quay logins</text>
-<text class="s" x="299.5" y="198" font-size="11" fill="#566072">Orgs, a read team, and a login proven</text>
-<text class="s" x="299.5" y="213" font-size="11" fill="#566072">against Quay itself.</text>
-<path d="M512,200 L528,200" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="531" y="150" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="551" cy="172" r="10" fill="#0E7C7B"/>
-<text class="s" x="551" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">3</text>
-<text class="s" x="568" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Deploy</text>
-<text class="s" x="545" y="198" font-size="11" fill="#566072">Set your values in an overlay and</text>
-<text class="s" x="545" y="213" font-size="11" fill="#566072">apply it.</text>
-<path d="M757.5,200 L773.5,200" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="776.5" y="150" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="796.5" cy="172" r="10" fill="#0E7C7B"/>
-<text class="s" x="796.5" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">4</text>
-<text class="s" x="813.5" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Verify</text>
-<text class="s" x="790.5" y="198" font-size="11" fill="#566072">Pods ready, 401 on the Route, a real</text>
-<text class="s" x="790.5" y="213" font-size="11" fill="#566072">pull by digest.</text>
-<rect x="40" y="276" width="223.5" height="100" rx="8" fill="#EFEBFA" stroke="#6B4FBB" stroke-width="1.6"/>
-<circle cx="60" cy="298" r="10" fill="#6B4FBB"/>
-<text class="s" x="60" y="302.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">5</text>
-<text class="s" x="77" y="302.5" font-size="13" fill="#1C2230" font-weight="600">Pull secret</text>
-<text class="s" x="54" y="324" font-size="11" fill="#566072">Add an entry for the proxy's exact</text>
-<text class="s" x="54" y="339" font-size="11" fill="#566072">host and port.</text>
-<path d="M266.5,326 L282.5,326" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="285.5" y="276" width="223.5" height="100" rx="8" fill="#EFEBFA" stroke="#6B4FBB" stroke-width="1.6"/>
-<circle cx="305.5" cy="298" r="10" fill="#6B4FBB"/>
-<text class="s" x="305.5" y="302.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">6</text>
-<text class="s" x="322.5" y="302.5" font-size="13" fill="#1C2230" font-weight="600">IDMS</text>
-<text class="s" x="299.5" y="324" font-size="11" fill="#566072">Version-free paths. Adding mirrors</text>
-<text class="s" x="299.5" y="339" font-size="11" fill="#566072">does not drain.</text>
-<path d="M512,326 L528,326" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="531" y="276" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="551" cy="298" r="10" fill="#0E7C7B"/>
-<text class="s" x="551" y="302.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">7</text>
-<text class="s" x="568" y="302.5" font-size="13" fill="#1C2230" font-weight="600">First sync</text>
-<text class="s" x="545" y="324" font-size="11" fill="#566072">Run the CronJob once by hand.</text>
-<path d="M757.5,326 L773.5,326" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="776.5" y="276" width="223.5" height="100" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<circle cx="796.5" cy="298" r="10" fill="#0E7C7B"/>
-<text class="s" x="796.5" y="302.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">8</text>
-<text class="s" x="813.5" y="302.5" font-size="13" fill="#1C2230" font-weight="600">Monitoring</text>
-<text class="s" x="790.5" y="324" font-size="11" fill="#566072">ServiceMonitor, alerts, optional</text>
-<text class="s" x="790.5" y="339" font-size="11" fill="#566072">dashboard.</text>
-<path d="M888.25,250 L888.25,256.5 Q888.25,263 881.75,263 L157.25,263 Q151.75,263 151.75,268.5 L151.75,274" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect width="1040" height="400" fill="#FFFFFF"/>
+<rect x=".75" y=".75" width="1038.5" height="398.5" rx="6" fill="none" stroke="#DCE2E8" stroke-width="1.5"/>
+<rect x="40" y="26" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width=".8"/>
+<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" text-anchor="middle">FIGURE 08</text>
+<text class="f" x="128" y="44" font-size="13" fill="#356FAE">Install on OpenShift</text>
+<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="#1E1B2E">EIGHT STEPS FROM IMAGES TO MONITORING</text>
+<text class="s" x="40" y="105" font-size="12.5" fill="#5D6474">Check the result of each step before the next. Steps 5 and 6 are the only ones that touch the nodes.</text>
+<line x1="40" y1="120" x2="1000" y2="120" stroke="#4C86C6" stroke-width="1.4" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<g fill="#FFFFFF" stroke="#4C86C6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M979,62 L991,68 L1003,62 L1003,74 L991,80 L979,74 Z"/><path d="M991,56 L1003,62 L991,68 L979,62 Z"/><path d="M991,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M953,62 L965,68 L977,62 L977,74 L965,80 L953,74 Z"/><path d="M965,56 L977,62 L965,68 L953,62 Z"/><path d="M965,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M966,43 L978,49 L990,43 L990,55 L978,61 L966,55 Z"/><path d="M978,37 L990,43 L978,49 L966,43 Z"/><path d="M978,49 V61" fill="none"/></g>
+<rect x="40" y="150" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="62" cy="174" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="62" y="178.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">01</text>
+<text class="c" x="81" y="179" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Images</text>
+<text class="s" x="54" y="202" font-size="11" fill="#5D6474">Copy both images to a registry the</text>
+<text class="s" x="54" y="217" font-size="11" fill="#5D6474">cluster registry does not back.</text>
+<polyline points="266.5,200 282.5,200" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="285.5" y="150" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="307.5" cy="174" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="307.5" y="178.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">02</text>
+<text class="c" x="326.5" y="179" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Quay logins</text>
+<text class="s" x="299.5" y="202" font-size="11" fill="#5D6474">Orgs, a read team, and a login proven</text>
+<text class="s" x="299.5" y="217" font-size="11" fill="#5D6474">against Quay itself.</text>
+<polyline points="512,200 528,200" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="531" y="150" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="553" cy="174" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="553" y="178.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">03</text>
+<text class="c" x="572" y="179" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Deploy</text>
+<text class="s" x="545" y="202" font-size="11" fill="#5D6474">Set your values in an overlay and</text>
+<text class="s" x="545" y="217" font-size="11" fill="#5D6474">apply it.</text>
+<polyline points="757.5,200 773.5,200" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="776.5" y="150" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="798.5" cy="174" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="798.5" y="178.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">04</text>
+<text class="c" x="817.5" y="179" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Verify</text>
+<text class="s" x="790.5" y="202" font-size="11" fill="#5D6474">Pods ready, 401 on the Route, a real</text>
+<text class="s" x="790.5" y="217" font-size="11" fill="#5D6474">pull by digest.</text>
+<rect x="40" y="276" width="223.5" height="100" rx="6" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
+<rect x="44" y="280" width="215.5" height="92" rx="3" fill="none" stroke="#4B3A8F" stroke-width="0.8"/>
+<circle cx="62" cy="300" r="12" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
+<text class="c" x="62" y="304.32" font-size="11.76" fill="#4B3A8F" text-anchor="middle" font-weight="700">05</text>
+<text class="c" x="81" y="305" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Pull secret</text>
+<text class="s" x="54" y="328" font-size="11" fill="#5D6474">Add an entry for the proxy's exact</text>
+<text class="s" x="54" y="343" font-size="11" fill="#5D6474">host and port.</text>
+<polyline points="266.5,326 282.5,326" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="285.5" y="276" width="223.5" height="100" rx="6" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
+<rect x="289.5" y="280" width="215.5" height="92" rx="3" fill="none" stroke="#4B3A8F" stroke-width="0.8"/>
+<circle cx="307.5" cy="300" r="12" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
+<text class="c" x="307.5" y="304.32" font-size="11.76" fill="#4B3A8F" text-anchor="middle" font-weight="700">06</text>
+<text class="c" x="326.5" y="305" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">IDMS</text>
+<text class="s" x="299.5" y="328" font-size="11" fill="#5D6474">Version-free paths. Adding mirrors</text>
+<text class="s" x="299.5" y="343" font-size="11" fill="#5D6474">does not drain.</text>
+<polyline points="512,326 528,326" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="531" y="276" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="553" cy="300" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="553" y="304.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">07</text>
+<text class="c" x="572" y="305" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Backup registry</text>
+<text class="s" x="545" y="328" font-size="11" fill="#5D6474">Copy the same images to it with</text>
+<text class="s" x="545" y="343" font-size="11" fill="#5D6474">quay-registry-sync.</text>
+<polyline points="757.5,326 773.5,326" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="776.5" y="276" width="223.5" height="100" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<circle cx="798.5" cy="300" r="12" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="798.5" y="304.32" font-size="11.76" fill="#1E8F80" text-anchor="middle" font-weight="700">08</text>
+<text class="c" x="817.5" y="305" font-size="14" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Monitoring</text>
+<text class="s" x="790.5" y="328" font-size="11" fill="#5D6474">ServiceMonitor, alerts, optional</text>
+<text class="s" x="790.5" y="343" font-size="11" fill="#5D6474">dashboard.</text>
+<polyline points="888.25,250 888.25,263 151.75,263 151.75,274" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
 </svg>

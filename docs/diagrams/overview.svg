@@ -1,76 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 466" width="1040" height="466" role="img" aria-labelledby="t d">
 <title id="t">One stable path in front of many Quay organisations</title>
 <desc id="d">The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.</desc>
 <defs>
-<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.h{font-family:'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
-<clipPath id="frame"><rect width="1040" height="430" rx="14"/></clipPath>
-<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#0E7C7B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.c{font-family:Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif}.f{font-family:'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#8E99A8"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#2FB5A3"/></marker>
 </defs>
-<rect width="1040" height="430" rx="14" fill="#FAF8F4"/>
-<g clip-path="url(#frame)"><rect width="644.8" height="6" fill="#0E7C7B"/><rect x="644.8" width="270.4" height="6" fill="#6B4FBB"/><rect x="915.2" width="124.8" height="6" fill="#1C2230"/></g>
-<rect x=".5" y=".5" width="1039" height="429" rx="14" fill="none" stroke="#CFC8BA"/>
-<rect x="40" y="29" width="54" height="20" rx="4" fill="#1C2230"/>
-<text class="m" x="67" y="43" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">FIG 01</text>
-<text class="s" x="104" y="43" font-size="10" font-weight="700" letter-spacing="1.8" fill="#0B6E6D">WHAT IT DOES</text>
-<text class="h" x="40" y="80" font-size="25" font-weight="700" fill="#1C2230">One stable path in front of many Quay organisations</text>
-<text class="s" x="40" y="103" font-size="13" fill="#566072">The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.</text>
-<rect x="974" y="30" width="26" height="4" rx="2" fill="#0E7C7B"/>
-<rect x="980" y="37" width="20" height="4" rx="2" fill="#6B4FBB"/>
-<rect x="986" y="44" width="14" height="4" rx="2" fill="#AEB5C0"/>
-<text class="m" x="964" y="43" font-size="9.5" fill="#8A93A3" text-anchor="end">quay-virtual-repos</text>
-<rect x="41.5" y="172.5" width="230" height="150" rx="8" fill="#1C2230" opacity=".06"/>
-<rect x="40" y="170" width="230" height="150" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.1"/>
-<path d="M45,170.5 H48 Q40.5,170.5 40.5,178 V312 Q40.5,319.5 48,319.5 H45 Z" fill="#AEB5C0"/>
-<text class="s" x="58" y="191" font-size="8.5" fill="#8A93A3" font-weight="700" letter-spacing="1.6">CLIENT</text>
-<text class="s" x="58" y="211" font-size="14" fill="#1C2230" font-weight="700">OpenShift node</text>
-<text class="s" x="58" y="230" font-size="11.5" fill="#566072">CRI-O follows the IDMS and sends</text>
-<text class="s" x="58" y="246" font-size="11.5" fill="#566072">its own pull secret login.</text>
-<text class="m" x="58" y="264" font-size="10.5" fill="#3D5A80" font-weight="500">registry.redhat.io/rhel9</text>
-<text class="m" x="58" y="279" font-size="10.5" fill="#3D5A80" font-weight="500">→ …/redhat-operators/rhel9</text>
-<rect x="386.5" y="152.5" width="270" height="190" rx="8" fill="#1C2230" opacity=".06"/>
-<rect x="385" y="150" width="270" height="190" rx="8" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.1"/>
-<path d="M390,150.5 H393 Q385.5,150.5 385.5,158 V332 Q385.5,339.5 393,339.5 H390 Z" fill="#0E7C7B"/>
-<text class="s" x="403" y="171" font-size="8.5" fill="#0B6E6D" font-weight="700" letter-spacing="1.6">VIRTUAL REPOSITORY PROXY</text>
-<text class="s" x="403" y="191" font-size="14" fill="#1C2230" font-weight="700">quay-virtual-repos</text>
-<text class="s" x="403" y="210" font-size="11.5" fill="#566072">Read-only. No cache, no storage.</text>
-<text class="s" x="403" y="226" font-size="11.5" fill="#566072">Passes the node's login through.</text>
-<rect x="401" y="262" width="238" height="62" rx="5" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1"/>
-<text class="m" x="413" y="281" font-size="10.5" fill="#3D5A80">"redhat-operators": [</text>
-<text class="m" x="425" y="296" font-size="10.5" fill="#1C2230" font-weight="500">"ops-4.21", "ops-4.20"</text>
-<text class="m" x="413" y="311" font-size="10.5" fill="#3D5A80">]</text>
-<path d="M790,149 V227 A105,11 0 0 0 1000,227 V149" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.2"/>
-<ellipse cx="895" cy="149" rx="105" ry="11" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.2"/>
-<ellipse cx="895" cy="149" rx="98" ry="6.5" fill="#0E7C7B" opacity=".16"/>
-<text class="s" x="895" y="184" font-size="13.5" fill="#1C2230" text-anchor="middle" font-weight="700">Quay org  ops-4.21</text>
-<text class="s" x="895" y="201" font-size="11.5" fill="#566072" text-anchor="middle">newest version</text>
-<path d="M790,273 V351 A105,11 0 0 0 1000,351 V273" fill="#FFFFFF" stroke="#AEB5C0" stroke-width="1.2"/>
-<ellipse cx="895" cy="273" rx="105" ry="11" fill="#FFFFFF" stroke="#AEB5C0" stroke-width="1.2"/>
-<ellipse cx="895" cy="273" rx="98" ry="6.5" fill="#AEB5C0" opacity=".16"/>
-<text class="s" x="895" y="308" font-size="13.5" fill="#1C2230" text-anchor="middle" font-weight="700">Quay org  ops-4.20</text>
-<text class="s" x="895" y="325" font-size="11.5" fill="#566072" text-anchor="middle">previous version</text>
-<path d="M270,245 L383,245" fill="none" stroke="#0E7C7B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<rect x="285.24" y="225" width="83.52" height="19" rx="9.5" fill="#FAF8F4" stroke="#0E7C7B" stroke-width="0.9"/>
-<text class="s" x="327" y="238" font-size="11" fill="#0B6E6D" text-anchor="middle" font-weight="600">pull by digest</text>
-<path d="M655,215 L711,215 Q720,215 720,206 L720,197 Q720,188 729,188 L788,188" fill="none" stroke="#0E7C7B" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<rect x="706.695" y="166" width="30.61" height="19" rx="9.5" fill="#FAF8F4" stroke="#0E7C7B" stroke-width="0.9"/>
-<text class="s" x="722" y="179" font-size="11" fill="#0B6E6D" text-anchor="middle" font-weight="600">1st</text>
-<path d="M655,275 L711,275 Q720,275 720,284 L720,303 Q720,312 729,312 L788,312" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-grey)"/>
-<rect x="672.925" y="322" width="98.15" height="19" rx="9.5" fill="#FAF8F4" stroke="#CFC8BA" stroke-width="0.9"/>
-<text class="s" x="722" y="335" font-size="11" fill="#566072" text-anchor="middle" font-weight="600">2nd, if not found</text>
-<rect x="40" y="362" width="290" height="1" fill="#CFC8BA"/>
-<rect x="40" y="361" width="28" height="3" fill="#0E7C7B"/>
-<text class="s" x="40" y="382" font-size="9.5" fill="#0B6E6D" font-weight="700" letter-spacing="1.6">THE IDMS IS WRITTEN ONCE</text>
-<text class="s" x="40" y="401" font-size="12" fill="#566072">It names the virtual path and never a real</text>
-<text class="s" x="40" y="418" font-size="12" fill="#566072">organisation.</text>
-<rect x="385" y="362" width="270" height="1" fill="#CFC8BA"/>
-<rect x="385" y="361" width="28" height="3" fill="#0E7C7B"/>
-<text class="s" x="385" y="382" font-size="9.5" fill="#0B6E6D" font-weight="700" letter-spacing="1.6">VERSIONS ARE A LIST</text>
-<text class="s" x="385" y="401" font-size="12" fill="#566072">Add or retire a version by editing one config</text>
-<text class="s" x="385" y="418" font-size="12" fill="#566072">file. No restart.</text>
-<rect x="735" y="362" width="265" height="1" fill="#CFC8BA"/>
-<rect x="735" y="361" width="28" height="3" fill="#6B4FBB"/>
-<text class="s" x="735" y="382" font-size="9.5" fill="#5B3FA8" font-weight="700" letter-spacing="1.6">QUAY STAYS IN CHARGE</text>
-<text class="s" x="735" y="401" font-size="12" fill="#566072">Every request is authorised by Quay with the</text>
-<text class="s" x="735" y="418" font-size="12" fill="#566072">client's own login.</text>
+<rect width="1040" height="466" fill="#FFFFFF"/>
+<rect x=".75" y=".75" width="1038.5" height="464.5" rx="6" fill="none" stroke="#DCE2E8" stroke-width="1.5"/>
+<rect x="40" y="26" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width=".8"/>
+<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" text-anchor="middle">FIGURE 01</text>
+<text class="f" x="128" y="44" font-size="13" fill="#356FAE">What it does</text>
+<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="#1E1B2E">ONE STABLE PATH IN FRONT OF MANY QUAY ORGANISATIONS</text>
+<text class="s" x="40" y="105" font-size="12.5" fill="#5D6474">The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.</text>
+<line x1="40" y1="120" x2="1000" y2="120" stroke="#4C86C6" stroke-width="1.4" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<g fill="#FFFFFF" stroke="#4C86C6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M979,62 L991,68 L1003,62 L1003,74 L991,80 L979,74 Z"/><path d="M991,56 L1003,62 L991,68 L979,62 Z"/><path d="M991,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M953,62 L965,68 L977,62 L977,74 L965,80 L953,74 Z"/><path d="M965,56 L977,62 L965,68 L953,62 Z"/><path d="M965,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M966,43 L978,49 L990,43 L990,55 L978,61 L966,55 Z"/><path d="M978,37 L990,43 L978,49 L966,43 Z"/><path d="M978,49 V61" fill="none"/></g>
+<rect x="40" y="170" width="230" height="150" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M237,167 L250,173.5 L263,167 L263,180 L250,186.5 L237,180 Z"/><path d="M250,160.5 L263,167 L250,173.5 L237,167 Z"/><path d="M250,173.5 V186.5" fill="none"/></g>
+<text class="f" x="56" y="192" font-size="11.5" fill="#98A1AE">Client</text>
+<text class="c" x="56" y="213" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">OpenShift node</text>
+<text class="s" x="56" y="232" font-size="11.5" fill="#5D6474">CRI-O follows the IDMS and sends</text>
+<text class="s" x="56" y="248" font-size="11.5" fill="#5D6474">its own pull secret login.</text>
+<text class="m" x="56" y="266" font-size="10.5" fill="#4C6E9E" font-weight="500">registry.redhat.io/rhel9</text>
+<text class="m" x="56" y="281" font-size="10.5" fill="#4C6E9E" font-weight="500">→ …/redhat-operators/rhel9</text>
+<rect x="385" y="150" width="270" height="190" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<rect x="389" y="154" width="262" height="182" rx="3" fill="none" stroke="#2FB5A3" stroke-width="0.8"/>
+<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M622,147 L635,153.5 L648,147 L648,160 L635,166.5 L622,160 Z"/><path d="M635,140.5 L648,147 L635,153.5 L622,147 Z"/><path d="M635,153.5 V166.5" fill="none"/></g>
+<text class="f" x="401" y="172" font-size="11.5" fill="#1E8F80">Virtual repository proxy</text>
+<text class="c" x="401" y="193" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">quay-virtual-repos</text>
+<text class="s" x="401" y="212" font-size="11.5" fill="#5D6474">Read-only. No cache, no storage.</text>
+<text class="s" x="401" y="228" font-size="11.5" fill="#5D6474">Passes the node's login through.</text>
+<rect x="401" y="262" width="238" height="62" rx="5" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1"/>
+<text class="m" x="413" y="281" font-size="10.5" fill="#4C6E9E">"redhat-operators": [</text>
+<text class="m" x="425" y="296" font-size="10.5" fill="#1E1B2E" font-weight="500">"ops-4.21", "ops-4.20"</text>
+<text class="m" x="413" y="311" font-size="10.5" fill="#4C6E9E">]</text>
+<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,188.5 L895,215 L948,188.5 L948,192.5 L895,219 L842,192.5 Z"/><path d="M895,162 L948,188.5 L895,215 L842,188.5 Z"/><path d="M895,215 V219" fill="none"/></g><g fill="#FFFFFF" stroke="#4C86C6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,180.5 L895,207 L948,180.5 L948,184.5 L895,211 L842,184.5 Z"/><path d="M895,154 L948,180.5 L895,207 L842,180.5 Z"/><path d="M895,207 V211" fill="none"/></g><g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,172.5 L895,199 L948,172.5 L948,176.5 L895,203 L842,176.5 Z"/><path d="M895,146 L948,172.5 L895,199 L842,172.5 Z"/><path d="M895,199 V203" fill="none"/></g><g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,164.5 L895,191 L948,164.5 L948,168.5 L895,195 L842,168.5 Z"/><path d="M895,138 L948,164.5 L895,191 L842,164.5 Z"/><path d="M895,191 V195" fill="none"/></g>
+<text class="c" x="895" y="239" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Quay org  ops-4.21</text>
+<text class="f" x="895" y="255" font-size="11.5" fill="#1E8F80" text-anchor="middle">newest version</text>
+<g fill="#FFFFFF" stroke="#DCE2E8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,320.5 L895,347 L948,320.5 L948,324.5 L895,351 L842,324.5 Z"/><path d="M895,294 L948,320.5 L895,347 L842,320.5 Z"/><path d="M895,347 V351" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,312.5 L895,339 L948,312.5 L948,316.5 L895,343 L842,316.5 Z"/><path d="M895,286 L948,312.5 L895,339 L842,312.5 Z"/><path d="M895,339 V343" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,304.5 L895,331 L948,304.5 L948,308.5 L895,335 L842,308.5 Z"/><path d="M895,278 L948,304.5 L895,331 L842,304.5 Z"/><path d="M895,331 V335" fill="none"/></g><g fill="#FFFFFF" stroke="#8E99A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M842,296.5 L895,323 L948,296.5 L948,300.5 L895,327 L842,300.5 Z"/><path d="M895,270 L948,296.5 L895,323 L842,296.5 Z"/><path d="M895,323 V327" fill="none"/></g>
+<text class="c" x="895" y="371" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Quay org  ops-4.20</text>
+<text class="f" x="895" y="387" font-size="11.5" fill="#98A1AE" text-anchor="middle">previous version</text>
+<polyline points="270,245 383,245" fill="none" stroke="#2FB5A3" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<path d="M284.497,225.5 h85.0052 v17.5 h-38.5026 l-4,4 l-4,-4 h-38.5026 Z" fill="#2FB5A3"/>
+<text class="c" x="327" y="237.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">pull by digest</text>
+<polyline points="655,215 740,215 740,176.5 838,176.5" fill="none" stroke="#2FB5A3" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<path d="M682.518,195.5 h30.9649 v17.5 h-11.4824 l-4,4 l-4,-4 h-11.4824 Z" fill="#2FB5A3"/>
+<text class="c" x="698" y="207.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">1st</text>
+<polyline points="655,290 740,290 740,308.5 838,308.5" fill="none" stroke="#8E99A8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-grey)"/>
+<path d="M672.026,270.5 h99.9478 v17.5 h-45.9739 l-4,4 l-4,-4 h-45.9739 Z" fill="#7C8796"/>
+<text class="c" x="722" y="282.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">2nd, if not found</text>
+<line x1="40" y1="399" x2="330" y2="399" stroke="#2FB5A3" stroke-width="1.6" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="40" y="419" font-size="12.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.8">THE IDMS IS WRITTEN ONCE</text>
+<text class="s" x="40" y="437" font-size="12" fill="#5D6474">It names the virtual path and never a real</text>
+<text class="s" x="40" y="454" font-size="12" fill="#5D6474">organisation.</text>
+<line x1="385" y1="399" x2="655" y2="399" stroke="#2FB5A3" stroke-width="1.6" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="385" y="419" font-size="12.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.8">VERSIONS ARE A LIST</text>
+<text class="s" x="385" y="437" font-size="12" fill="#5D6474">Add or retire a version by editing one config</text>
+<text class="s" x="385" y="454" font-size="12" fill="#5D6474">file. No restart.</text>
+<line x1="735" y1="399" x2="1000" y2="399" stroke="#4B3A8F" stroke-width="1.6" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="735" y="419" font-size="12.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.8">QUAY STAYS IN CHARGE</text>
+<text class="s" x="735" y="437" font-size="12" fill="#5D6474">Every request is authorised by Quay with the</text>
+<text class="s" x="735" y="454" font-size="12" fill="#5D6474">client's own login.</text>
 </svg>

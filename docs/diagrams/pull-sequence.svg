@@ -2,91 +2,91 @@
 <title id="t">One image pull, request by request</title>
 <desc id="d">The proxy tries each organisation in order with the node's own login, then streams the layers.</desc>
 <defs>
-<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.h{font-family:'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
-<clipPath id="frame"><rect width="1040" height="910" rx="14"/></clipPath>
-<marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#2E8B57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#C2413B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#0E7C7B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="a-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#6B4FBB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.c{font-family:Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif}.f{font-family:'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
+<marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#4C86C6"/></marker>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#8E99A8"/></marker>
+<marker id="a-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#E2573A"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#2FB5A3"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#4B3A8F"/></marker>
 </defs>
-<rect width="1040" height="910" rx="14" fill="#FAF8F4"/>
-<g clip-path="url(#frame)"><rect width="644.8" height="6" fill="#0E7C7B"/><rect x="644.8" width="270.4" height="6" fill="#6B4FBB"/><rect x="915.2" width="124.8" height="6" fill="#1C2230"/></g>
-<rect x=".5" y=".5" width="1039" height="909" rx="14" fill="none" stroke="#CFC8BA"/>
-<rect x="40" y="29" width="54" height="20" rx="4" fill="#1C2230"/>
-<text class="m" x="67" y="43" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">FIG 04</text>
-<text class="s" x="104" y="43" font-size="10" font-weight="700" letter-spacing="1.8" fill="#0B6E6D">HOW A PULL IS SERVED</text>
-<text class="h" x="40" y="80" font-size="25" font-weight="700" fill="#1C2230">One image pull, request by request</text>
-<text class="s" x="40" y="103" font-size="13" fill="#566072">The proxy tries each organisation in order with the node's own login, then streams the layers.</text>
-<rect x="974" y="30" width="26" height="4" rx="2" fill="#0E7C7B"/>
-<rect x="980" y="37" width="20" height="4" rx="2" fill="#6B4FBB"/>
-<rect x="986" y="44" width="14" height="4" rx="2" fill="#AEB5C0"/>
-<text class="m" x="964" y="43" font-size="9.5" fill="#8A93A3" text-anchor="end">quay-virtual-repos</text>
-<rect x="45" y="150" width="170" height="38" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<text class="s" x="130" y="174" font-size="13" fill="#1C2230" text-anchor="middle" font-weight="600">Node (CRI-O)</text>
-<line x1="130" y1="188" x2="130" y2="866" stroke="#CFC8BA" stroke-width="1" stroke-dasharray="3 5"/>
-<rect x="305" y="150" width="170" height="38" rx="8" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.6"/>
-<text class="s" x="390" y="174" font-size="13" fill="#1C2230" text-anchor="middle" font-weight="600">quay-virtual-repos</text>
-<line x1="390" y1="188" x2="390" y2="866" stroke="#CFC8BA" stroke-width="1" stroke-dasharray="3 5"/>
-<rect x="575" y="150" width="170" height="38" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<text class="s" x="660" y="174" font-size="13" fill="#1C2230" text-anchor="middle" font-weight="600">Quay</text>
-<line x1="660" y1="188" x2="660" y2="866" stroke="#CFC8BA" stroke-width="1" stroke-dasharray="3 5"/>
-<rect x="815" y="150" width="170" height="38" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
-<text class="s" x="900" y="174" font-size="13" fill="#1C2230" text-anchor="middle" font-weight="600">Object storage</text>
-<line x1="900" y1="188" x2="900" y2="866" stroke="#CFC8BA" stroke-width="1" stroke-dasharray="3 5"/>
-<path d="M134,222 L386,222" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="148" cy="209" r="9" fill="#0E7C7B"/>
-<text class="s" x="148" y="213.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">1</text>
-<text class="s" x="164" y="213" font-size="11.5" fill="#1C2230" font-weight="500">Ping the registry</text>
-<text class="m" x="164" y="237" font-size="9.5" fill="#8A93A3">GET /v2/</text>
-<path d="M386,266 L134,266" fill="none" stroke="#8A93A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-grey)"/>
-<text class="s" x="260" y="258" font-size="11.5" fill="#566072" text-anchor="middle" font-weight="500">401, challenge: Basic</text>
-<path d="M134,318 L386,318" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="148" cy="305" r="9" fill="#0E7C7B"/>
-<text class="s" x="148" y="309.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">2</text>
-<text class="s" x="164" y="309" font-size="11.5" fill="#1C2230" font-weight="500">Manifest by digest, with the pull secret login</text>
-<text class="m" x="164" y="333" font-size="9.5" fill="#8A93A3">GET /v2/redhat-operators/app/manifests/sha256:abc</text>
-<rect x="272" y="344" width="236" height="24" rx="4" fill="#FAF8F4" stroke="#0E7C7B" stroke-width="1" stroke-dasharray="2 4"/>
-<text class="m" x="390" y="360" font-size="10.5" fill="#0B6E6D" text-anchor="middle" font-weight="500">redhat-operators = [org-new, org-old]</text>
-<path d="M394,412 L656,412" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="408" cy="399" r="9" fill="#0E7C7B"/>
-<text class="s" x="408" y="403.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">3</text>
-<text class="s" x="424" y="403" font-size="11.5" fill="#1C2230" font-weight="500">Token for org-new/app, using the node's login</text>
-<text class="m" x="424" y="427" font-size="9.5" fill="#8A93A3">GET /v2/auth?scope=repository:org-new/app:pull</text>
-<path d="M394,462 L656,462" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="408" cy="449" r="9" fill="#0E7C7B"/>
-<text class="s" x="408" y="453.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">4</text>
-<text class="s" x="424" y="453" font-size="11.5" fill="#1C2230" font-weight="500">Manifest from org-new</text>
-<text class="m" x="424" y="477" font-size="9.5" fill="#8A93A3">GET /v2/org-new/app/manifests/sha256:abc</text>
-<path d="M656,506 L394,506" fill="none" stroke="#C2413B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-red)"/>
-<text class="s" x="525" y="498" font-size="11.5" fill="#B03A34" text-anchor="middle" font-weight="500">404 not found</text>
-<path d="M394,556 L656,556" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="408" cy="543" r="9" fill="#0E7C7B"/>
-<text class="s" x="408" y="547.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">5</text>
-<text class="s" x="424" y="547" font-size="11.5" fill="#1C2230" font-weight="500">Token, then manifest from org-old</text>
-<text class="m" x="424" y="571" font-size="9.5" fill="#8A93A3">GET /v2/org-old/app/manifests/sha256:abc</text>
-<path d="M656,600 L394,600" fill="none" stroke="#2E8B57" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-green)"/>
-<text class="s" x="525" y="592" font-size="11.5" fill="#22703F" text-anchor="middle" font-weight="500">200 manifest</text>
-<path d="M386,632 L134,632" fill="none" stroke="#2E8B57" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-green)"/>
-<text class="s" x="260" y="624" font-size="11.5" fill="#22703F" text-anchor="middle" font-weight="500">200 manifest, unchanged</text>
-<rect x="272" y="648" width="236" height="24" rx="4" fill="#FAF8F4" stroke="#2E8B57" stroke-width="1" stroke-dasharray="2 4"/>
-<text class="m" x="390" y="664" font-size="10.5" fill="#22703F" text-anchor="middle" font-weight="500">remembers: sha256:abc lives in org-old</text>
-<path d="M134,716 L386,716" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="148" cy="703" r="9" fill="#0E7C7B"/>
-<text class="s" x="148" y="707.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">6</text>
-<text class="s" x="164" y="707" font-size="11.5" fill="#1C2230" font-weight="500">Layer</text>
-<text class="m" x="164" y="731" font-size="9.5" fill="#8A93A3">GET /v2/redhat-operators/app/blobs/sha256:layer</text>
-<path d="M394,766 L656,766" fill="none" stroke="#0E7C7B" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<circle cx="408" cy="753" r="9" fill="#0E7C7B"/>
-<text class="s" x="408" y="757.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">7</text>
-<text class="s" x="424" y="757" font-size="11.5" fill="#1C2230" font-weight="500">Layer from org-old (known location)</text>
-<path d="M656,798 L394,798" fill="none" stroke="#8A93A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 5" marker-end="url(#a-grey)"/>
-<text class="s" x="525" y="790" font-size="11.5" fill="#566072" text-anchor="middle" font-weight="500">302 to storage</text>
-<path d="M394,838 L896,838" fill="none" stroke="#6B4FBB" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
-<circle cx="408" cy="825" r="9" fill="#6B4FBB"/>
-<text class="s" x="408" y="829.2" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700">8</text>
-<text class="s" x="424" y="829" font-size="11.5" fill="#1C2230" font-weight="500">Follow the redirect. The Quay token is not sent</text>
-<path d="M894,858 H142" fill="none" stroke="#2E8B57" stroke-width="3" stroke-linecap="round" opacity=".6"/>
-<path d="M150,852 L140,858 L150,864" fill="none" stroke="#2E8B57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
-<text class="s" x="260" y="880" font-size="11" fill="#22703F" text-anchor="middle" font-weight="600">bytes streamed back to the node</text>
+<rect width="1040" height="910" fill="#FFFFFF"/>
+<rect x=".75" y=".75" width="1038.5" height="908.5" rx="6" fill="none" stroke="#DCE2E8" stroke-width="1.5"/>
+<rect x="40" y="26" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width=".8"/>
+<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" text-anchor="middle">FIGURE 04</text>
+<text class="f" x="128" y="44" font-size="13" fill="#356FAE">How a pull is served</text>
+<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="#1E1B2E">ONE IMAGE PULL, REQUEST BY REQUEST</text>
+<text class="s" x="40" y="105" font-size="12.5" fill="#5D6474">The proxy tries each organisation in order with the node's own login, then streams the layers.</text>
+<line x1="40" y1="120" x2="1000" y2="120" stroke="#4C86C6" stroke-width="1.4" stroke-dasharray="0.1 4" stroke-linecap="round"/>
+<g fill="#FFFFFF" stroke="#4C86C6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M979,62 L991,68 L1003,62 L1003,74 L991,80 L979,74 Z"/><path d="M991,56 L1003,62 L991,68 L979,62 Z"/><path d="M991,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M953,62 L965,68 L977,62 L977,74 L965,80 L953,74 Z"/><path d="M965,56 L977,62 L965,68 L953,62 Z"/><path d="M965,68 V80" fill="none"/></g>
+<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M966,43 L978,49 L990,43 L990,55 L978,61 L966,55 Z"/><path d="M978,37 L990,43 L978,49 L966,43 Z"/><path d="M978,49 V61" fill="none"/></g>
+<rect x="45" y="150" width="170" height="38" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="130" y="174.5" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Node (CRI-O)</text>
+<line x1="130" y1="188" x2="130" y2="866" stroke="#B4BECA" stroke-width="1" stroke-dasharray="3 5"/>
+<rect x="305" y="150" width="170" height="38" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<rect x="309" y="154" width="162" height="30" rx="3" fill="none" stroke="#2FB5A3" stroke-width="0.8"/>
+<text class="c" x="390" y="174.5" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">quay-virtual-repos</text>
+<line x1="390" y1="188" x2="390" y2="866" stroke="#B4BECA" stroke-width="1" stroke-dasharray="3 5"/>
+<rect x="575" y="150" width="170" height="38" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="660" y="174.5" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Quay</text>
+<line x1="660" y1="188" x2="660" y2="866" stroke="#B4BECA" stroke-width="1" stroke-dasharray="3 5"/>
+<rect x="815" y="150" width="170" height="38" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
+<text class="c" x="900" y="174.5" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Object storage</text>
+<line x1="900" y1="188" x2="900" y2="866" stroke="#B4BECA" stroke-width="1" stroke-dasharray="3 5"/>
+<polyline points="134,222 386,222" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="148" cy="209" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="148" y="212.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">01</text>
+<text class="s" x="164" y="213" font-size="11.5" fill="#1E1B2E" font-weight="500">Ping the registry</text>
+<text class="m" x="164" y="237" font-size="9.5" fill="#98A1AE">GET /v2/</text>
+<polyline points="386,266 134,266" fill="none" stroke="#8E99A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-grey)"/>
+<text class="s" x="260" y="258" font-size="11.5" fill="#5D6474" text-anchor="middle" font-weight="500">401, challenge: Basic</text>
+<polyline points="134,318 386,318" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="148" cy="305" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="148" y="308.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">02</text>
+<text class="s" x="164" y="309" font-size="11.5" fill="#1E1B2E" font-weight="500">Manifest by digest, with the pull secret login</text>
+<text class="m" x="164" y="333" font-size="9.5" fill="#98A1AE">GET /v2/redhat-operators/app/manifests/sha256:abc</text>
+<rect x="250" y="344" width="280" height="24" rx="4" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1" stroke-dasharray="2 4" stroke-linecap="round"/>
+<text class="m" x="390" y="360" font-size="10.5" fill="#1E8F80" text-anchor="middle" font-weight="500">redhat-operators = [org-new, org-old]</text>
+<polyline points="394,412 656,412" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="408" cy="399" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="408" y="402.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">03</text>
+<text class="s" x="424" y="403" font-size="11.5" fill="#1E1B2E" font-weight="500">Token for org-new/app, using the node's login</text>
+<text class="m" x="424" y="427" font-size="9.5" fill="#98A1AE">GET /v2/auth?scope=repository:org-new/app:pull</text>
+<polyline points="394,462 656,462" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="408" cy="449" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="408" y="452.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">04</text>
+<text class="s" x="424" y="453" font-size="11.5" fill="#1E1B2E" font-weight="500">Manifest from org-new</text>
+<text class="m" x="424" y="477" font-size="9.5" fill="#98A1AE">GET /v2/org-new/app/manifests/sha256:abc</text>
+<polyline points="656,506 394,506" fill="none" stroke="#E2573A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-red)"/>
+<text class="s" x="525" y="498" font-size="11.5" fill="#C5432A" text-anchor="middle" font-weight="500">404 not found</text>
+<polyline points="394,556 656,556" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="408" cy="543" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="408" y="546.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">05</text>
+<text class="s" x="424" y="547" font-size="11.5" fill="#1E1B2E" font-weight="500">Token, then manifest from org-old</text>
+<text class="m" x="424" y="571" font-size="9.5" fill="#98A1AE">GET /v2/org-old/app/manifests/sha256:abc</text>
+<polyline points="656,600 394,600" fill="none" stroke="#4C86C6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-green)"/>
+<text class="s" x="525" y="592" font-size="11.5" fill="#356FAE" text-anchor="middle" font-weight="500">200 manifest</text>
+<polyline points="386,632 134,632" fill="none" stroke="#4C86C6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-green)"/>
+<text class="s" x="260" y="624" font-size="11.5" fill="#356FAE" text-anchor="middle" font-weight="500">200 manifest, unchanged</text>
+<rect x="250" y="648" width="280" height="24" rx="4" fill="#FFFFFF" stroke="#4C86C6" stroke-width="1" stroke-dasharray="2 4" stroke-linecap="round"/>
+<text class="m" x="390" y="664" font-size="10.5" fill="#356FAE" text-anchor="middle" font-weight="500">remembers: sha256:abc lives in org-old</text>
+<polyline points="134,716 386,716" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="148" cy="703" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="148" y="706.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">06</text>
+<text class="s" x="164" y="707" font-size="11.5" fill="#1E1B2E" font-weight="500">Layer</text>
+<text class="m" x="164" y="731" font-size="9.5" fill="#98A1AE">GET /v2/redhat-operators/app/blobs/sha256:layer</text>
+<polyline points="394,766 656,766" fill="none" stroke="#2FB5A3" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="408" cy="753" r="11" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
+<text class="c" x="408" y="756.96" font-size="10.78" fill="#1E8F80" text-anchor="middle" font-weight="700">07</text>
+<text class="s" x="424" y="757" font-size="11.5" fill="#1E1B2E" font-weight="500">Layer from org-old (known location)</text>
+<polyline points="656,798 394,798" fill="none" stroke="#8E99A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-grey)"/>
+<text class="s" x="525" y="790" font-size="11.5" fill="#5D6474" text-anchor="middle" font-weight="500">302 to storage</text>
+<polyline points="394,838 896,838" fill="none" stroke="#4B3A8F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
+<circle cx="408" cy="825" r="11" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
+<text class="c" x="408" y="828.96" font-size="10.78" fill="#4B3A8F" text-anchor="middle" font-weight="700">08</text>
+<text class="s" x="424" y="829" font-size="11.5" fill="#1E1B2E" font-weight="500">Follow the redirect. The Quay token is not sent</text>
+<path d="M894,858 H142" fill="none" stroke="#4C86C6" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<path d="M150,852 L140,858 L150,864" fill="none" stroke="#4C86C6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+<text class="s" x="260" y="880" font-size="11" fill="#356FAE" text-anchor="middle" font-weight="600">bytes streamed back to the node</text>
 </svg>
