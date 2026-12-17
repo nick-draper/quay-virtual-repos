@@ -2,63 +2,91 @@
 <title id="t">One systemd service beside the mirror registry</title>
 <desc id="d">It serves TLS itself with the host certificate and needs nothing from the cluster to start.</desc>
 <defs>
-<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.c{font-family:Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif}.f{font-family:'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
-<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#8E99A8"/></marker>
-<marker id="a-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#4B3A8F"/></marker>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".55" stop-color="#5B2BB5"/><stop offset="1" stop-color="#2E1F5E"/></linearGradient>
+<filter id="glow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="14"/></filter>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#22B8D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
-<rect width="1040" height="470" fill="#FFFFFF"/>
-<rect x=".75" y=".75" width="1038.5" height="468.5" rx="6" fill="none" stroke="#DCE2E8" stroke-width="1.5"/>
-<rect x="40" y="26" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
-<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width=".8"/>
-<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" text-anchor="middle">FIGURE 09</text>
-<text class="f" x="128" y="44" font-size="13" fill="#356FAE">Backup instance</text>
-<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="#1E1B2E">ONE SYSTEMD SERVICE BESIDE THE MIRROR REGISTRY</text>
-<text class="s" x="40" y="105" font-size="12.5" fill="#5D6474">It serves TLS itself with the host certificate and needs nothing from the cluster to start.</text>
-<line x1="40" y1="120" x2="1000" y2="120" stroke="#4C86C6" stroke-width="1.4" stroke-dasharray="0.1 4" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#4C86C6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M979,62 L991,68 L1003,62 L1003,74 L991,80 L979,74 Z"/><path d="M991,56 L1003,62 L991,68 L979,62 Z"/><path d="M991,68 V80" fill="none"/></g>
-<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M953,62 L965,68 L977,62 L977,74 L965,80 L953,74 Z"/><path d="M965,56 L977,62 L965,68 L953,62 Z"/><path d="M965,68 V80" fill="none"/></g>
-<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M966,43 L978,49 L990,43 L990,55 L978,61 L966,55 Z"/><path d="M978,37 L990,43 L978,49 L966,43 Z"/><path d="M978,49 V61" fill="none"/></g>
-<rect x="40" y="200" width="170" height="96" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M177,197 L190,203.5 L203,197 L203,210 L190,216.5 L177,210 Z"/><path d="M190,190.5 L203,197 L190,203.5 L177,197 Z"/><path d="M190,203.5 V216.5" fill="none"/></g>
-<text class="f" x="56" y="222" font-size="11.5" fill="#98A1AE">Clients</text>
-<text class="c" x="56" y="243" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Cluster nodes</text>
-<text class="s" x="56" y="262" font-size="11.5" fill="#5D6474">second mirror in the</text>
-<text class="s" x="56" y="278" font-size="11.5" fill="#5D6474">IDMS</text>
-<rect x="40" y="340" width="170" height="86" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M177,337 L190,343.5 L203,337 L203,350 L190,356.5 L177,350 Z"/><path d="M190,330.5 L203,337 L190,343.5 L177,337 Z"/><path d="M190,343.5 V356.5" fill="none"/></g>
-<text class="f" x="56" y="362" font-size="11.5" fill="#98A1AE">Observability</text>
-<text class="c" x="56" y="383" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Cluster monitoring</text>
-<text class="s" x="56" y="402" font-size="11.5" fill="#5D6474">optional scrape</text>
-<rect x="290" y="150" width="710" height="290" rx="6" fill="none" stroke="#4B3A8F" stroke-width="1.4" stroke-dasharray="0.1 5" stroke-linecap="round"/>
-<rect x="308" y="137" width="391.033" height="26" rx="6" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
-<rect x="311.5" y="140.5" width="384.033" height="19" rx="3.5" fill="none" stroke="#4B3A8F" stroke-width="0.8"/>
-<text class="c" x="503.517" y="154.2" font-size="11" fill="#4B3A8F" text-anchor="middle" font-weight="700" letter-spacing="1.2">MIRROR REGISTRY HOST: RHEL, PODMAN, SYSTEMD</text>
-<rect x="314" y="184" width="280" height="128" rx="6" fill="#FFFFFF" stroke="#4B3A8F" stroke-width="2"/>
-<rect x="318" y="188" width="272" height="120" rx="3" fill="none" stroke="#4B3A8F" stroke-width="0.8"/>
-<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M561,181 L574,187.5 L587,181 L587,194 L574,200.5 L561,194 Z"/><path d="M574,174.5 L587,181 L574,187.5 L561,181 Z"/><path d="M574,187.5 V200.5" fill="none"/></g>
-<text class="f" x="330" y="206" font-size="11.5" fill="#4B3A8F">Systemd unit</text>
-<text class="c" x="330" y="227" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">quay-virtual-repos.service</text>
-<text class="s" x="330" y="246" font-size="11.5" fill="#5D6474">One container, host network,</text>
-<text class="s" x="330" y="262" font-size="11.5" fill="#5D6474">runs as user 1001. Restarts on failure.</text>
-<text class="m" x="330" y="280" font-size="10.5" fill="#4B3A8F" font-weight="500">--instance-name=backup</text>
-<g fill="#FFFFFF" stroke="#DCE2E8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M827,226 L873,249 L919,226 L919,230 L873,253 L827,230 Z"/><path d="M873,203 L919,226 L873,249 L827,226 Z"/><path d="M873,249 V253" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M827,219 L873,242 L919,219 L919,223 L873,246 L827,223 Z"/><path d="M873,196 L919,219 L873,242 L827,219 Z"/><path d="M873,242 V246" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M827,212 L873,235 L919,212 L919,216 L873,239 L827,216 Z"/><path d="M873,189 L919,212 L873,235 L827,212 Z"/><path d="M873,235 V239" fill="none"/></g><g fill="#FFFFFF" stroke="#8E99A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M827,205 L873,228 L919,205 L919,209 L873,232 L827,209 Z"/><path d="M873,182 L919,205 L873,228 L827,205 Z"/><path d="M873,228 V232" fill="none"/></g>
-<text class="c" x="873" y="273" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Mirror registry</text>
-<text class="f" x="873" y="289" font-size="11.5" fill="#98A1AE" text-anchor="middle">Quay on the same host</text>
-<text class="m" x="873" y="305" font-size="10.5" fill="#4C6E9E" text-anchor="middle" font-weight="500">:8443</text>
-<rect x="314" y="340" width="662" height="76" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M943,337 L956,343.5 L969,337 L969,350 L956,356.5 L943,350 Z"/><path d="M956,330.5 L969,337 L956,343.5 L943,337 Z"/><path d="M956,343.5 V356.5" fill="none"/></g>
-<text class="f" x="330" y="362" font-size="11.5" fill="#98A1AE">Files</text>
-<text class="c" x="330" y="383" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">/etc/quay-virtual-repos/</text>
-<text class="s" x="330" y="402" font-size="11.5" fill="#5D6474">Hot-reloaded: a new config or a renewed certificate is picked up with no restart.</text>
-<text class="m" x="330" y="420" font-size="10.5" fill="#4C6E9E" font-weight="500">config.json   tls.crt   tls.key   ca-bundle.pem        /etc/sysconfig/quay-virtual-repos</text>
-<polyline points="210,248 312,248" fill="none" stroke="#4B3A8F" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
-<path d="M225.025,228.5 h69.9503 v17.5 h-30.9751 l-4,4 l-4,-4 h-30.9751 Z" fill="#4B3A8F"/>
-<text class="c" x="260" y="240.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">:8444 TLS</text>
-<polyline points="594,215.5 823,215.5" fill="none" stroke="#4B3A8F" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
-<path d="M621.714,196 h156.572 v17.5 h-74.2861 l-4,4 l-4,-4 h-74.2861 Z" fill="#4B3A8F"/>
-<text class="c" x="700" y="208" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">pulls, with the node's login</text>
-<polyline points="210,383 262,383 262,290 312,290" fill="none" stroke="#8E99A8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-grey)"/>
-<path d="M218.486,324.5 h87.0275 v17.5 h-39.5138 l-4,4 l-4,-4 h-39.5138 Z" fill="#7C8796"/>
-<text class="c" x="262" y="336.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">:8445 metrics</text>
-<polyline points="454,340 454,314" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect width="1040" height="470" rx="16" fill="#0B0B10"/>
+<rect x="40" y="28" width="72" height="22" rx="11" fill="#22B8D6"/>
+<text class="s" x="76" y="43" font-size="10.5" font-weight="600" fill="#0B0B10" text-anchor="middle">Figure 09</text>
+<text class="s" x="124" y="43.5" font-size="12" fill="#6E6E7C">Backup instance</text>
+<text class="s" x="40" y="83" font-size="23" font-weight="600" fill="#F4F4F8">One systemd service beside the mirror registry</text>
+<text class="s" x="40" y="106" font-size="12.5" fill="#A3A3B2">It serves TLS itself with the host certificate and needs nothing from the cluster to start.</text>
+<line x1="40" y1="122" x2="1000" y2="122" stroke="#24242D" stroke-width="1"/>
+<path d="M964,58 L986,44 M986,44 L1004,60" stroke="#A855F7" stroke-width="1.6" fill="none"/>
+<circle cx="986" cy="44" r="7" fill="#0B0B10" stroke="#22B8D6" stroke-width="2.2"/>
+<circle cx="964" cy="58" r="4.5" fill="#A855F7"/><circle cx="1004" cy="60" r="4.5" fill="#A855F7"/>
+<rect x="40" y="200" width="170" height="96" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="186" cy="225" r="11" fill="#2A2A36"/>
+<rect x="181.4" y="220.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="186.8" y="220.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="181.4" y="225.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="186.8" y="225.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="56" y="223" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">CLIENTS</text>
+<text class="s" x="56" y="243" font-size="14" fill="#F4F4F8" font-weight="600">Cluster nodes</text>
+<text class="s" x="56" y="262" font-size="11.5" fill="#A3A3B2">second mirror in the</text>
+<text class="s" x="56" y="278" font-size="11.5" fill="#A3A3B2">IDMS</text>
+<rect x="40" y="340" width="170" height="86" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="186" cy="365" r="11" fill="#2A2A36"/>
+<rect x="181.4" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="186.8" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="181.4" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="186.8" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="56" y="363" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">OBSERVABILITY</text>
+<text class="s" x="56" y="383" font-size="14" fill="#F4F4F8" font-weight="600">Cluster monitoring</text>
+<text class="s" x="56" y="402" font-size="11.5" fill="#A3A3B2">optional scrape</text>
+<rect x="290" y="150" width="710" height="290" rx="18" fill="#111116" stroke="#24242D" stroke-width="1"/>
+<rect x="308" y="139" width="266.317" height="22" rx="11" fill="#22B8D6"/>
+<text class="s" x="441.158" y="153.8" font-size="10.5" fill="#0B0B10" text-anchor="middle" font-weight="600">Mirror registry host: RHEL, podman, systemd</text>
+<rect x="314" y="184" width="280" height="128" rx="12" fill="#22B8D6"/>
+<path d="M314,188 H594 V300 a12,12 0 0 1 -12,12 H326 a12,12 0 0 1 -12,-12 Z" fill="#1A1A21"/>
+<circle cx="570" cy="209" r="11" fill="#22B8D6"/>
+<rect x="565.4" y="204.4" width="3.8" height="3.8" rx="1" fill="#0B0B10"/>
+<rect x="570.8" y="204.4" width="3.8" height="3.8" rx="1" fill="#0B0B10"/>
+<rect x="565.4" y="209.8" width="3.8" height="3.8" rx="1" fill="#0B0B10"/>
+<rect x="570.8" y="209.8" width="3.8" height="3.8" rx="1" fill="#0B0B10"/>
+<text class="s" x="330" y="207" font-size="8.5" fill="#67D8EE" font-weight="500" letter-spacing="1.1">SYSTEMD UNIT</text>
+<text class="s" x="330" y="227" font-size="14" fill="#F4F4F8" font-weight="600">quay-virtual-repos.service</text>
+<text class="s" x="330" y="246" font-size="11.5" fill="#A3A3B2">One container, host network,</text>
+<text class="s" x="330" y="262" font-size="11.5" fill="#A3A3B2">runs as user 1001. Restarts on failure.</text>
+<text class="m" x="330" y="280" font-size="10.5" fill="#67D8EE" font-weight="500">--instance-name=backup</text>
+<rect x="770" y="180" width="206" height="130" rx="12" fill="#4A4A5A"/>
+<path d="M770,185 H976 V298 a12,12 0 0 1 -12,12 H782 a12,12 0 0 1 -12,-12 Z" fill="#1A1A21"/>
+<circle cx="873" cy="182.5" r="6.5" fill="#4A4A5A" stroke="#0B0B10" stroke-width="2"/>
+<circle cx="794" cy="212" r="11" fill="#2A2A36"/>
+<rect x="789" y="207" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<rect x="789" y="210.7" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<rect x="789" y="214.4" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<text class="s" x="813" y="216.5" font-size="13.5" fill="#F4F4F8" font-weight="600">Mirror registry</text>
+<text class="s" x="786" y="238" font-size="11.5" fill="#A3A3B2">Quay on the same host</text>
+<text class="m" x="786" y="255" font-size="10.5" fill="#67D8EE" font-weight="500">:8443</text>
+<rect x="786" y="272" width="107.88" height="5" rx="2.5" fill="#262630"/>
+<rect x="938" y="272" width="22" height="5" rx="2.5" fill="#20202A"/>
+<rect x="786" y="285" width="76.56" height="5" rx="2.5" fill="#262630"/>
+<rect x="938" y="285" width="22" height="5" rx="2.5" fill="#20202A"/>
+<rect x="314" y="340" width="662" height="88" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="952" cy="365" r="11" fill="#2A2A36"/>
+<rect x="947.4" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="952.8" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="947.4" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="952.8" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="330" y="363" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">FILES</text>
+<text class="s" x="330" y="383" font-size="14" fill="#F4F4F8" font-weight="600">/etc/quay-virtual-repos/</text>
+<text class="s" x="330" y="402" font-size="11.5" fill="#A3A3B2">Hot-reloaded: a new config or a renewed certificate is picked up with no restart.</text>
+<text class="m" x="330" y="420" font-size="10.5" fill="#67D8EE" font-weight="500">config.json   tls.crt   tls.key   ca-bundle.pem        /etc/sysconfig/quay-virtual-repos</text>
+<path d="M210,248 L312,248" fill="none" stroke="#22B8D6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
+<circle cx="210" cy="248" r="3.4" fill="#0B0B10" stroke="#22B8D6" stroke-width="1.6"/>
+<rect x="224.357" y="228" width="71.286" height="19" rx="9.5" fill="#22B8D6"/>
+<text class="s" x="260" y="241.5" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">:8444 TLS</text>
+<path d="M594,245 L766,245" fill="none" stroke="#22B8D6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
+<circle cx="594" cy="245" r="3.4" fill="#0B0B10" stroke="#22B8D6" stroke-width="1.6"/>
+<rect x="603.109" y="221" width="153.783" height="19" rx="9.5" fill="#22B8D6"/>
+<text class="s" x="680" y="234.5" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">pulls, with the node's login</text>
+<path d="M210,383 L252,383 Q262,383 262,373 L262,300 Q262,290 272,290 L312,290" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5" marker-end="url(#a-grey)"/>
+<circle cx="210" cy="383" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="218.225" y="324" width="87.55" height="19" rx="9.5" fill="#2A2A36"/>
+<text class="s" x="262" y="337.5" font-size="10" fill="#D4D4DE" text-anchor="middle" font-weight="600">:8445 metrics</text>
+<path d="M454,340 L454,314" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
 </svg>

@@ -2,71 +2,107 @@
 <title id="t">A small process with no state to lose</title>
 <desc id="d">Standard library only. Everything it remembers is a short-lived cache it can rebuild.</desc>
 <defs>
-<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.c{font-family:Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif}.f{font-family:'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
-<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#8E99A8"/></marker>
-<marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#2FB5A3"/></marker>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".55" stop-color="#5B2BB5"/><stop offset="1" stop-color="#2E1F5E"/></linearGradient>
+<filter id="glow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="14"/></filter>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
-<rect width="1040" height="520" fill="#FFFFFF"/>
-<rect x=".75" y=".75" width="1038.5" height="518.5" rx="6" fill="none" stroke="#DCE2E8" stroke-width="1.5"/>
-<rect x="40" y="26" width="76" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
-<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width=".8"/>
-<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" text-anchor="middle">FIGURE 06</text>
-<text class="f" x="128" y="44" font-size="13" fill="#356FAE">Inside the process</text>
-<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="#1E1B2E">A SMALL PROCESS WITH NO STATE TO LOSE</text>
-<text class="s" x="40" y="105" font-size="12.5" fill="#5D6474">Standard library only. Everything it remembers is a short-lived cache it can rebuild.</text>
-<line x1="40" y1="120" x2="1000" y2="120" stroke="#4C86C6" stroke-width="1.4" stroke-dasharray="0.1 4" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#4C86C6" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M979,62 L991,68 L1003,62 L1003,74 L991,80 L979,74 Z"/><path d="M991,56 L1003,62 L991,68 L979,62 Z"/><path d="M991,68 V80" fill="none"/></g>
-<g fill="#FFFFFF" stroke="#4B3A8F" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M953,62 L965,68 L977,62 L977,74 L965,80 L953,74 Z"/><path d="M965,56 L977,62 L965,68 L953,62 Z"/><path d="M965,68 V80" fill="none"/></g>
-<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M966,43 L978,49 L990,43 L990,55 L978,61 L966,55 Z"/><path d="M978,37 L990,43 L978,49 L966,43 Z"/><path d="M978,49 V61" fill="none"/></g>
-<rect x="40" y="196" width="160" height="96" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M167,193 L180,199.5 L193,193 L193,206 L180,212.5 L167,206 Z"/><path d="M180,186.5 L193,193 L180,199.5 L167,193 Z"/><path d="M180,199.5 V212.5" fill="none"/></g>
-<text class="f" x="56" y="218" font-size="11.5" fill="#98A1AE">Outside</text>
-<text class="c" x="56" y="239" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Client</text>
-<text class="s" x="56" y="258" font-size="11.5" fill="#5D6474">node, skopeo, podman</text>
-<rect x="250" y="150" width="550" height="320" rx="6" fill="none" stroke="#2FB5A3" stroke-width="1.4" stroke-dasharray="0.1 5" stroke-linecap="round"/>
-<rect x="268" y="137" width="255.523" height="26" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
-<rect x="271.5" y="140.5" width="248.523" height="19" rx="3.5" fill="none" stroke="#2FB5A3" stroke-width="0.8"/>
-<text class="c" x="395.761" y="154.2" font-size="11" fill="#1E8F80" text-anchor="middle" font-weight="700" letter-spacing="1.2">QUAY-VIRTUAL-REPOS PROCESS</text>
-<rect x="274" y="184" width="220" height="120" rx="6" fill="#FFFFFF" stroke="#2FB5A3" stroke-width="2"/>
-<rect x="278" y="188" width="212" height="112" rx="3" fill="none" stroke="#2FB5A3" stroke-width="0.8"/>
-<g fill="#FFFFFF" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M461,181 L474,187.5 L487,181 L487,194 L474,200.5 L461,194 Z"/><path d="M474,174.5 L487,181 L474,187.5 L461,181 Z"/><path d="M474,187.5 V200.5" fill="none"/></g>
-<text class="f" x="290" y="206" font-size="11.5" fill="#1E8F80">Internal/oci</text>
-<text class="c" x="290" y="227" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Registry port  :8080</text>
-<text class="s" x="290" y="246" font-size="11.5" fill="#5D6474">lookup order, token exchange,</text>
-<text class="s" x="290" y="262" font-size="11.5" fill="#5D6474">redirects, streaming</text>
-<rect x="274" y="340" width="220" height="106" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M461,337 L474,343.5 L487,337 L487,350 L474,356.5 L461,350 Z"/><path d="M474,330.5 L487,337 L474,343.5 L461,337 Z"/><path d="M474,343.5 V356.5" fill="none"/></g>
-<text class="f" x="290" y="362" font-size="11.5" fill="#98A1AE">Operations</text>
-<text class="c" x="290" y="383" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Admin port  :8081</text>
-<text class="s" x="290" y="402" font-size="11.5" fill="#5D6474">/metrics  /healthz  /readyz</text>
-<text class="s" x="290" y="418" font-size="11.5" fill="#5D6474">never on the Route</text>
-<rect x="550" y="176" width="226" height="74" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M743,173 L756,179.5 L769,173 L769,186 L756,192.5 L743,186 Z"/><path d="M756,166.5 L769,173 L756,179.5 L743,173 Z"/><path d="M756,179.5 V192.5" fill="none"/></g>
-<text class="f" x="566" y="198" font-size="11.5" fill="#98A1AE">Internal/config</text>
-<text class="c" x="566" y="219" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Config store</text>
-<text class="s" x="566" y="238" font-size="11.5" fill="#5D6474">hot reload every 10 seconds</text>
-<rect x="550" y="262" width="226" height="74" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<g fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M743,259 L756,265.5 L769,259 L769,272 L756,278.5 L743,272 Z"/><path d="M756,252.5 L769,259 L756,265.5 L743,259 Z"/><path d="M756,265.5 V278.5" fill="none"/></g>
-<text class="f" x="566" y="284" font-size="11.5" fill="#98A1AE">Cache</text>
-<text class="c" x="566" y="305" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Token source</text>
-<text class="s" x="566" y="324" font-size="11.5" fill="#5D6474">shared requests, short cache</text>
-<rect x="550" y="348" width="226" height="44" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<text class="c" x="566" y="376" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Digest location cache</text>
-<rect x="550" y="402" width="226" height="44" rx="4" fill="#FFFFFF" stroke="#B4BECA" stroke-width="1.5" stroke-dasharray="0.1 4.5" stroke-linecap="round"/>
-<text class="c" x="566" y="430" font-size="14.5" fill="#1E1B2E" font-weight="700" letter-spacing="0.3">Metrics exporter</text>
-<polyline points="200,244 272,244" fill="none" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<polyline points="494,213 548,213" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<polyline points="494,270 520,270 520,299 548,299" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<polyline points="494,290 510,290 510,370 548,370" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<polyline points="494,424 548,424" fill="none" stroke="#8E99A8" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<g fill="#FFFFFF" stroke="#DCE2E8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M885,216 L925,236 L965,216 L965,220 L925,240 L885,220 Z"/><path d="M925,196 L965,216 L925,236 L885,216 Z"/><path d="M925,236 V240" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M885,210 L925,230 L965,210 L965,214 L925,234 L885,214 Z"/><path d="M925,190 L965,210 L925,230 L885,210 Z"/><path d="M925,230 V234" fill="none"/></g><g fill="#FFFFFF" stroke="#B4BECA" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M885,204 L925,224 L965,204 L965,208 L925,228 L885,208 Z"/><path d="M925,184 L965,204 L925,224 L885,204 Z"/><path d="M925,224 V228" fill="none"/></g><g fill="#FFFFFF" stroke="#8E99A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M885,198 L925,218 L965,198 L965,202 L925,222 L885,202 Z"/><path d="M925,178 L965,198 L925,218 L885,198 Z"/><path d="M925,218 V222" fill="none"/></g>
-<text class="c" x="925" y="260" font-size="14" fill="#1E1B2E" text-anchor="middle" font-weight="700" letter-spacing="0.3">Upstream</text>
-<text class="f" x="925" y="276" font-size="11.5" fill="#98A1AE" text-anchor="middle">one registry</text>
-<text class="m" x="925" y="292" font-size="10.5" fill="#4C6E9E" text-anchor="middle" font-weight="500">per instance</text>
-<polyline points="494,196 534,196 534,164 818,164 818,207 881,207" fill="none" stroke="#2FB5A3" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
-<path d="M660.304,145.5 h39.3911 v17.5 h-15.6956 l-4,4 l-4,-4 h-15.6956 Z" fill="#2FB5A3"/>
-<text class="c" x="680" y="157.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">pulls</text>
-<polyline points="384,446 384,492 925,492 925,306" fill="none" stroke="#8E99A8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="0.1 5" marker-end="url(#a-grey)"/>
-<path d="M556.828,480.5 h206.343 v17.5 h-99.1716 l-4,4 l-4,-4 h-99.1716 Z" fill="#7C8796"/>
-<text class="c" x="660" y="492.5" font-size="10.5" fill="#FFFFFF" text-anchor="middle" font-weight="700" letter-spacing="0.4">/readyz asks the registry every time</text>
+<rect width="1040" height="520" rx="16" fill="#0B0B10"/>
+<rect x="40" y="28" width="72" height="22" rx="11" fill="#22B8D6"/>
+<text class="s" x="76" y="43" font-size="10.5" font-weight="600" fill="#0B0B10" text-anchor="middle">Figure 06</text>
+<text class="s" x="124" y="43.5" font-size="12" fill="#6E6E7C">Inside the process</text>
+<text class="s" x="40" y="83" font-size="23" font-weight="600" fill="#F4F4F8">A small process with no state to lose</text>
+<text class="s" x="40" y="106" font-size="12.5" fill="#A3A3B2">Standard library only. Everything it remembers is a short-lived cache it can rebuild.</text>
+<line x1="40" y1="122" x2="1000" y2="122" stroke="#24242D" stroke-width="1"/>
+<path d="M964,58 L986,44 M986,44 L1004,60" stroke="#A855F7" stroke-width="1.6" fill="none"/>
+<circle cx="986" cy="44" r="7" fill="#0B0B10" stroke="#22B8D6" stroke-width="2.2"/>
+<circle cx="964" cy="58" r="4.5" fill="#A855F7"/><circle cx="1004" cy="60" r="4.5" fill="#A855F7"/>
+<rect x="40" y="196" width="160" height="96" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="176" cy="221" r="11" fill="#2A2A36"/>
+<rect x="171.4" y="216.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="176.8" y="216.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="171.4" y="221.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="176.8" y="221.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="56" y="219" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">OUTSIDE</text>
+<text class="s" x="56" y="239" font-size="14" fill="#F4F4F8" font-weight="600">Client</text>
+<text class="s" x="56" y="258" font-size="11.5" fill="#A3A3B2">node, skopeo, podman</text>
+<rect x="250" y="150" width="550" height="320" rx="18" fill="#111116" stroke="#24242D" stroke-width="1"/>
+<rect x="268" y="139" width="167.786" height="22" rx="11" fill="#A855F7"/>
+<text class="s" x="351.893" y="153.8" font-size="10.5" fill="#0B0B10" text-anchor="middle" font-weight="600">quay-virtual-repos process</text>
+<rect x="280" y="194" width="208" height="114" rx="12" fill="#A855F7" opacity=".38" filter="url(#glow)"/>
+<rect x="274" y="184" width="220" height="120" rx="12" fill="url(#hero)" stroke="#B77DFF" stroke-opacity=".55" stroke-width="1"/>
+<circle cx="470" cy="209" r="11" fill="#FFFFFF"/>
+<rect x="465.4" y="204.4" width="3.8" height="3.8" rx="1" fill="#7C3AED"/>
+<rect x="470.8" y="204.4" width="3.8" height="3.8" rx="1" fill="#7C3AED"/>
+<rect x="465.4" y="209.8" width="3.8" height="3.8" rx="1" fill="#7C3AED"/>
+<rect x="470.8" y="209.8" width="3.8" height="3.8" rx="1" fill="#7C3AED"/>
+<text class="s" x="290" y="207" font-size="8.5" fill="#D9C7FF" font-weight="500" letter-spacing="1.1">INTERNAL/OCI</text>
+<text class="s" x="290" y="227" font-size="14" fill="#F4F4F8" font-weight="600">Registry port  :8080</text>
+<text class="s" x="290" y="246" font-size="11.5" fill="#E1D8F5">lookup order, token exchange,</text>
+<text class="s" x="290" y="262" font-size="11.5" fill="#E1D8F5">redirects, streaming</text>
+<rect x="274" y="340" width="220" height="106" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="470" cy="365" r="11" fill="#2A2A36"/>
+<rect x="465.4" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="470.8" y="360.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="465.4" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="470.8" y="365.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="290" y="363" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">OPERATIONS</text>
+<text class="s" x="290" y="383" font-size="14" fill="#F4F4F8" font-weight="600">Admin port  :8081</text>
+<text class="s" x="290" y="402" font-size="11.5" fill="#A3A3B2">/metrics  /healthz  /readyz</text>
+<text class="s" x="290" y="418" font-size="11.5" fill="#A3A3B2">never on the Route</text>
+<rect x="550" y="176" width="226" height="74" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="752" cy="201" r="11" fill="#2A2A36"/>
+<rect x="747.4" y="196.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="752.8" y="196.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="747.4" y="201.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="752.8" y="201.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="566" y="199" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">INTERNAL/CONFIG</text>
+<text class="s" x="566" y="219" font-size="14" fill="#F4F4F8" font-weight="600">Config store</text>
+<text class="s" x="566" y="238" font-size="11.5" fill="#A3A3B2">hot reload every 10 seconds</text>
+<rect x="550" y="262" width="226" height="74" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<circle cx="752" cy="287" r="11" fill="#2A2A36"/>
+<rect x="747.4" y="282.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="752.8" y="282.4" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="747.4" y="287.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<rect x="752.8" y="287.8" width="3.8" height="3.8" rx="1" fill="#B9B9C6"/>
+<text class="s" x="566" y="285" font-size="8.5" fill="#6E6E7C" font-weight="500" letter-spacing="1.1">CACHE</text>
+<text class="s" x="566" y="305" font-size="14" fill="#F4F4F8" font-weight="600">Token source</text>
+<text class="s" x="566" y="324" font-size="11.5" fill="#A3A3B2">shared requests, short cache</text>
+<rect x="550" y="348" width="226" height="44" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<text class="s" x="566" y="377" font-size="14" fill="#F4F4F8" font-weight="600">Digest location cache</text>
+<rect x="550" y="402" width="226" height="44" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
+<text class="s" x="566" y="431" font-size="14" fill="#F4F4F8" font-weight="600">Metrics exporter</text>
+<path d="M200,244 L272,244" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="200" cy="244" r="3.4" fill="#0B0B10" stroke="#A855F7" stroke-width="1.6"/>
+<path d="M494,213 L548,213" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="494" cy="213" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M494,270 L510,270 Q520,270 520,280 L520,289 Q520,299 530,299 L548,299" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="494" cy="270" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M494,290 L502,290 Q510,290 510,298 L510,360 Q510,370 520,370 L548,370" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="494" cy="290" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M494,424 L548,424" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="494" cy="424" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="850" y="176" width="150" height="124" rx="12" fill="#4A4A5A"/>
+<path d="M850,181 H1000 V288 a12,12 0 0 1 -12,12 H862 a12,12 0 0 1 -12,-12 Z" fill="#1A1A21"/>
+<circle cx="925" cy="178.5" r="6.5" fill="#4A4A5A" stroke="#0B0B10" stroke-width="2"/>
+<circle cx="874" cy="208" r="11" fill="#2A2A36"/>
+<rect x="869" y="203" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<rect x="869" y="206.7" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<rect x="869" y="210.4" width="10" height="2.6" rx="1.3" fill="#B9B9C6"/>
+<text class="s" x="893" y="212.5" font-size="13.5" fill="#F4F4F8" font-weight="600">Upstream</text>
+<text class="s" x="866" y="234" font-size="11.5" fill="#A3A3B2">one registry</text>
+<text class="m" x="866" y="251" font-size="10.5" fill="#67D8EE" font-weight="500">per instance</text>
+<rect x="866" y="268" width="73.16" height="5" rx="2.5" fill="#262630"/>
+<rect x="962" y="268" width="22" height="5" rx="2.5" fill="#20202A"/>
+<rect x="866" y="281" width="51.92" height="5" rx="2.5" fill="#262630"/>
+<rect x="962" y="281" width="22" height="5" rx="2.5" fill="#20202A"/>
+<path d="M494,196 L524,196 Q534,196 534,186 L534,174 Q534,164 544,164 L808,164 Q818,164 818,174 L818,228 Q818,238 828,238 L846,238" fill="none" stroke="#A855F7" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="494" cy="196" r="3.4" fill="#0B0B10" stroke="#A855F7" stroke-width="1.6"/>
+<rect x="658.909" y="145" width="42.182" height="19" rx="9.5" fill="#A855F7"/>
+<text class="s" x="680" y="158.5" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">pulls</text>
+<path d="M384,446 L384,482 Q384,492 394,492 L915,492 Q925,492 925,482 L925,306" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 5" marker-end="url(#a-grey)"/>
+<circle cx="384" cy="446" r="3.4" fill="#0B0B10" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="559.408" y="480" width="201.184" height="19" rx="9.5" fill="#2A2A36"/>
+<text class="s" x="660" y="493.5" font-size="10" fill="#D4D4DE" text-anchor="middle" font-weight="600">/readyz asks the registry every time</text>
 </svg>

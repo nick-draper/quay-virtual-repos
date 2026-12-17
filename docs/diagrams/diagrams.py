@@ -4,34 +4,33 @@
     python3 docs/diagrams/diagrams.py        (or: make diagrams)
 
 Standard library only. The output is plain SVG with no scripts, no external
-fonts and no CSS variables, so it renders the same on GitHub in light and dark
-mode, in a browser and in a PDF. One visual system for all diagrams:
-isometric line art on white. Outlines only, in teal (the main path), purple
-(the backup path) and blue (sync and success), with coral for failure.
-Condensed headers, serif sub-headers, dotted leader lines.
+fonts and no CSS variables, and it carries its own dark background, so it
+renders the same on GitHub in light and dark mode, in a browser and in a PDF.
+One visual system for all diagrams: dark rounded cards on a near-black
+canvas. Purple (with a soft glow) marks the main path, cyan the backup path,
+blue is sync and success, pink is failure. Thin rounded connectors, pill tags.
 """
 import os
 from xml.sax.saxutils import escape
 
 W = 1040
-SANS = "Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-COND = "Oswald, 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif"
-SERIF = "'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif"
+SANS = "Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
 MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
 
-PAPER, CARD = "#FFFFFF", "#FFFFFF"
-TEAL, PURPLE, BLUE, GREY, CORAL = "#2FB5A3", "#4B3A8F", "#4C86C6", "#B4BECA", "#E2573A"
-LINE, LINE2 = "#DCE2E8", "#B4BECA"
-TEXT, TEXT2, TEXT3 = "#1E1B2E", "#5D6474", "#98A1AE"
-CODE = "#4C6E9E"
-# Tone names describe the role, the colours are the three line colours plus one warm accent for failure.
+BG, PANEL, PAPER, CARD = "#0B0B10", "#111116", "#1A1A21", "#14141A"
+PURPLE, CYAN, BLUE, PINK, GREY = "#A855F7", "#22B8D6", "#6C8CFF", "#FF5C7A", "#3A3A48"
+LINE, LINE2 = "#24242D", "#2E2E3A"
+TEXT, TEXT2, TEXT3 = "#F4F4F8", "#A3A3B2", "#6E6E7C"
+CODE = "#67D8EE"
+INK = "#0B0B10"     # text on a filled accent
+# Tone names describe the role; "teal" is the main path and is drawn as the glowing purple card.
 TONES = {
     "plain":  dict(fg=TEXT,      stroke=GREY,   fill=PAPER),
-    "teal":   dict(fg="#1E8F80", stroke=TEAL,   fill=PAPER),   # main path
-    "violet": dict(fg=PURPLE,    stroke=PURPLE, fill=PAPER),   # backup path
-    "green":  dict(fg="#356FAE", stroke=BLUE,   fill=PAPER),   # success, sync
-    "red":    dict(fg="#C5432A", stroke=CORAL,  fill=PAPER),   # failure
-    "grey":   dict(fg=TEXT2,     stroke="#8E99A8", fill=PAPER),
+    "teal":   dict(fg="#C9A6FF", stroke=PURPLE, fill=PAPER),   # main path
+    "violet": dict(fg="#67D8EE", stroke=CYAN,   fill=PAPER),   # backup path
+    "green":  dict(fg="#9DB4FF", stroke=BLUE,   fill=PAPER),   # success, sync
+    "red":    dict(fg="#FF8FA3", stroke=PINK,   fill=PAPER),   # failure
+    "grey":   dict(fg=TEXT2,     stroke="#6E6E7C", fill=PAPER),
 }
 FIG = {}
 
@@ -73,25 +72,22 @@ def wrap(s, maxw, size=13, mono=False):
     return lines
 
 
-def iso_cube(cx, cy, a, hgt, col, sw=2.0, fill=PAPER):
-    """An outlined isometric box. (cx, cy) is the centre of its top face, a its half width."""
-    b = a / 2
-    top = f"M{cx:g},{cy - b:g} L{cx + a:g},{cy:g} L{cx:g},{cy + b:g} L{cx - a:g},{cy:g} Z"
-    body = (f"M{cx - a:g},{cy:g} L{cx:g},{cy + b:g} L{cx + a:g},{cy:g} L{cx + a:g},{cy + hgt:g} "
-            f"L{cx:g},{cy + b + hgt:g} L{cx - a:g},{cy + hgt:g} Z")
-    mid = f"M{cx:g},{cy + b:g} V{cy + b + hgt:g}"
-    return (f'<g fill="{fill}" stroke="{col}" stroke-width="{sw:g}" stroke-linejoin="round" stroke-linecap="round">'
-            f'<path d="{body}"/><path d="{top}"/><path d="{mid}" fill="none"/></g>')
-
-
-def iso_slabs(cx, cy, a, cols, t=5, gap=9, sw=2.0):
-    """A stack of outlined isometric plates, drawn bottom first. (cx, cy) is the centre of the top plate."""
-    out = []
-    n = len(cols)
-    for i, col in enumerate(cols):          # cols[0] is the bottom plate
-        y = cy + (n - 1 - i) * gap
-        out.append(iso_cube(cx, y, a, t, col, sw))
-    return "".join(out)
+def rounded(pts, r=10):
+    """An SVG path through pts with rounded corners."""
+    d = [f"M{pts[0][0]:g},{pts[0][1]:g}"]
+    for i in range(1, len(pts) - 1):
+        (x0, y0), (x1, y1), (x2, y2) = pts[i - 1], pts[i], pts[i + 1]
+        l1 = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** .5
+        l2 = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** .5
+        rr = min(r, l1 / 2, l2 / 2)
+        if rr < 1:
+            d.append(f"L{x1:g},{y1:g}")
+            continue
+        ax, ay = x1 - (x1 - x0) / l1 * rr, y1 - (y1 - y0) / l1 * rr
+        bx, by = x1 + (x2 - x1) / l2 * rr, y1 + (y2 - y1) / l2 * rr
+        d.append(f"L{ax:g},{ay:g} Q{x1:g},{y1:g} {bx:g},{by:g}")
+    d.append(f"L{pts[-1][0]:g},{pts[-1][1]:g}")
+    return " ".join(d)
 
 
 class Doc:
@@ -103,147 +99,184 @@ class Doc:
         self.el.append(s)
 
     # --- primitives ---------------------------------------------------------
-    def rect(self, x, y, w, h, fill=PAPER, stroke=LINE2, rx=4, sw=1.4, dash=None):
+    def rect(self, x, y, w, h, fill=PAPER, stroke=LINE2, rx=10, sw=1, dash=None):
         d = f' stroke-dasharray="{dash}" stroke-linecap="round"' if dash else ""
         st = f' stroke="{stroke}" stroke-width="{sw:g}"' if stroke else ""
         self.add(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}" fill="{fill}"{st}{d}/>')
 
     def text(self, x, y, s, size=13, fill=TEXT, weight=400, anchor="start", mono=False, spacing=None, cls=None):
-        cls = cls or ("m" if mono else "s")
+        cls = "m" if mono else "s"
         extra = f' text-anchor="{anchor}"' if anchor != "start" else ""
         if weight != 400:
-            extra += f' font-weight="{weight}"'
+            extra += f' font-weight="{min(weight, 600) if not mono else weight}"'
         if spacing:
             extra += f' letter-spacing="{spacing:g}"'
         self.add(f'<text class="{cls}" x="{x:g}" y="{y:g}" font-size="{size:g}" fill="{fill}"{extra}>{escape(s)}</text>')
 
-    def caps(self, x, y, s, fill=None, size=10, anchor="start"):
-        """A serif sub-header, as a quiet label above a title."""
-        self.text(x, y, s, size + 2, fill or TONES["green"]["fg"], 400, anchor, cls="f")
+    def caps(self, x, y, s, fill=None, size=9, anchor="start"):
+        """A tiny spaced capital label above a title."""
+        self.text(x, y, s.upper(), size - .5, fill or TEXT3, 500, anchor, spacing=1.1)
 
-    def arrow(self, pts, tone="grey", dash=False, sw=1.9, label=None, lpos=None, lanchor="middle", both=False):
-        col = TONES[tone]["stroke"]
+    def arrow(self, pts, tone="grey", dash=False, sw=1.6, label=None, lpos=None, lanchor="middle", both=False):
+        col = TONES[tone]["stroke"] if tone != "grey" else "#8A8A99"
         mid = f"a-{tone}"
         self.markers[mid] = col
-        d = ' stroke-dasharray="0.1 5"' if dash else ""
-        p = " ".join(f"{x:g},{y:g}" for x, y in pts)
+        d = ' stroke-dasharray="3 5"' if dash else ""
         ms = f' marker-start="url(#{mid})"' if both else ""
-        self.add(f'<polyline points="{p}" fill="none" stroke="{col}" stroke-width="{sw + (.5 if dash else 0):g}" '
+        self.add(f'<path d="{rounded(pts)}" fill="none" stroke="{col}" stroke-width="{sw:g}" '
                  f'stroke-linejoin="round" stroke-linecap="round"{d} marker-end="url(#{mid})"{ms}/>')
+        length = sum(((pts[i + 1][0] - pts[i][0]) ** 2 + (pts[i + 1][1] - pts[i][1]) ** 2) ** .5 for i in range(len(pts) - 1))
+        if not both and length >= 30:
+            x0, y0 = pts[0]
+            self.add(f'<circle cx="{x0:g}" cy="{y0:g}" r="3.4" fill="{BG}" stroke="{col}" stroke-width="1.6"/>')
         if label:
             if lpos is None:
                 (x1, y1), (x2, y2) = pts[0], pts[1]
                 lpos = ((x1 + x2) / 2, (y1 + y2) / 2 - 7)
             self.label(lpos[0], lpos[1], label, tone, lanchor)
 
-    def label(self, x, y, s, tone="grey", anchor="middle", size=10.5):
-        """A small filled tag with a pointer, like a data label."""
-        w = tw(s, size, bold=True) + 14
-        x0 = x - w / 2 if anchor == "middle" else (x - 7 if anchor == "start" else x - w + 7)
-        col = TONES[tone]["stroke"] if tone != "grey" else "#7C8796"
-        hgt = size + 7
-        self.add(f'<path d="M{x0:g},{y - size - 1:g} h{w:g} v{hgt:g} h{-(w / 2 - 4):g} l-4,4 l-4,-4 h{-(w / 2 - 4):g} Z" fill="{col}"/>')
-        self.text(x0 + w / 2, y + .5, s, size, "#FFFFFF", 700, "middle", cls="c", spacing=.4)
+    def label(self, x, y, s, tone="grey", anchor="middle", size=10):
+        """A small pill tag."""
+        w = tw(s, size, bold=True) + 18
+        x0 = x - w / 2 if anchor == "middle" else (x - 9 if anchor == "start" else x - w + 9)
+        if tone == "grey":
+            fill, ink = "#2A2A36", "#D4D4DE"
+        else:
+            fill, ink = TONES[tone]["stroke"], INK
+        hgt = size + 9
+        self.add(f'<rect x="{x0:g}" y="{y - size - 2:g}" width="{w:g}" height="{hgt:g}" rx="{hgt / 2:g}" fill="{fill}"/>')
+        self.text(x0 + w / 2, y + 1.5, s, size, ink, 600, "middle")
 
     def badge(self, cx, cy, n, tone="teal", r=11):
-        """An outlined circle with a two-digit number."""
-        col = TONES[tone]["stroke"] if tone != "plain" else GREY
-        r = r + 2
-        self.add(f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{PAPER}" stroke="{col}" stroke-width="2"/>')
-        self.text(cx, cy + r * .36, f"{int(n):02d}", r * .98, TONES[tone]["fg"] if tone != "plain" else TEXT2, 700, "middle", cls="c")
+        """A filled circle with a number."""
+        if tone == "plain":
+            fill, ink = "#2A2A36", TEXT
+        else:
+            fill, ink = TONES[tone]["stroke"], INK
+        self.add(f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{fill}"/>')
+        self.text(cx, cy + r * .36, str(int(n)), r * 1.0, ink, 600, "middle")
 
     def dot(self, cx, cy, tone="teal", r=3.5):
-        self.add(f'<rect x="{cx - r:g}" y="{cy - r:g}" width="{2 * r:g}" height="{2 * r:g}" fill="{PAPER}" '
-                 f'stroke="{TONES[tone]["stroke"]}" stroke-width="2"/>')
+        self.add(f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="{TONES[tone]["stroke"] if tone != "grey" else "#8A8A99"}"/>')
 
-    def _frame(self, x, y, w, h, tone):
-        """Toned shapes get a solid double outline, plain ones a dotted one."""
-        t = TONES[tone]
-        if tone == "plain":
-            self.rect(x, y, w, h, fill=PAPER, stroke=GREY, rx=4, sw=1.5, dash="0.1 4.5")
+    def _frame(self, x, y, w, h, tone, bar=True):
+        """A dark rounded card. The main path glows purple; other tones carry a coloured bar on top."""
+        rx = min(12, h / 3)
+        if tone == "teal":
+            self.add(f'<rect x="{x + 6:g}" y="{y + 10:g}" width="{w - 12:g}" height="{h - 6:g}" rx="{rx:g}" '
+                     f'fill="{PURPLE}" opacity=".38" filter="url(#glow)"/>')
+            self.add(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}" fill="url(#hero)" '
+                     f'stroke="#B77DFF" stroke-opacity=".55" stroke-width="1"/>')
+            return
+        if tone != "plain" and bar and h >= 44:
+            self._barred(x, y, w, h, rx, TONES[tone]["stroke"], 4)
+            return
+        self.rect(x, y, w, h, fill=PAPER, stroke=LINE2, rx=rx, sw=1)
+        if tone != "plain":
+            self.rect(x, y, w, h, fill="none", stroke=TONES[tone]["stroke"], rx=rx, sw=1.3)
+
+    def _barred(self, x, y, w, h, rx, col, t):
+        """A card whose top edge is a coloured bar that follows the rounded corners."""
+        self.add(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}" fill="{col}"/>')
+        self.add(f'<path d="M{x:g},{y + t:g} H{x + w:g} V{y + h - rx:g} a{rx:g},{rx:g} 0 0 1 {-rx:g},{rx:g} H{x + rx:g} '
+                 f'a{rx:g},{rx:g} 0 0 1 {-rx:g},{-rx:g} Z" fill="{PAPER}"/>')
+
+    def _icon(self, cx, cy, tone, kind="grid", hero=False):
+        """A round icon: a 2x2 grid for a component, stacked rows for a registry."""
+        if hero:
+            fill, ink = "#FFFFFF", "#7C3AED"
+        elif tone == "plain":
+            fill, ink = "#2A2A36", "#B9B9C6"
         else:
-            self.rect(x, y, w, h, fill=PAPER, stroke=t["stroke"], rx=6, sw=2)
-            self.rect(x + 4, y + 4, w - 8, h - 8, fill="none", stroke=t["stroke"], rx=3, sw=.8)
+            fill, ink = TONES[tone]["stroke"], INK
+        self.add(f'<circle cx="{cx:g}" cy="{cy:g}" r="11" fill="{fill}"/>')
+        if kind == "grid":
+            for dx, dy in ((-4.6, -4.6), (.8, -4.6), (-4.6, .8), (.8, .8)):
+                self.add(f'<rect x="{cx + dx:g}" y="{cy + dy:g}" width="3.8" height="3.8" rx="1" fill="{ink}"/>')
+        else:
+            for dy in (-5, -1.3, 2.4):
+                self.add(f'<rect x="{cx - 5:g}" y="{cy + dy:g}" width="10" height="2.6" rx="1.3" fill="{ink}"/>')
 
     # --- components ---------------------------------------------------------
     def node(self, x, y, w, h, title, lines=(), tone="plain", mono=None, badge=None, kind=None, cube=True):
-        """A framed block: serif sub-header, condensed header, body lines, a mono line and a small cube on its corner."""
+        """A card: tiny capital label, title, body lines, a mono line and a round icon."""
         t = TONES[tone]
+        hero = tone == "teal"
         self._frame(x, y, w, h, tone)
-        if h >= 60 and cube:
-            col = t["stroke"] if tone != "plain" else GREY
-            self.add(iso_cube(x + w - 20, y - 3, 13, 13, col, 1.8))
-        ty = y + 28
+        if h >= 60 and cube and w >= 150:
+            self._icon(x + w - 24, y + 25, tone, "grid", hero)
+        ty = y + 29
         if kind:
-            self.caps(x + 16, y + 22, kind.capitalize() if kind.isupper() or kind.islower() else kind,
-                      t["fg"] if tone != "plain" else TEXT3, 9.5)
+            self.caps(x + 16, y + 23, kind, "#D9C7FF" if hero else (t["fg"] if tone != "plain" else TEXT3))
             ty = y + 43
-        self.text(x + 16, ty, title, 14.5, TEXT, 700, cls="c", spacing=.3)
+        self.text(x + 16, ty, title, 14, TEXT, 600)
         ty += 19
         for ln in lines:
             for part in wrap(ln, w - 30, 11.5):
-                self.text(x + 16, ty, part, 11.5, TEXT2)
+                self.text(x + 16, ty, part, 11.5, "#E1D8F5" if hero else TEXT2)
                 ty += 16
         if mono:
             for part in ([mono] if isinstance(mono, str) else mono):
-                self.text(x + 16, ty + 2, part, 10.5, t["fg"] if tone != "plain" else CODE, 500, mono=True)
+                self.text(x + 16, ty + 2, part, 10.5, "#F1E8FF" if hero else (t["fg"] if tone != "plain" else CODE), 500, mono=True)
                 ty += 15
         if badge is not None:
             self.badge(x, y, badge, tone if tone != "plain" else "teal")
 
     def store(self, x, y, w, h, title, lines=(), tone="plain", mono=None):
-        """A registry: a stack of isometric plates over its name, sized to fit the box.
-        Returns (left, right, mid_y, top, bottom) of the stack, for arrows."""
+        """A registry: a card with a coloured bar, a rows icon, its name and faint content rows.
+        Returns (left, right, mid_y, top, bottom) of the card, for arrows."""
         t = TONES[tone]
-        text_h = 18 + 15 * len(lines) + (15 if mono else 0)
-        a = max(24, min(w / 2 - 8, 56, h - text_h - 36))
-        gap = max(5, round(a / 7))
-        cols = [GREY, BLUE, TEAL, PURPLE] if tone != "plain" else [LINE, GREY, GREY, "#8E99A8"]
-        if tone == "teal":
-            cols = [GREY, BLUE, PURPLE, TEAL]
-        elif tone == "green":
-            cols = [GREY, PURPLE, TEAL, BLUE]
-        elif tone == "red":
-            cols = [GREY, GREY, GREY, CORAL]
-        cx = x + w / 2
-        self.add(iso_slabs(cx, y + a / 2 + 2, a, cols, t=4, gap=gap))
-        bottom = y + 2 + a + 3 * gap + 4
-        ty = bottom + 20
-        self.text(cx, ty, title, 14, TEXT, 700, "middle", cls="c", spacing=.3)
-        ty += 16
+        col = t["stroke"] if tone != "plain" else "#4A4A5A"
+        rx = 12
+        self._barred(x, y, w, h, rx, col, 5)
+        self.add(f'<circle cx="{x + w / 2:g}" cy="{y + 2.5:g}" r="6.5" fill="{col}" stroke="{BG}" stroke-width="2"/>')
+        self._icon(x + 24, y + 32, tone if tone != "plain" else "plain", "rows")
+        self.text(x + 43, y + 36.5, title, 13.5, TEXT, 600)
+        ty = y + 58
         for ln in lines:
-            self.text(cx, ty, ln, 11.5, TEXT3 if tone == "plain" else t["fg"], 400, "middle", cls="f")
-            ty += 15
+            self.text(x + 16, ty, ln, 11.5, TEXT2)
+            ty += 16
         if mono:
-            self.text(cx, ty + 1, mono, 10.5, t["fg"] if tone != "plain" else CODE, 500, "middle", mono=True)
-        return (cx - a - 4, cx + a + 4, y + 2 + a / 2 + 1.5 * gap, y, bottom)
+            self.text(x + 16, ty + 1, mono, 10.5, t["fg"] if tone != "plain" else CODE, 500, mono=True)
+            ty += 16
+        # faint rows: the repositories it holds
+        widths = (.62, .44, .54, .36)
+        i = 0
+        ty += 2
+        while ty + 6 <= y + h - 10 and i < 4:
+            self.add(f'<rect x="{x + 16:g}" y="{ty:g}" width="{(w - 32) * widths[i]:g}" height="5" rx="2.5" fill="#262630"/>')
+            self.add(f'<rect x="{x + w - 16 - 22:g}" y="{ty:g}" width="22" height="5" rx="2.5" fill="#20202A"/>')
+            ty += 13
+            i += 1
+        return (x - 4, x + w + 4, y + h / 2, y - 8, y + h)
 
     def group(self, x, y, w, h, title, tone="grey", tab=18):
-        """A zone: a fine dotted outline with a double-outlined header tab."""
+        """A zone: a darker rounded panel with a pill label on its top edge."""
         t = TONES[tone]
-        col = t["stroke"]
-        self.rect(x, y, w, h, fill="none", stroke=col, rx=6, sw=1.4, dash="0.1 5")
-        lw = tw(title.upper(), 11, bold=True) + len(title) * 1.2 + 30
-        self.rect(x + tab, y - 13, lw, 26, fill=PAPER, stroke=col, rx=6, sw=2)
-        self.rect(x + tab + 3.5, y - 9.5, lw - 7, 19, fill="none", stroke=col, rx=3.5, sw=.8)
-        self.text(x + tab + lw / 2, y + 4.2, title.upper(), 11, t["fg"], 700, "middle", cls="c", spacing=1.2)
+        self.rect(x, y, w, h, fill=PANEL, stroke=LINE, rx=18, sw=1)
+        lw = tw(title, 10.5, bold=True) + 26
+        if tone == "grey":
+            fill, ink = "#262630", "#D4D4DE"
+        else:
+            fill, ink = t["stroke"], INK
+        self.add(f'<rect x="{x + tab:g}" y="{y - 11:g}" width="{lw:g}" height="22" rx="11" fill="{fill}"/>')
+        self.text(x + tab + lw / 2, y + 3.8, title, 10.5, ink, 600, "middle")
 
     def chip(self, x, y, s, tone="grey", mono=True, size=10.5):
         t = TONES[tone]
-        w = tw(s, size, mono) + 18
-        self.rect(x, y, w, 21, fill=PAPER, stroke=t["stroke"], rx=4, sw=1.8)
+        w = tw(s, size, mono) + 20
+        self.rect(x, y, w, 21, fill=PAPER, stroke=t["stroke"], rx=10.5, sw=1.2)
         self.text(x + w / 2, y + 14.5, s, size, t["fg"], 600, "middle", mono)
         return w
 
     def note(self, x, y, head, body, w, tone="teal"):
-        """A condensed header over a wrapped sentence, under a dotted rule. Returns the y after it."""
-        col = TONES[tone]["stroke"]
-        self.add(f'<line x1="{x:g}" y1="{y - 15:g}" x2="{x + w:g}" y2="{y - 15:g}" stroke="{col}" stroke-width="1.6" '
-                 f'stroke-dasharray="0.1 4.5" stroke-linecap="round"/>')
-        self.text(x, y + 5, head.upper(), 12.5, TEXT, 700, cls="c", spacing=.8)
-        yy = y + 23
-        for ln in wrap(body, w, 12):
-            self.text(x, yy, ln, 12, TEXT2)
+        """A short header with a coloured dot over a wrapped sentence. Returns the y after it."""
+        self.add(f'<line x1="{x:g}" y1="{y - 15:g}" x2="{x + w:g}" y2="{y - 15:g}" stroke="{LINE}" stroke-width="1"/>')
+        self.dot(x + 4, y + .5, tone, 4)
+        self.text(x + 15, y + 5, head, 12.5, TEXT, 600)
+        yy = y + 24
+        for ln in wrap(body, w, 11.5):
+            self.text(x, yy, ln, 11.5, TEXT2)
             yy += 17
         return yy
 
@@ -257,30 +290,29 @@ class Doc:
             f'<title id="t">{escape(self.title)}</title>',
             f'<desc id="d">{escape(self.subtitle)}</desc>',
             "<defs>",
-            f"<style>.s{{font-family:{SANS}}}.m{{font-family:{MONO}}}.c{{font-family:{COND}}}.f{{font-family:{SERIF}}}</style>",
+            f"<style>.s{{font-family:{SANS}}}.m{{font-family:{MONO}}}</style>",
+            '<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/>'
+            '<stop offset=".55" stop-color="#5B2BB5"/><stop offset="1" stop-color="#2E1F5E"/></linearGradient>',
+            '<filter id="glow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="14"/></filter>',
         ]
         for mid, col in sorted(self.markers.items()):
-            o.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" '
-                     f'orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="{col}"/></marker>')
+            o.append(f'<marker id="{mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+                     f'orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="{col}" '
+                     f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>')
         o.append("</defs>")
-        o.append(f'<rect width="{W}" height="{h}" fill="{PAPER}"/>')
-        o.append(f'<rect x=".75" y=".75" width="{W - 1.5}" height="{h - 1.5}" rx="6" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
-        # header: a double-outlined figure tab, a condensed header and a serif sub-header
-        o.append(f'<rect x="40" y="26" width="76" height="26" rx="6" fill="{PAPER}" stroke="{TEAL}" stroke-width="2"/>')
-        o.append(f'<rect x="43.5" y="29.5" width="69" height="19" rx="3.5" fill="none" stroke="{TEAL}" stroke-width=".8"/>')
-        o.append(f'<text class="c" x="78" y="43.4" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="#1E8F80" '
-                 f'text-anchor="middle">FIGURE {fig:02d}</text>')
-        o.append(f'<text class="f" x="128" y="44" font-size="13" fill="#356FAE">{escape(self.eyebrow)}</text>')
-        o.append(f'<text class="c" x="40" y="84" font-size="25" font-weight="700" letter-spacing=".6" fill="{TEXT}">'
-                 f'{escape(self.title.upper())}</text>')
-        o.append(f'<text class="s" x="40" y="105" font-size="12.5" fill="{TEXT2}">{escape(self.subtitle)}</text>')
-        o.append(f'<line x1="40" y1="120" x2="{W - 40}" y2="120" stroke="{BLUE}" stroke-width="1.4" '
-                 f'stroke-dasharray="0.1 4" stroke-linecap="round"/>')
-        # mark: three small cubes in the three line colours
-        mx = W - 62
-        o.append(iso_cube(mx + 13, 62, 12, 12, BLUE, 1.8))
-        o.append(iso_cube(mx - 13, 62, 12, 12, PURPLE, 1.8))
-        o.append(iso_cube(mx, 43, 12, 12, TEAL, 1.8))
+        o.append(f'<rect width="{W}" height="{h}" rx="16" fill="{BG}"/>')
+        # header: a cyan pill, a quiet label, the title and one line under it
+        o.append(f'<rect x="40" y="28" width="72" height="22" rx="11" fill="{CYAN}"/>')
+        o.append(f'<text class="s" x="76" y="43" font-size="10.5" font-weight="600" fill="{INK}" text-anchor="middle">Figure {fig:02d}</text>')
+        o.append(f'<text class="s" x="124" y="43.5" font-size="12" fill="{TEXT3}">{escape(self.eyebrow)}</text>')
+        o.append(f'<text class="s" x="40" y="83" font-size="23" font-weight="600" fill="{TEXT}">{escape(self.title)}</text>')
+        o.append(f'<text class="s" x="40" y="106" font-size="12.5" fill="{TEXT2}">{escape(self.subtitle)}</text>')
+        o.append(f'<line x1="40" y1="122" x2="{W - 40}" y2="122" stroke="{LINE}" stroke-width="1"/>')
+        # mark: a tiny node graph
+        mx = W - 76
+        o.append(f'<path d="M{mx},{58} L{mx + 22},{44} M{mx + 22},{44} L{mx + 40},{60}" stroke="{PURPLE}" stroke-width="1.6" fill="none"/>')
+        o.append(f'<circle cx="{mx + 22}" cy="44" r="7" fill="{BG}" stroke="{CYAN}" stroke-width="2.2"/>')
+        o.append(f'<circle cx="{mx}" cy="58" r="4.5" fill="{PURPLE}"/><circle cx="{mx + 40}" cy="60" r="4.5" fill="{PURPLE}"/>')
         o.extend(self.el)
         o.append("</svg>")
         return "\n".join(o) + "\n"
@@ -290,7 +322,7 @@ def legend(d, y, items):
     """A row of colour keys along the bottom: (tone, text)."""
     x = 40
     for tone, s in items:
-        d.dot(x + 4, y - 4, tone, 4)
+        d.dot(x + 4, y - 4, tone, 4.5)
         d.text(x + 15, y, s, 11, TEXT2)
         x += 15 + tw(s, 11) + 26
 
@@ -305,10 +337,10 @@ def steps(d, y, items, x0=40, x1=W - 40, h=96, gap=22, tone_of=None):
         t = TONES[tone]
         d._frame(x, y, w, h, tone)
         d.badge(x + 22, y + 24, i + 1, tone if tone != "plain" else "teal", 10)
-        d.text(x + 41, y + 29, title, 14, TEXT, 700, cls="c", spacing=.3)
+        d.text(x + 41, y + 29, title, 14, TEXT, 700)
         ty = y + 52
         for ln in wrap(body, w - 24, 11):
-            d.text(x + 14, ty, ln, 11, TEXT2)
+            d.text(x + 14, ty, ln, 11, "#E1D8F5" if tone == "teal" else TEXT2)
             ty += 15
         if i < n - 1:
             d.arrow([(x + w + 3, y + h / 2), (x + w + gap - 3, y + h / 2)], "grey")
@@ -325,10 +357,10 @@ def overview():
            kind="Client", mono=["registry.redhat.io/rhel9", "→ …/redhat-operators/rhel9"])
     d.node(385, 150, 270, 190, "quay-virtual-repos", ["Read-only. No cache, no storage.", "Passes the node's login through."],
            tone="teal", kind="Virtual repository proxy")
-    d.rect(401, 262, 238, 62, fill=CARD, stroke=LINE2, rx=5, sw=1)
-    d.text(413, 281, '"redhat-operators": [', 10.5, CODE, mono=True)
+    d.rect(401, 262, 238, 62, fill="#1E1147", stroke="#8F5BE8", rx=8, sw=1)
+    d.text(413, 281, '"redhat-operators": [', 10.5, "#C9A6FF", mono=True)
     d.text(425, 296, '"ops-4.21", "ops-4.20"', 10.5, TEXT, 500, mono=True)
-    d.text(413, 311, "]", 10.5, CODE, mono=True)
+    d.text(413, 311, "]", 10.5, "#C9A6FF", mono=True)
     s1 = d.store(790, 136, 210, 122, "Quay org  ops-4.21", ["newest version"], "teal")
     s2 = d.store(790, 268, 210, 122, "Quay org  ops-4.20", ["previous version"])
     d.arrow([(270, 245), (383, 245)], "teal", label="pull by digest", lpos=(327, 237))
@@ -354,13 +386,13 @@ def problem():
     d.text(64, 444, "Removing or changing a mirror line drains every node.", 11.5, TEXT2)
     # after
     d.group(535, 150, 465, 314, "With the proxy", "green")
-    d.node(559, 180, 120, 78, "Node", ["IDMS names", "redhat-operators"], kind="Client")
-    d.node(559, 300, 120, 92, "Proxy", ["ordered list", "in config.json"], tone="teal", kind="Virtual repo")
+    d.node(559, 180, 130, 92, "Node", ["IDMS names", "redhat-operators"], kind="Client")
+    d.node(559, 308, 130, 92, "Proxy", ["ordered list", "in config.json"], tone="teal", kind="Virtual repo")
     s3 = d.store(826, 174, 150, 112, "pipelines-1-20", ["tried 1st"], "teal")
     s4 = d.store(826, 290, 150, 112, "pipelines-1-19", ["tried 2nd"])
-    d.arrow([(619, 258), (619, 298)], "teal")
-    d.arrow([(679, 322), (750, 322), (750, s3[2]), (s3[0], s3[2])], "teal", label="1st", lpos=(750, 262))
-    d.arrow([(679, 362), (760, 362), (760, s4[2]), (s4[0], s4[2])], "grey", dash=True, label="2nd", lpos=(722, 354))
+    d.arrow([(624, 272), (624, 306)], "teal")
+    d.arrow([(689, 330), (750, 330), (750, s3[2]), (s3[0], s3[2])], "teal", label="1st", lpos=(750, 262))
+    d.arrow([(689, 372), (760, 372), (760, s4[2]), (s4[0], s4[2])], "grey", dash=True, label="2nd", lpos=(726, 364))
     d.text(559, 426, "A new version edits one config file.", 12, TEXT, 600)
     d.text(559, 444, "The IDMS never changes, so no node is drained.", 11.5, TEXT2)
     legend(d, 494, [("red", "forces a mirror list change"), ("teal", "path a pull takes"), ("grey", "fallback, tried in order")])
@@ -406,8 +438,8 @@ def pull_sequence():
     for name, x, tone in cols:
         t = TONES[tone]
         d._frame(x - 85, top, 170, 38, tone)
-        d.text(x, top + 24.5, name, 14, TEXT, 700, "middle", cls="c", spacing=.3)
-        d.add(f'<line x1="{x}" y1="{top + 38}" x2="{x}" y2="{bottom}" stroke="{LINE2}" stroke-width="1" stroke-dasharray="3 5"/>')
+        d.text(x, top + 24.5, name, 14, TEXT, 700, "middle")
+        d.add(f'<line x1="{x}" y1="{top + 38}" x2="{x}" y2="{bottom}" stroke="{LINE2}" stroke-width="1.2" stroke-dasharray="2 6" stroke-linecap="round"/>')
     X = {i: c[1] for i, c in enumerate(cols)}
     n = [0]
 
@@ -428,7 +460,7 @@ def pull_sequence():
 
     def band(y, h, text, tone="teal"):
         t = TONES[tone]
-        d.rect(X[1] - 140, y, 280, h, fill=PAPER, stroke=t["stroke"], rx=4, sw=1, dash="2 4")
+        d.rect(X[1] - 140, y, 280, h, fill=PAPER, stroke=t["stroke"], rx=12, sw=1)
         d.text(X[1], y + h / 2 + 4, text, 10.5, t["fg"], 500, "middle", mono=True)
 
     msg(0, 1, 222, "Ping the registry", "GET /v2/")
@@ -446,7 +478,7 @@ def pull_sequence():
     msg(1, 2, 766, "Layer from org-old (known location)")
     msg(2, 1, 798, "302 to storage", reply=True)
     msg(1, 3, 838, "Follow the redirect. The Quay token is not sent", tone="violet")
-    d.add(f'<path d="M{X[3] - 6},{858} H{X[0] + 12}" fill="none" stroke="{BLUE}" stroke-width="3" stroke-linecap="round" opacity=".6"/>')
+    d.add(f'<path d="M{X[3] - 6},{858} H{X[0] + 12}" fill="none" stroke="{BLUE}" stroke-width="3" stroke-linecap="round" opacity=".8"/>')
     d.add(f'<path d="M{X[0] + 20},{852} L{X[0] + 10},{858} L{X[0] + 20},{864}" fill="none" stroke="{BLUE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>')
     d.text((X[0] + X[1]) / 2, 880, "bytes streamed back to the node", 11, TONES["green"]["fg"], 600, "middle")
     return d
@@ -466,7 +498,7 @@ def failover():
     for x, w, s in ((290, 190, "Pulled through main"), (570, 190, "Pulled through backup"), (850, 150, "Pulled from third")):
         d.arrow([(x + w / 2, y + 100), (x + w / 2, y + 148)], "green", label="200", lpos=(x + w / 2 + 26, y + 128))
         d._frame(x, y + 150, w, 38, "green")
-        d.text(x + w / 2, y + 174.5, s, 13.5, TEXT, 700, "middle", cls="c", spacing=.3)
+        d.text(x + w / 2, y + 174.5, s, 13.5, TEXT, 700, "middle")
     d.caps(40, 388, "The error answers", TEXT3, 9.5)
     rows = [("404", "no organisation has the content", "red"),
             ("502", "registry unreachable, or a tag lookup where an earlier org errored", "red"),
@@ -539,10 +571,10 @@ def install_steps():
         t = TONES[tone]
         d._frame(x, y2, w, 100, tone)
         d.badge(x + 22, y2 + 24, i + 5, tone if tone != "plain" else "teal", 10)
-        d.text(x + 41, y2 + 29, title, 14, TEXT, 700, cls="c", spacing=.3)
+        d.text(x + 41, y2 + 29, title, 14, TEXT, 700)
         ty = y2 + 52
         for ln in wrap(body, w - 24, 11):
-            d.text(x + 14, ty, ln, 11, TEXT2)
+            d.text(x + 14, ty, ln, 11, "#E1D8F5" if tone == "teal" else TEXT2)
             ty += 15
         if i < n - 1:
             d.arrow([(x + w + 3, y2 + 50), (x + w + gap - 3, y2 + 50)], "grey")
@@ -559,10 +591,10 @@ def podman_host():
     d.node(314, 184, 280, 128, "quay-virtual-repos.service", ["One container, host network,", "runs as user 1001. Restarts on failure."],
            tone="violet", kind="systemd unit", mono=["--instance-name=backup"])
     mr = d.store(770, 180, 206, 130, "Mirror registry", ["Quay on the same host"], mono=":8443")
-    d.node(314, 340, 662, 76, "/etc/quay-virtual-repos/", ["Hot-reloaded: a new config or a renewed certificate is picked up with no restart."],
+    d.node(314, 340, 662, 88, "/etc/quay-virtual-repos/", ["Hot-reloaded: a new config or a renewed certificate is picked up with no restart."],
            kind="Files", mono=["config.json   tls.crt   tls.key   ca-bundle.pem        /etc/sysconfig/quay-virtual-repos"])
     d.arrow([(210, 248), (312, 248)], "violet", label=":8444 TLS", lpos=(260, 240), sw=1.7)
-    d.arrow([(594, mr[2]), (mr[0], mr[2])], "violet", label="pulls, with the node's login", lpos=(700, mr[2] - 8), sw=1.7)
+    d.arrow([(594, mr[2]), (mr[0], mr[2])], "violet", label="pulls, with the node's login", lpos=(680, mr[2] - 12), sw=1.7)
     d.arrow([(210, 383), (262, 383), (262, 290), (312, 290)], "grey", dash=True, label=":8445 metrics", lpos=(262, 336))
     d.arrow([(454, 340), (454, 314)], "grey")
     return d
