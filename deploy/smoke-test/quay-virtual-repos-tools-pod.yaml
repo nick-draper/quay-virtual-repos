@@ -2,7 +2,7 @@
 # Throwaway pod with skopeo, the proxy binary and the smoke test, for
 # testing and debugging inside the cluster. Not part of deploy/cluster.
 #
-#   oc apply -n quay-virtual-repos -f deploy/tools/quay-virtual-repos-tools-pod.yaml
+#   oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
 #   oc rsh -n quay-virtual-repos quay-virtual-repos-tools
 #   $ VREPO=... QUAY=... CREDS=... vrepo-smoke      # see test/functional/smoke.sh
 #   oc delete pod -n quay-virtual-repos quay-virtual-repos-tools

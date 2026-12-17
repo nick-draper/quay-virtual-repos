@@ -49,7 +49,8 @@ A file that fails validation is ignored, logged once and counted in
   `config.json`. Quay answers "not found" for an org the login cannot read,
   so a missing permission looks like a missing image.
   `deploy/quay-setup/quay-all-orgs-setup.sh` creates a `readers` team
-  with a default read permission in each org through the Quay API.
+  with a default read permission in each org through the Quay API
+  ([guide](quay-setup.md)).
 - All workloads set both the pod-level and the container-level
   `securityContext` (`runAsNonRoot`, `seccompProfile: RuntimeDefault`). On
   OpenShift a pod created directly by a cluster admin can be matched to an SCC
@@ -91,7 +92,7 @@ skopeo inspect --creds 'USER:PASSWORD' \
   docker://registry.apps.example.com/redhat-operators/REPO@sha256:DIGEST
 
 # full functional test of a deployed instance against its real registry
-oc apply -n quay-virtual-repos -f deploy/tools/quay-virtual-repos-tools-pod.yaml
+oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
 oc rsh -n quay-virtual-repos quay-virtual-repos-tools     # then run: vrepo-smoke
 ```
 

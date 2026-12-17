@@ -768,7 +768,27 @@ def podman_host():
     return d
 
 
-ALL = [overview, problem, layout, pull_sequence, failover, internals, lifecycle, install_steps, podman_host]
+def quay_setup():
+    d = Doc("quay-setup", "Quay team setup", "One read team in every organisation",
+            "The proxy passes the node's login to Quay, so that login must be able to read every organisation behind a virtual name.", 610)
+    d.node(40, 196, 190, 116, "Read login", ["the account in the", "nodes' pull secret"], kind="Quay user")
+    d.node(40, 366, 190, 116, "Setup script", ["calls the Quay API", "with an OAuth token"], tone="teal", kind="Safe to run again")
+    d.group(330, 156, 670, 350, "In each Quay organisation", tab=250)
+    cards = [("Team", ["a team named readers,", "with the member role"]),
+             ("Member", ["the read login", "joins the team"]),
+             ("Default permission", ["repositories created later", "give the team read"]),
+             ("Existing repositories", ["every repository already", "there gives the team read"])]
+    for i, (title, body) in enumerate(cards):
+        x = 354 + (i % 2) * 322
+        y = 196 + (i // 2) * 150
+        d.node(x, y, 300, 126, title, body, kind=f"Step {i + 1}")
+    d.arrow([(230, 254), (328, 254)], "grey", label="joins")
+    d.arrow([(230, 424), (328, 424)], "teal", label="sets up", sw=1.7)
+    d.note(40, 548, "Why it matters", "Quay answers not found for an organisation a login cannot read, so a missing permission looks exactly like a missing image.", 900)
+    return d
+
+
+ALL = [overview, problem, layout, pull_sequence, failover, internals, lifecycle, install_steps, podman_host, quay_setup]
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))

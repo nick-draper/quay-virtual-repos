@@ -51,7 +51,7 @@ With this proxy:
 | IDMS examples | Mirror sets that name virtual paths | To point nodes at it |
 | Monitoring | Call log, Prometheus metrics, alert rules, an untested Perses dashboard | Optional |
 | Tools image and tests | skopeo, a smoke test for a deployed instance, load tests | Optional |
-| Quay team setup script | Creates a read team in every org through the Quay API | Optional helper |
+| Quay team setup script | Creates a read team in every org through the Quay API ([guide](docs/quay-setup.md)) | Optional helper |
 
 Copying images from one registry to another is a separate project:
 [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).
@@ -122,6 +122,7 @@ nothing uses `latest`.
 | [Configuration](docs/configuration.md) | `config.json`, name resolution, flags, logins and permissions |
 | [Install on OpenShift](docs/install-openshift.md) | Deployment, pull secret, IDMS, monitoring |
 | [Install on a podman host](docs/install-podman-host.md) | A systemd service beside a Quay that runs on a host |
+| [Quay team setup](docs/quay-setup.md) | Why the read login needs a team in every org, and the script that sets it up |
 | [Monitoring](docs/monitoring.md) | Call log, metrics, alerts, dashboard, queries |
 | [Operations](docs/operations.md) | Add or retire a version, upgrade, troubleshooting |
 | [Development](docs/development.md) | Layout, build, tests |
@@ -135,7 +136,7 @@ cmd/            the proxy (entry point)
 internal/       config, registry handler, metrics
 build/          Containerfile for the two images, base image tag check
 deploy/         cluster (Kustomize base, overlays, components), podman-host, idms,
-                monitoring, tools, quay-setup (team setup through the Quay API)
+                monitoring, smoke-test, quay-setup (team setup through the Quay API)
 docs/           guides with diagrams, example configs
 test/           end-to-end, functional smoke, load and pull-storm tests, manifest check
 .github/        CI and release workflows, templates, contributing, security and conduct files
