@@ -1,0 +1,45 @@
+---
+# Production overlay: the proxy with monitoring.
+# Change the values marked "yours", then:
+#
+#   oc kustomize deploy/cluster/overlays/main | less     (read it first)
+#   oc apply -k deploy/cluster/overlays/main
+#
+# To keep your settings in your own repository, copy this folder there and
+# point at a release tag instead of a relative path:
+#   resources:
+#     - https://github.com/nick-draper/quay-virtual-repos//deploy/cluster/base?ref=v1.0.0
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: quay-virtual-repos
+
+resources:
+  - ../../base
+
+# Remove the line to leave monitoring out. It needs user workload monitoring.
+components:
+  - ../../components/monitoring
+
+# Yours: the virtual repo map. Replaces the example in base.
+configMapGenerator:
+  - name: quay-virtual-repos-config
+    behavior: replace
+    files:
+      - generators/workload/config-map/config.json
+    options:
+      disableNameSuffixHash: true
+
+# Yours: where the image is pulled from, pinned to an exact tag (never
+# latest). Keep it on a registry that does not depend on the registry the
+# proxy fronts. Use `digest: sha256:...` in place of newTag to pin the digest.
+images:
+  - name: quay-virtual-repos
+    newName: mirror.example.com:8443/platform/quay-virtual-repos
+    newTag: "1.0.0"
+
+patches:
+  # Yours: the host name nodes pull from. It goes into the IDMS, so choose it
+  # once.
+  - path: patches/network/route/route-quay-virtual-repos.yaml
+...

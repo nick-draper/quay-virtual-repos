@@ -1,0 +1,111 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Apache 2.0 licence, security policy, contributing guide and code of conduct.
+- `Makefile` with build, test, coverage, lint, end-to-end and image tasks.
+- CI workflow: formatting, vet, standard-library check, unit tests with the
+  race detector and coverage, shellcheck, manifest checks, an end-to-end test
+  with real registries and skopeo, and an image build.
+- Release workflow: on a version tag, publishes both images to the GitHub
+  container registry, signs them with cosign, attaches an SBOM and build
+  provenance, and creates a GitHub release with static binaries.
+- `test/e2e/e2e.sh`: end-to-end test of the proxy with a real registry.
+- `docs/examples/`: a minimal and a multi-version config; a minimal IDMS in
+  `deploy/idms/`.
+- `docs/`: architecture with diagrams, configuration, installation on
+  OpenShift and on a podman host, monitoring, operations, development
+  and release guides. Nine SVG diagrams in `docs/diagrams/`, drawn by
+  `docs/diagrams/diagrams.py` (`make diagrams`).
+- `test/check-manifests.sh`: checks the manifest file rules.
+
+### Removed
+
+- **The registry sync job moved to its own project,
+  [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).** Gone from here:
+  `cmd/quay-virtual-repos-sync`, `internal/regsync`, the sync CronJob, the
+  `RegistrySyncFailed` and `RegistrySyncStale` alerts and `docs/sync.md`. The
+  tools image no longer carries the sync binary. In the new project the
+  binary is `quay-registry-sync`, `--vrepo-config` is `--proxy-config` and
+  `--namespaces` is `--orgs`.
+- `deploy/quay-setup/quay-org-setup.sh`: `quay-all-orgs-setup.sh` does the
+  same for one org or all of them.
+
+### Changed
+
+- `deploy/mirror-registry` is now `deploy/podman-host`, which is what it
+  deploys to.
+
+- **`deploy/cluster` now follows the base and overlays layout.** The proxy is
+  `deploy/cluster/base`; the ServiceMonitor and alert rules are an opt-in
+  component under `deploy/cluster/components/`;
+  `deploy/cluster/overlays/main` (proxy, monitoring) and
+  `deploy/cluster/overlays/dev` (proxy only, two pods) hold the site values.
+  Inside each root, files sit at `<section>/<group>/<kind>/<kind>-<name>.yaml`.
+  `deploy/sync` is gone (see "Removed").
+- **Nine objects were renamed so each name ends with its kind**:
+  ServiceAccount `quay-virtual-repos-service-account`, ConfigMap
+  `trusted-ca-config-map`, Service `quay-virtual-repos-service`, Route
+  `quay-virtual-repos-route`, and the PodDisruptionBudget,
+  HorizontalPodAutoscaler, NetworkPolicy, ServiceMonitor and PrometheusRule
+  with their kind as suffix. The Namespace, Deployment and CronJob keep
+  their names. The optional Secret for anonymous pulls is now
+  `quay-virtual-repos-quay-login-secret`. Nothing else in the rendered
+  objects changed. An existing deployment must delete the old objects.
+- The `Containerfile` and `check-base-tags.sh` moved to `build/`. Build with
+  `make image`, or `podman build -f build/Containerfile .` from the repository
+  root.
+- Fewer top-level folders: `scripts/` is gone (Quay team setup scripts are in
+  `deploy/quay-setup/`), and the contributing, security and conduct files
+  are in `.github/`.
+- The README is now a short overview that links to `docs/`.
+- `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
+  so it follows the manifest file rules.
+
+### Fixed
+
+- Shell scripts that piped into `grep -q` under `pipefail` could report a
+  false failure when the output was large (the smoke test's metrics checks,
+  the Quay team setup scripts, `install.sh`). Found by shellcheck.
+
+## [1.0.0] - 2026-12-17
+
+First public version.
+
+### Fixed
+
+Each fix has a regression test in `internal/oci/v1_test.go`.
+
+- A 5xx from the registry on the proxy's first request was cached forever as
+  "no login needed"; every image then looked missing until the pod restarted.
+- `/readyz` stayed "ready" forever after one success. It now asks every time.
+- A tag could silently resolve to an older org when the newer org errored.
+  The merged tag list could silently omit an org.
+- The process exited as soon as shutdown started, cutting running downloads.
+- `HEAD` on a blob failed with 502 against real object storage.
+- The Quay token was sent to Quay's storage-proxy URL (`FEATURE_PROXY_STORAGE`).
+- A token rejected by Quay made the image look missing; it is now refreshed once.
+- `/metrics` and `/readyz` were reachable through the public Route.
+- Bad config fields that were accepted: non-URL upstreams, invalid or
+  duplicate org names.
+
+### Added
+
+- Token request sharing and short negative caching, digest location cache,
+  in-flight limit, stream idle timeout.
+- Native TLS with certificate reload, separate admin port, `--check-config`,
+  version stamping.
+- Latency, abort and in-flight metrics, one JSON `request` log line per call,
+  alert rules, Perses dashboard.
+- NetworkPolicy, HorizontalPodAutoscaler, PodDisruptionBudget.
+- The mirror registry (podman + systemd) deployment.
+- `quay-virtual-repos-sync`, the registry compare and sync job.
+
+[Unreleased]: https://github.com/nick-draper/quay-virtual-repos/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/nick-draper/quay-virtual-repos/releases/tag/v1.0.0

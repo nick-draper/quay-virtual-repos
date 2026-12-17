@@ -1,0 +1,22 @@
+---
+# Smallest useful mirror list: one source, the main instance first and the
+# backup instance second. Nodes try the mirrors in order and move on by
+# themselves when one errors or does not have the image.
+#
+# The mirror paths name the VIRTUAL repo (redhat-operators), never a real
+# Quay org, so this object does not change when a new version is mirrored.
+#
+# On OpenShift 4.20, creating this object or adding mirrors to it later does
+# not drain nodes. Removing or changing a line does. See
+# deploy/idms/ for a fuller list and docs/install-openshift.md step 6.
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: example-virtual-repos
+spec:
+  imageDigestMirrors:
+    - source: registry.redhat.io/rhel9
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel9
+        - mirror.example.com:8444/redhat-operators/rhel9
+...

@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 882" width="1206" height="882" role="img" aria-labelledby="t d">
+<title id="t">Two instances, two registries, one mirror list</title>
+<desc id="d">Nodes try the main instance first and fall back by themselves. The backup does not depend on the cluster.</desc>
+<defs>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272732"/><stop offset=".5" stop-color="#1B1B24"/><stop offset="1" stop-color="#14141B"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17171F"/><stop offset="1" stop-color="#0D0D13"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B74F5"/><stop offset=".5" stop-color="#6C44D8"/><stop offset="1" stop-color="#33215F"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".055"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<radialGradient id="bgA" cx=".08" cy="0" r=".75"><stop offset="0" stop-color="#7C55E8" stop-opacity=".26"/><stop offset="1" stop-color="#7C55E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="bgB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".13"/><stop offset="1" stop-color="#3FB5D3" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0"/></linearGradient>
+<linearGradient id="b-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6CF0"/><stop offset=".5" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset=".6" stop-color="#8E6CF0" stop-opacity=".07"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF" stop-opacity=".85"/><stop offset=".55" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3"/></linearGradient>
+<linearGradient id="b-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB5D3"/><stop offset=".5" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset=".6" stop-color="#3FB5D3" stop-opacity=".07"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5" stop-opacity=".85"/><stop offset=".55" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient>
+<linearGradient id="b-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6C8CFF"/><stop offset=".5" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset=".6" stop-color="#6C8CFF" stop-opacity=".07"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF" stop-opacity=".85"/><stop offset=".55" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A"/></linearGradient>
+<linearGradient id="b-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0527A"/><stop offset=".5" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0527A" stop-opacity=".30"/><stop offset=".6" stop-color="#F0527A" stop-opacity=".07"/><stop offset="1" stop-color="#F0527A" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3" stop-opacity=".85"/><stop offset=".55" stop-color="#F0527A" stop-opacity=".30"/><stop offset="1" stop-color="#F0527A" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731"/></linearGradient>
+<linearGradient id="b-grey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#272731"/><stop offset=".5" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272731" stop-opacity=".30"/><stop offset=".6" stop-color="#272731" stop-opacity=".07"/><stop offset="1" stop-color="#272731" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".85"/><stop offset=".55" stop-color="#272731" stop-opacity=".30"/><stop offset="1" stop-color="#272731" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47"/></linearGradient>
+<linearGradient id="b-plain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A47"/><stop offset=".5" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".30"/><stop offset=".6" stop-color="#3A3A47" stop-opacity=".07"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666" stop-opacity=".85"/><stop offset=".55" stop-color="#3A3A47" stop-opacity=".30"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".08"/></linearGradient>
+<marker id="a-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#86A3FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#5CCFE6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1206" height="882" rx="18" fill="#09090E"/>
+<rect width="1206" height="882" rx="18" fill="url(#bgA)"/>
+<rect width="1206" height="882" rx="18" fill="url(#bgB)"/>
+<rect x="46.4" y="34" width="80" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="86.4" y="50.3" font-size="11.5" font-weight="600" fill="#0B0B12" text-anchor="middle">Figure 03</text>
+<text class="s" x="140.4" y="50.6" font-size="13" fill="#737383">Production layout</text>
+<text class="s" x="46.4" y="98" font-size="27" font-weight="600" fill="#F5F5FA">Two instances, two registries, one mirror list</text>
+<text class="s" x="46.4" y="126" font-size="14" fill="#A9A9B8">Nodes try the main instance first and fall back by themselves. The backup does not depend on the cluster.</text>
+<line x1="46.4" y1="153.7" x2="1159.6" y2="153.7" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
+<path d="M1115.6,68 L1137.6,50 L1159.6,70" stroke="url(#g-teal)" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1137.6" cy="50" r="8" fill="#09090E" stroke="url(#g-violet)" stroke-width="2.4"/>
+<circle cx="1115.6" cy="68" r="5" fill="url(#g-teal)"/><circle cx="1159.6" cy="70" r="5" fill="url(#g-teal)"/>
+<rect x="46.4" y="196.6" width="756.3" height="443.5" rx="22" fill="url(#panel)" stroke="url(#edge2)" stroke-width="1"/>
+<rect x="359.6" y="184.6" width="129.6" height="24" rx="12" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="424.4" y="200.7" font-size="11.55" fill="#DADAE4" text-anchor="middle" font-weight="600">OpenShift cluster</text>
+<rect x="74.2" y="236.9" width="185.6" height="141.1" rx="14" fill="url(#glass)"/>
+<rect x="74.2" y="236.9" width="185.6" height="141.1" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="229.8" cy="266.9" r="12" fill="url(#g-grey)"/>
+<rect x="224.8" y="261.9" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="230.7" y="261.9" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="224.8" y="267.8" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="230.7" y="267.8" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="94.2" y="269.9" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CLIENTS</text>
+<text class="s" x="94.2" y="294.9" font-size="15.40" fill="#F5F5FA" font-weight="600">CRI-O on nodes</text>
+<text class="s" x="94.2" y="316.9" font-size="12.65" fill="#A9A9B8">IDMS paths with</text>
+<text class="s" x="94.2" y="334.9" font-size="12.65" fill="#A9A9B8">no version, mirrors</text>
+<text class="s" x="94.2" y="352.9" font-size="12.65" fill="#A9A9B8">tried in order.</text>
+<rect x="350.3" y="236.9" width="174.0" height="141.1" rx="14" fill="url(#glass)"/>
+<rect x="350.3" y="236.9" width="174.0" height="141.1" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<text class="s" x="370.3" y="269.9" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">INGRESS</text>
+<text class="s" x="370.3" y="294.9" font-size="15.40" fill="#F5F5FA" font-weight="600">Route</text>
+<text class="s" x="370.3" y="316.9" font-size="12.65" fill="#A9A9B8">edge TLS</text>
+<text class="m" x="370.3" y="336.9" font-size="11.55" fill="#8EE3F2" font-weight="500">registry.apps</text>
+<text class="m" x="370.3" y="353.9" font-size="11.55" fill="#8EE3F2" font-weight="500">.example.com</text>
+<rect x="358.3" y="470.6" width="158.0" height="140.2" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="350.3" y="458.6" width="174.0" height="146.2" rx="14" fill="url(#hero)"/>
+<rect x="350.3" y="458.6" width="174.0" height="146.2" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<text class="s" x="370.3" y="491.6" font-size="9.35" fill="#DCCBFF" font-weight="500" letter-spacing="1.1">PROXY</text>
+<text class="s" x="370.3" y="516.6" font-size="15.40" fill="#F5F5FA" font-weight="600">Main instance</text>
+<text class="s" x="370.3" y="538.6" font-size="12.65" fill="#E6DEF8">Deployment, 3 pods,</text>
+<text class="s" x="370.3" y="556.6" font-size="12.65" fill="#E6DEF8">HPA 3 to 6, PDB,</text>
+<text class="s" x="370.3" y="574.6" font-size="12.65" fill="#E6DEF8">NetworkPolicy</text>
+<rect x="599.3" y="245.8" width="165.6" height="136.2" rx="14" fill="#B197FC" opacity=".16" filter="url(#glow)"/>
+<rect x="589.3" y="231.8" width="185.6" height="146.2" rx="14" fill="url(#b-teal)"/>
+<path d="M589.3,237.8 H774.9 V364.0 a14,14 0 0 1 -14,14 H603.3 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M589.3,237.8 H774.9 V364.0 a14,14 0 0 1 -14,14 H603.3 a14,14 0 0 1 -14,-14 Z" fill="url(#t-teal)"/>
+<rect x="589.3" y="231.8" width="185.6" height="146.2" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="682.1" cy="234.8" r="7" fill="url(#g-teal)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="621.3" cy="271.8" r="12" fill="url(#g-teal)"/>
+<rect x="615.8" y="266.4" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="615.8" y="270.4" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="615.8" y="274.4" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<text class="s" x="643.3" y="276.8" font-size="14.85" fill="#F5F5FA" font-weight="600">Cluster Quay</text>
+<text class="s" x="609.3" y="303.8" font-size="12.65" fill="#A9A9B8">Quay operator</text>
+<text class="m" x="609.3" y="322.8" font-size="11.55" fill="#CDBBFF" font-weight="500">the authority</text>
+<rect x="609.3" y="341.8" width="90.3" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="730.9" y="341.8" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="609.3" y="355.8" width="64.1" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="730.9" y="355.8" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="589.3" y="458.6" width="185.6" height="146.2" rx="14" fill="url(#glass)"/>
+<rect x="589.3" y="458.6" width="185.6" height="146.2" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="744.9" cy="488.6" r="12" fill="url(#g-grey)"/>
+<rect x="739.9" y="483.6" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="745.8" y="483.6" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="739.9" y="489.5" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="745.8" y="489.5" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="609.3" y="491.6" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CRONJOB</text>
+<text class="s" x="609.3" y="516.6" font-size="15.40" fill="#F5F5FA" font-weight="600">Registry sync</text>
+<text class="s" x="609.3" y="538.6" font-size="12.65" fill="#A9A9B8">quay-registry-sync,</text>
+<text class="s" x="609.3" y="556.6" font-size="12.65" fill="#A9A9B8">a separate project.</text>
+<text class="s" x="609.3" y="574.6" font-size="12.65" fill="#A9A9B8">Adds, never replaces.</text>
+<rect x="74.2" y="458.6" width="185.6" height="146.2" rx="14" fill="url(#glass)"/>
+<rect x="74.2" y="458.6" width="185.6" height="146.2" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="229.8" cy="488.6" r="12" fill="url(#g-grey)"/>
+<rect x="224.8" y="483.6" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="230.7" y="483.6" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="224.8" y="489.5" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="230.7" y="489.5" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="94.2" y="491.6" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">OBSERVABILITY</text>
+<text class="s" x="94.2" y="516.6" font-size="15.40" fill="#F5F5FA" font-weight="600">Monitoring</text>
+<text class="s" x="94.2" y="538.6" font-size="12.65" fill="#A9A9B8">Prometheus, alerts,</text>
+<text class="s" x="94.2" y="556.6" font-size="12.65" fill="#A9A9B8">Perses dashboard</text>
+<text class="m" x="94.2" y="576.6" font-size="11.55" fill="#8EE3F2" font-weight="500">scrapes :8081, :8445</text>
+<rect x="860.7" y="196.6" width="299.3" height="443.5" rx="22" fill="url(#panel)" stroke="url(#edge2)" stroke-width="1"/>
+<rect x="941.9" y="184.6" width="140.8" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="1012.3" y="200.7" font-size="11.55" fill="#0B0B12" text-anchor="middle" font-weight="600">Mirror registry host</text>
+<rect x="893.9" y="250.9" width="232.9" height="131.1" rx="14" fill="#5CCFE6" opacity=".16" filter="url(#glow)"/>
+<rect x="883.9" y="236.9" width="252.9" height="141.1" rx="14" fill="url(#glass)"/>
+<rect x="883.9" y="236.9" width="252.9" height="141.1" rx="14" fill="url(#t-violet)" stroke="url(#e-violet)" stroke-width="1.2"/>
+<circle cx="1106.8" cy="266.9" r="12" fill="url(#g-violet)"/>
+<rect x="1101.8" y="261.9" width="4.1" height="4.1" rx="1.1" fill="#0B0B12"/>
+<rect x="1107.7" y="261.9" width="4.1" height="4.1" rx="1.1" fill="#0B0B12"/>
+<rect x="1101.8" y="267.8" width="4.1" height="4.1" rx="1.1" fill="#0B0B12"/>
+<rect x="1107.7" y="267.8" width="4.1" height="4.1" rx="1.1" fill="#0B0B12"/>
+<text class="s" x="903.9" y="269.9" font-size="9.35" fill="#8EE3F2" font-weight="500" letter-spacing="1.1">PROXY</text>
+<text class="s" x="903.9" y="294.9" font-size="15.40" fill="#F5F5FA" font-weight="600">Backup instance</text>
+<text class="s" x="903.9" y="316.9" font-size="12.65" fill="#A9A9B8">systemd + podman,</text>
+<text class="s" x="903.9" y="334.9" font-size="12.65" fill="#A9A9B8">serves TLS itself</text>
+<text class="m" x="903.9" y="354.9" font-size="11.55" fill="#8EE3F2" font-weight="500">mirror.example.com:8444</text>
+<rect x="893.9" y="472.6" width="232.9" height="136.2" rx="14" fill="#5CCFE6" opacity=".16" filter="url(#glow)"/>
+<rect x="883.9" y="458.6" width="252.9" height="146.2" rx="14" fill="url(#b-violet)"/>
+<path d="M883.9,464.6 H1136.8 V590.8 a14,14 0 0 1 -14,14 H897.9 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M883.9,464.6 H1136.8 V590.8 a14,14 0 0 1 -14,14 H897.9 a14,14 0 0 1 -14,-14 Z" fill="url(#t-violet)"/>
+<rect x="883.9" y="458.6" width="252.9" height="146.2" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1010.4" cy="461.6" r="7" fill="url(#g-violet)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="915.9" cy="498.6" r="12" fill="url(#g-violet)"/>
+<rect x="910.4" y="493.2" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="910.4" y="497.2" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="910.4" y="501.2" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<text class="s" x="937.9" y="503.6" font-size="14.85" fill="#F5F5FA" font-weight="600">Mirror registry</text>
+<text class="s" x="903.9" y="530.6" font-size="12.65" fill="#A9A9B8">Quay, same host</text>
+<text class="m" x="903.9" y="549.6" font-size="11.55" fill="#8EE3F2" font-weight="500">:8443</text>
+<rect x="903.9" y="568.6" width="132.0" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1092.8" y="568.6" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="903.9" y="582.6" width="93.7" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1092.8" y="582.6" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="487.2" y="690.5" width="266.8" height="121.0" rx="14" fill="url(#b-plain)"/>
+<path d="M487.2,696.5 H754.0 V797.4 a14,14 0 0 1 -14,14 H501.2 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M487.2,696.5 H754.0 V797.4 a14,14 0 0 1 -14,14 H501.2 a14,14 0 0 1 -14,-14 Z" fill="url(#sheen2)"/>
+<rect x="487.2" y="690.5" width="266.8" height="121.0" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="620.6" cy="693.5" r="7" fill="url(#g-plain)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="519.2" cy="730.5" r="12" fill="url(#g-grey)"/>
+<rect x="513.7" y="725.1" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="513.7" y="729.1" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="513.7" y="733.1" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<text class="s" x="541.2" y="735.5" font-size="14.85" fill="#F5F5FA" font-weight="600">Existing registry</text>
+<text class="s" x="507.2" y="762.5" font-size="12.65" fill="#A9A9B8">optional third mirror</text>
+<rect x="507.2" y="782.5" width="140.6" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="710.0" y="782.5" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<path d="M259.8,292.3 L348.0,292.3" fill="none" stroke="#B197FC" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="259.8" cy="292.3" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<rect x="280.0" y="281.3" width="39.8" height="22" rx="11.0" fill="url(#g-teal)"/>
+<text class="s" x="299.9" y="296.3" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">1st</text>
+<path d="M437.3,378.0 L437.3,456.1" fill="none" stroke="#B197FC" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="437.3" cy="378.0" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<path d="M524.3,493.9 L544.8,493.9 Q556.8,493.9 556.8,481.9 L556.8,316.9 Q556.8,304.9 568.8,304.9 L583.3,304.9" fill="none" stroke="#B197FC" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="524.3" cy="493.9" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<path d="M167.0,236.9 L167.0,180.8 Q167.0,168.8 179.0,168.8 L904.4,168.8 Q916.4,168.8 916.4,180.8 L916.4,234.4" fill="none" stroke="#5CCFE6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
+<circle cx="167.0" cy="236.9" r="3.6" fill="#09090E" stroke="#5CCFE6" stroke-width="1.6"/>
+<rect x="502.2" y="157.8" width="79.0" height="22" rx="11.0" fill="url(#g-violet)"/>
+<text class="s" x="541.7" y="172.8" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">2nd mirror</text>
+<path d="M1010.4,378.0 L1010.4,446.6" fill="none" stroke="#5CCFE6" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-violet)"/>
+<circle cx="1010.4" cy="378.0" r="3.6" fill="#09090E" stroke="#5CCFE6" stroke-width="1.6"/>
+<path d="M120.6,378.0 L120.6,406.3 Q120.6,418.3 108.6,418.3 L72.3,418.3 Q60.3,418.3 60.3,430.3 L60.3,739.0 Q60.3,751.0 72.3,751.0 L481.2,751.0" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-grey)"/>
+<circle cx="120.6" cy="378.0" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="222.4" y="740.0" width="76.7" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="260.8" y="754.9" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">3rd mirror</text>
+<path d="M682.1,458.6 L682.1,382.0" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="682.1" cy="458.6" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="655.7" y="413.3" width="52.7" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="682.1" y="428.3" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">reads</text>
+<path d="M774.9,531.7 L877.9,531.7" fill="none" stroke="#86A3FF" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-green)"/>
+<circle cx="774.9" cy="531.7" r="3.6" fill="#09090E" stroke="#86A3FF" stroke-width="1.6"/>
+<path d="M259.8,549.4 L348.0,549.4" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-grey)"/>
+<circle cx="259.8" cy="549.4" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<circle cx="51.0" cy="846.7" r="4.5" fill="url(#g-teal)"/>
+<text class="s" x="63.8" y="851.8" font-size="12.10" fill="#A9A9B8">first mirror: main instance</text>
+<circle cx="247.9" cy="846.7" r="4.5" fill="url(#g-violet)"/>
+<text class="s" x="260.6" y="851.8" font-size="12.10" fill="#A9A9B8">second mirror: backup instance</text>
+<circle cx="474.6" cy="846.7" r="4.5" fill="url(#g-green)"/>
+<text class="s" x="487.3" y="851.8" font-size="12.10" fill="#A9A9B8">sync, one way</text>
+<circle cx="605.0" cy="846.7" r="4.5" fill="url(#g-grey)"/>
+<text class="s" x="617.7" y="851.8" font-size="12.10" fill="#A9A9B8">optional or supporting path</text>
+</svg>

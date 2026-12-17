@@ -1,0 +1,10 @@
+{
+  "upstream": "https://quay.apps.example.com",
+  "virtualRepos": {
+    "redhat-operators": [
+      "redhat-operators-4.20"
+    ]
+  },
+  "streamBlobs": true,
+  "allowAnonymous": false
+}

@@ -15,7 +15,7 @@
 #   TAG        a tag that exists in BOTH orgs (checks lookup order)
 # Optional:
 #   METRICS    admin base URL for the metrics checks, e.g.
-#              http://quay-virtual-repos.quay-virtual-repos.svc:8081 (cluster)
+#              http://quay-virtual-repos-service.quay-virtual-repos.svc:8081 (cluster)
 #              or http://127.0.0.1:8445 (mirror registry host)
 #   VREPO may include a port, e.g. mirror.example.com:8444
 set -uo pipefail
@@ -34,7 +34,7 @@ ACCEPT='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manife
 
 echo "== Protocol and auth"
 [[ $(code "https://$VREPO/v2/") == 401 ]] && ok "ping without credentials is 401" || bad "ping without credentials"
-curl -skI "https://$VREPO/v2/" | grep -qi '^www-authenticate: basic' && ok "challenge is Basic" || bad "challenge is not Basic"
+curl -skI "https://$VREPO/v2/" | grep -i '^www-authenticate: basic' >/dev/null && ok "challenge is Basic" || bad "challenge is not Basic"
 [[ $(code -u "$CREDS" "https://$VREPO/v2/") == 200 ]] && ok "ping with credentials is 200" || bad "ping with credentials"
 [[ $(code -u "baduser:badpass" -H "Accept: $ACCEPT" "https://$VREPO/v2/$VIRTUAL/manifests/$OLD_DIGEST") == 401 ]] \
   && ok "bad credentials are 401" || bad "bad credentials not rejected"
@@ -79,9 +79,9 @@ echo "== Metrics and admin endpoints"
 [[ $(code "https://$VREPO/metrics") == 404 ]] \
   && ok "metrics are not exposed on the registry port" || bad "metrics reachable on the registry port"
 if [[ -n "${METRICS:-}" ]]; then
-  curl -s "$METRICS/metrics" | grep -q "org=\"$OLD_ORG\".*result=\"hit\"" \
+  curl -s "$METRICS/metrics" | grep "org=\"$OLD_ORG\".*result=\"hit\"" >/dev/null \
     && ok "metrics record hits per org" || bad "metrics missing per-org hits"
-  curl -s "$METRICS/metrics" | grep -q '^quay_virtual_repos_build_info' \
+  curl -s "$METRICS/metrics" | grep '^quay_virtual_repos_build_info' >/dev/null \
     && ok "version: $(curl -s "$METRICS/metrics" | sed -n 's/^quay_virtual_repos_build_info{.*version="\([^"]*\)"} 1/\1/p')" || bad "no build info"
 fi
 

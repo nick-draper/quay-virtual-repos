@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems do not go here. See SECURITY.md.
+        Please remove real host names, org names and logins from anything you paste.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `quay-virtual-repos --version`
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Where does it run?
+      options:
+        - OpenShift (deploy/cluster)
+        - podman + systemd host (deploy/podman-host)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: registry
+    attributes:
+      label: Registry behind the proxy
+      description: Product and version, and whether storage is local or object storage
+      placeholder: Red Hat Quay 3.12, NooBaa object storage
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The exact command (skopeo, podman, curl) and its output
+      render: shell
+  - type: textarea
+    id: logs
+    attributes:
+      label: Proxy log lines
+      description: The `request` lines and any WARN or ERROR lines around the failure
+      render: json
+  - type: textarea
+    id: config
+    attributes:
+      label: config.json (redacted)
+      render: json

@@ -1,6 +1,6 @@
 # Backup proxy on the registry server: step by step commands
 
-These are the same actions `deploy/mirror-registry/install.sh` performs, written out so you can run and check each one. Nothing from the repository is needed on the host: the three files are created by the commands below. Run everything as root (`sudo -i`) on `mirror.example.com`, the same way the registry behind it runs.
+These are the same actions `deploy/podman-host/install.sh` performs, written out so you can run and check each one. Nothing from the repository is needed on the host: the three files are created by the commands below. Run everything as root (`sudo -i`) on `mirror.example.com`, the same way the registry behind it runs.
 
 Each step says what you should see, so on a rebuild stop at the first one that does not match.
 

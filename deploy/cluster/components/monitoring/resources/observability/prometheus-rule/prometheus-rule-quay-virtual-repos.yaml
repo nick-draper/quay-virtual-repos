@@ -1,0 +1,61 @@
+---
+# Needs user workload monitoring enabled. The kube_* series come from the
+# platform Prometheus and are visible to these rules through Thanos Ruler,
+# which is the default for user-namespace rules.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: quay-virtual-repos-prometheus-rule
+  namespace: quay-virtual-repos
+spec:
+  groups:
+    - name: quay-virtual-repos
+      rules:
+        - alert: RegistryProxyNoReadyPods
+          expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No quay-virtual-repos pod is ready.
+            description: >-
+              Nodes are pulling the virtual sources from the backup instance on
+              the mirror registry host. Usual cause: the cluster registry is
+              down (the pods report not-ready when it does not answer).
+        - alert: RegistryProxyDegraded
+          expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} < 2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Fewer than two quay-virtual-repos pods are ready.
+        - alert: RegistryProxyUpstreamErrors
+          expr: sum(rate(quay_virtual_repos_upstream_total{result="error"}[5m])) > 0.2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: The cluster registry is returning errors to quay-virtual-repos.
+        - alert: RegistryProxyServerErrors
+          expr: >-
+            sum(rate(quay_virtual_repos_requests_total{code=~"5.."}[5m]))
+            / sum(rate(quay_virtual_repos_requests_total[5m])) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: More than 5% of quay-virtual-repos responses are 5xx.
+        - alert: RegistryProxySheddingLoad
+          expr: sum(increase(quay_virtual_repos_events_total{event="shed"}[10m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: quay-virtual-repos hit its concurrent request limit and refused pulls.
+        - alert: RegistryProxyConfigRejected
+          expr: increase(quay_virtual_repos_config_reload_failures_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: A change to quay-virtual-repos-config was rejected.
+            description: The last good configuration is still active. Check the pod logs for the parse error.
+...

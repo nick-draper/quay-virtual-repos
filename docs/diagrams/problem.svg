@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 655" width="1206" height="655" role="img" aria-labelledby="t d">
+<title id="t">A new operator version should not touch the nodes</title>
+<desc id="d">Without a virtual repository every version changes the mirror list, and changing a mirror list drains nodes.</desc>
+<defs>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272732"/><stop offset=".5" stop-color="#1B1B24"/><stop offset="1" stop-color="#14141B"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17171F"/><stop offset="1" stop-color="#0D0D13"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B74F5"/><stop offset=".5" stop-color="#6C44D8"/><stop offset="1" stop-color="#33215F"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".055"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<radialGradient id="bgA" cx=".08" cy="0" r=".75"><stop offset="0" stop-color="#7C55E8" stop-opacity=".26"/><stop offset="1" stop-color="#7C55E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="bgB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".13"/><stop offset="1" stop-color="#3FB5D3" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0"/></linearGradient>
+<linearGradient id="b-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6CF0"/><stop offset=".5" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset=".6" stop-color="#8E6CF0" stop-opacity=".07"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF" stop-opacity=".85"/><stop offset=".55" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3"/></linearGradient>
+<linearGradient id="b-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB5D3"/><stop offset=".5" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset=".6" stop-color="#3FB5D3" stop-opacity=".07"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5" stop-opacity=".85"/><stop offset=".55" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient>
+<linearGradient id="b-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6C8CFF"/><stop offset=".5" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset=".6" stop-color="#6C8CFF" stop-opacity=".07"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF" stop-opacity=".85"/><stop offset=".55" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A"/></linearGradient>
+<linearGradient id="b-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0527A"/><stop offset=".5" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0527A" stop-opacity=".30"/><stop offset=".6" stop-color="#F0527A" stop-opacity=".07"/><stop offset="1" stop-color="#F0527A" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3" stop-opacity=".85"/><stop offset=".55" stop-color="#F0527A" stop-opacity=".30"/><stop offset="1" stop-color="#F0527A" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731"/></linearGradient>
+<linearGradient id="b-grey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#272731"/><stop offset=".5" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272731" stop-opacity=".30"/><stop offset=".6" stop-color="#272731" stop-opacity=".07"/><stop offset="1" stop-color="#272731" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".85"/><stop offset=".55" stop-color="#272731" stop-opacity=".30"/><stop offset="1" stop-color="#272731" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47"/></linearGradient>
+<linearGradient id="b-plain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A47"/><stop offset=".5" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".30"/><stop offset=".6" stop-color="#3A3A47" stop-opacity=".07"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666" stop-opacity=".85"/><stop offset=".55" stop-color="#3A3A47" stop-opacity=".30"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".08"/></linearGradient>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#FF7A9C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1206" height="655" rx="18" fill="#09090E"/>
+<rect width="1206" height="655" rx="18" fill="url(#bgA)"/>
+<rect width="1206" height="655" rx="18" fill="url(#bgB)"/>
+<rect x="46.4" y="34" width="80" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="86.4" y="50.3" font-size="11.5" font-weight="600" fill="#0B0B12" text-anchor="middle">Figure 02</text>
+<text class="s" x="140.4" y="50.6" font-size="13" fill="#737383">The problem it solves</text>
+<text class="s" x="46.4" y="98" font-size="27" font-weight="600" fill="#F5F5FA">A new operator version should not touch the nodes</text>
+<text class="s" x="46.4" y="126" font-size="14" fill="#A9A9B8">Without a virtual repository every version changes the mirror list, and changing a mirror list drains nodes.</text>
+<line x1="46.4" y1="153.7" x2="1159.6" y2="153.7" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
+<path d="M1115.6,68 L1137.6,50 L1159.6,70" stroke="url(#g-teal)" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1137.6" cy="50" r="8" fill="#09090E" stroke="url(#g-violet)" stroke-width="2.4"/>
+<circle cx="1115.6" cy="68" r="5" fill="url(#g-teal)"/><circle cx="1159.6" cy="70" r="5" fill="url(#g-teal)"/>
+<rect x="46.4" y="189.0" width="539.4" height="400.7" rx="22" fill="url(#panel)" stroke="url(#edge2)" stroke-width="1"/>
+<rect x="67.3" y="177.0" width="130.5" height="24" rx="12" fill="url(#g-red)"/>
+<text class="s" x="132.5" y="193.2" font-size="11.55" fill="#0B0B12" text-anchor="middle" font-weight="600">Without the proxy</text>
+<rect x="74.2" y="229.3" width="174.0" height="121.0" rx="14" fill="url(#glass)"/>
+<rect x="74.2" y="229.3" width="174.0" height="121.0" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<text class="s" x="94.2" y="262.3" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CLIENT</text>
+<text class="s" x="94.2" y="287.3" font-size="15.40" fill="#F5F5FA" font-weight="600">Node</text>
+<text class="s" x="94.2" y="309.3" font-size="12.65" fill="#A9A9B8">IDMS names</text>
+<text class="s" x="94.2" y="327.3" font-size="12.65" fill="#A9A9B8">a real org</text>
+<rect x="360.8" y="224.3" width="197.2" height="131.0" rx="14" fill="url(#b-plain)"/>
+<path d="M360.8,230.3 H558.0 V341.3 a14,14 0 0 1 -14,14 H374.8 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M360.8,230.3 H558.0 V341.3 a14,14 0 0 1 -14,14 H374.8 a14,14 0 0 1 -14,-14 Z" fill="url(#sheen2)"/>
+<rect x="360.8" y="224.3" width="197.2" height="131.0" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="459.4" cy="227.3" r="7" fill="url(#g-plain)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="392.8" cy="264.3" r="12" fill="url(#g-grey)"/>
+<rect x="387.3" y="258.9" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="387.3" y="262.9" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="387.3" y="266.9" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<text class="s" x="414.8" y="269.3" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-19</text>
+<text class="s" x="380.8" y="296.3" font-size="12.65" fill="#A9A9B8">org in the IDMS</text>
+<rect x="380.8" y="316.3" width="97.5" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="514.0" y="316.3" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="380.8" y="330.3" width="69.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="514.0" y="330.3" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="370.8" y="397.0" width="177.2" height="121.0" rx="14" fill="#FF7A9C" opacity=".16" filter="url(#glow)"/>
+<rect x="360.8" y="383.0" width="197.2" height="131.0" rx="14" fill="url(#b-red)"/>
+<path d="M360.8,389.0 H558.0 V500.1 a14,14 0 0 1 -14,14 H374.8 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M360.8,389.0 H558.0 V500.1 a14,14 0 0 1 -14,14 H374.8 a14,14 0 0 1 -14,-14 Z" fill="url(#t-red)"/>
+<rect x="360.8" y="383.0" width="197.2" height="131.0" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="459.4" cy="386.0" r="7" fill="url(#g-red)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="392.8" cy="423.0" r="12" fill="url(#g-red)"/>
+<rect x="387.3" y="417.6" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="387.3" y="421.6" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="387.3" y="425.6" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<text class="s" x="414.8" y="428.0" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-20</text>
+<text class="s" x="380.8" y="455.0" font-size="12.65" fill="#A9A9B8">new version</text>
+<rect x="380.8" y="475.0" width="97.5" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="514.0" y="475.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="380.8" y="489.0" width="69.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="514.0" y="489.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<path d="M248.2,289.8 L354.8,289.8" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="248.2" cy="289.8" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="276.5" y="278.8" width="42.0" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="297.5" y="293.8" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">pull</text>
+<path d="M161.2,350.3 L161.2,436.6 Q161.2,448.6 173.2,448.6 L354.8,448.6" fill="none" stroke="#FF7A9C" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-red)"/>
+<circle cx="161.2" cy="350.3" r="3.6" fill="#09090E" stroke="#FF7A9C" stroke-width="1.6"/>
+<rect x="200.5" y="437.6" width="95.1" height="22" rx="11.0" fill="url(#g-red)"/>
+<text class="s" x="248.0" y="452.5" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">IDMS change</text>
+<text class="s" x="74.2" y="546.8" font-size="13.20" fill="#F5F5FA" font-weight="600">Every new version edits the IDMS.</text>
+<text class="s" x="74.2" y="567.0" font-size="12.65" fill="#A9A9B8">Removing or changing a mirror line drains every node.</text>
+<rect x="620.6" y="189.0" width="539.4" height="400.7" rx="22" fill="url(#panel)" stroke="url(#edge2)" stroke-width="1"/>
+<rect x="641.5" y="177.0" width="112.0" height="24" rx="12" fill="url(#g-green)"/>
+<text class="s" x="697.5" y="193.2" font-size="11.55" fill="#0B0B12" text-anchor="middle" font-weight="600">With the proxy</text>
+<rect x="648.4" y="229.3" width="162.4" height="121.0" rx="14" fill="url(#glass)"/>
+<rect x="648.4" y="229.3" width="162.4" height="121.0" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<text class="s" x="668.4" y="262.3" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CLIENT</text>
+<text class="s" x="668.4" y="287.3" font-size="15.40" fill="#F5F5FA" font-weight="600">Node</text>
+<text class="s" x="668.4" y="309.3" font-size="12.65" fill="#A9A9B8">IDMS names</text>
+<text class="s" x="668.4" y="327.3" font-size="12.65" fill="#A9A9B8">redhat-operators</text>
+<rect x="656.4" y="405.1" width="146.4" height="115.0" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="648.4" y="393.1" width="162.4" height="121.0" rx="14" fill="url(#hero)"/>
+<rect x="648.4" y="393.1" width="162.4" height="121.0" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<text class="s" x="668.4" y="426.1" font-size="9.35" fill="#DCCBFF" font-weight="500" letter-spacing="1.1">VIRTUAL REPO</text>
+<text class="s" x="668.4" y="451.1" font-size="15.40" fill="#F5F5FA" font-weight="600">Proxy</text>
+<text class="s" x="668.4" y="473.1" font-size="12.65" fill="#E6DEF8">ordered list</text>
+<text class="s" x="668.4" y="491.1" font-size="12.65" fill="#E6DEF8">in config.json</text>
+<rect x="945.0" y="238.3" width="177.2" height="121.0" rx="14" fill="#B197FC" opacity=".16" filter="url(#glow)"/>
+<rect x="935.0" y="224.3" width="197.2" height="131.0" rx="14" fill="url(#b-teal)"/>
+<path d="M935.0,230.3 H1132.2 V341.3 a14,14 0 0 1 -14,14 H949.0 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M935.0,230.3 H1132.2 V341.3 a14,14 0 0 1 -14,14 H949.0 a14,14 0 0 1 -14,-14 Z" fill="url(#t-teal)"/>
+<rect x="935.0" y="224.3" width="197.2" height="131.0" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1033.6" cy="227.3" r="7" fill="url(#g-teal)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="967.0" cy="264.3" r="12" fill="url(#g-teal)"/>
+<rect x="961.5" y="258.9" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="961.5" y="262.9" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="961.5" y="266.9" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<text class="s" x="989.0" y="269.3" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-20</text>
+<text class="s" x="955.0" y="296.3" font-size="12.65" fill="#A9A9B8">tried 1st</text>
+<rect x="955.0" y="316.3" width="97.5" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1088.2" y="316.3" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="955.0" y="330.3" width="69.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1088.2" y="330.3" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="935.0" y="383.0" width="197.2" height="131.0" rx="14" fill="url(#b-plain)"/>
+<path d="M935.0,389.0 H1132.2 V500.1 a14,14 0 0 1 -14,14 H949.0 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M935.0,389.0 H1132.2 V500.1 a14,14 0 0 1 -14,14 H949.0 a14,14 0 0 1 -14,-14 Z" fill="url(#sheen2)"/>
+<rect x="935.0" y="383.0" width="197.2" height="131.0" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1033.6" cy="386.0" r="7" fill="url(#g-plain)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="967.0" cy="423.0" r="12" fill="url(#g-grey)"/>
+<rect x="961.5" y="417.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="961.5" y="421.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="961.5" y="425.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<text class="s" x="989.0" y="428.0" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-19</text>
+<text class="s" x="955.0" y="455.0" font-size="12.65" fill="#A9A9B8">tried 2nd</text>
+<rect x="955.0" y="475.0" width="97.5" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1088.2" y="475.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="955.0" y="489.0" width="69.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1088.2" y="489.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<path d="M729.6,350.3 L729.6,390.6" fill="none" stroke="#B197FC" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="729.6" cy="350.3" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<path d="M810.8,425.9 L860.3,425.9 Q872.3,425.9 872.3,413.9 L872.3,301.8 Q872.3,289.8 884.3,289.8 L929.0,289.8" fill="none" stroke="#B197FC" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="810.8" cy="425.9" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<rect x="852.4" y="346.8" width="39.8" height="22" rx="11.0" fill="url(#g-teal)"/>
+<text class="s" x="872.3" y="361.8" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">1st</text>
+<path d="M810.8,481.3 L888.2,481.3 Q900.2,481.3 900.2,469.3 L900.2,460.6 Q900.2,448.6 912.2,448.6 L929.0,448.6" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-grey)"/>
+<circle cx="810.8" cy="481.3" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="840.5" y="470.3" width="42.0" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="861.5" y="485.3" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">2nd</text>
+<text class="s" x="648.4" y="546.8" font-size="13.20" fill="#F5F5FA" font-weight="600">A new version edits one config file.</text>
+<text class="s" x="648.4" y="567.0" font-size="12.65" fill="#A9A9B8">The IDMS never changes, so no node is drained.</text>
+<circle cx="51.0" cy="622.4" r="4.5" fill="url(#g-red)"/>
+<text class="s" x="63.8" y="627.5" font-size="12.10" fill="#A9A9B8">forces a mirror list change</text>
+<circle cx="249.7" cy="622.4" r="4.5" fill="url(#g-teal)"/>
+<text class="s" x="262.4" y="627.5" font-size="12.10" fill="#A9A9B8">path a pull takes</text>
+<circle cx="392.3" cy="622.4" r="4.5" fill="url(#g-grey)"/>
+<text class="s" x="405.1" y="627.5" font-size="12.10" fill="#A9A9B8">fallback, tried in order</text>
+</svg>
