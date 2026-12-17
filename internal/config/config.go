@@ -2,6 +2,7 @@
 package config
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -117,12 +118,11 @@ func (c *Config) Resolve(name string) (key string, candidates []string, ok bool)
 
 // Store holds the active config and reloads it when the file changes.
 type Store struct {
-	path    string
-	mu      sync.RWMutex
-	cfg     *Config
-	modTime time.Time
-	size    int64
-	log     *slog.Logger
+	path string
+	mu   sync.RWMutex
+	cfg  *Config
+	sum  [sha256.Size]byte // content of the file last looked at, good or bad
+	log  *slog.Logger
 
 	// OnLoad, if set, is told about every load attempt (for metrics).
 	OnLoad func(ok bool)
@@ -151,37 +151,37 @@ func (s *Store) Get() *Config {
 	return s.cfg
 }
 
-// Reload re-reads the file if it changed. A bad file is logged and ignored so
-// a typo in the ConfigMap never takes the proxy down.
+// Reload reads the file and applies it if its content changed (or always,
+// with force). A bad file is reported once and ignored, so a typo in the
+// ConfigMap never takes the proxy down: the last good config stays active.
+// Content is compared, not modification time, because a ConfigMap update can
+// swap in a file of the same size within the clock's resolution.
 func (s *Store) Reload(force bool) error {
-	fi, err := os.Stat(s.path)
-	if err != nil {
-		return err
-	}
-	s.mu.RLock()
-	unchanged := !force && fi.ModTime().Equal(s.modTime) && fi.Size() == s.size
-	s.mu.RUnlock()
-	if unchanged {
-		return nil
-	}
 	data, err := os.ReadFile(s.path)
 	if err != nil {
 		return err
+	}
+	sum := sha256.Sum256(data)
+	s.mu.RLock()
+	unchanged := !force && sum == s.sum
+	s.mu.RUnlock()
+	if unchanged {
+		return nil
 	}
 	cfg, err := Parse(data)
 	if s.OnLoad != nil {
 		s.OnLoad(err == nil)
 	}
 	if err != nil {
-		// Remember this file version so the same error is logged once, not
-		// every poll, while the last good config stays active.
+		// Remember this content so the same error is logged once, not on
+		// every poll.
 		s.mu.Lock()
-		s.modTime, s.size = fi.ModTime(), fi.Size()
+		s.sum = sum
 		s.mu.Unlock()
 		return err
 	}
 	s.mu.Lock()
-	s.cfg, s.modTime, s.size = cfg, fi.ModTime(), fi.Size()
+	s.cfg, s.sum = cfg, sum
 	s.mu.Unlock()
 	s.log.Info("config loaded", "path", s.path, "upstream", cfg.Upstream, "virtualRepos", cfg.VirtualRepos,
 		"streamBlobs", cfg.StreamBlobs, "allowAnonymous", cfg.AllowAnonymous)
