@@ -1,8 +1,8 @@
 ---
-# Base of the main instance: the proxy on the cluster, in front of the cluster
+# Base: the proxy on the cluster, in front of the cluster
 # registry (Quay operator). It holds example values and renders by itself, but
 # you normally apply an overlay: deploy/cluster/overlays/main (or your copy).
-# The backup instance is deploy/podman-host (podman on RHEL 8).
+# To run it on a podman host instead, see deploy/podman-host.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

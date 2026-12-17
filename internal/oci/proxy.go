@@ -111,8 +111,7 @@ func NewProxyWithOptions(store *config.Store, client *http.Client, log *slog.Log
 
 // access is what the proxy learns about one request, written as one log line
 // when the request ends. Every call is logged, whatever its outcome, so the
-// logs of the main and backup instances together show which mirror served
-// each pull and how long it took.
+// logs show what served each pull and how long it took.
 type access struct {
 	http.ResponseWriter
 	status  int

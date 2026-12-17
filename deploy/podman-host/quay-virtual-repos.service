@@ -1,12 +1,12 @@
-# Backup instance of quay-virtual-repos, in front of the mirror registry.
+# quay-virtual-repos on a podman host, in front of the Quay on the same host.
 # Installed as /etc/systemd/system/quay-virtual-repos.service by install.sh.
 #
-# Written for RHEL 8 with podman 4.0 (no quadlet), run by root like the mirror
+# Written for RHEL 8 with podman 4.0 (no quadlet), run by root like the
 # registry's own units. The proxy serves HTTPS itself with the host's
 # certificate, so no nginx change is needed, and it reloads a renewed
 # certificate without a restart.
 [Unit]
-Description=quay-virtual-repos (virtual repository proxy for the mirror registry)
+Description=quay-virtual-repos (virtual repository proxy for Quay)
 Wants=network-online.target
 After=network-online.target quay-app.service
 RequiresMountsFor=%t/containers
@@ -39,7 +39,7 @@ ExecStart=/usr/bin/podman run \
     --log-driver journald \
     -v /etc/quay-virtual-repos:/etc/quay-virtual-repos:ro,Z \
     ${IMAGE} \
-    --instance-name=backup \
+    --instance-name=${INSTANCE_NAME} \
     --config=/etc/quay-virtual-repos/config.json \
     --listen=:${LISTEN_PORT} \
     --admin-listen=${ADMIN_LISTEN} \

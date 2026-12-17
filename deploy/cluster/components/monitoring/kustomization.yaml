@@ -1,8 +1,7 @@
 ---
 # Component: scrape the proxy's admin port and load the alert rules. Needs
 # user workload monitoring. An overlay opts in by listing this folder under
-# `components:`. The backup instance scrape and the Perses dashboard are
-# separate, in deploy/monitoring/.
+# `components:`. The Perses dashboard is separate, in deploy/monitoring/.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 

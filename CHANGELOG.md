@@ -27,6 +27,13 @@ All notable changes to this project are recorded here. The format follows
 
 ### Removed
 
+- **The main and backup instance design is no longer part of this project.**
+  The docs, diagrams and manifests now describe one instance in front of one
+  registry, on OpenShift or on a podman host. Running a second instance is
+  still possible and is covered by one short note in the architecture guide.
+  Removed with it: `deploy/monitoring/backup/`, the fallback panels of the
+  Perses dashboard, the second and third mirror lines in the IDMS examples,
+  and the sync steps in the install and operations guides.
 - **The registry sync job moved to its own project,
   [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).** Gone from here:
   `cmd/quay-virtual-repos-sync`, `internal/regsync`, the sync CronJob, the

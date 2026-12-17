@@ -19,9 +19,9 @@ spec:
           annotations:
             summary: No quay-virtual-repos pod is ready.
             description: >-
-              Nodes are pulling the virtual sources from the backup instance on
-              the mirror registry host. Usual cause: the cluster registry is
-              down (the pods report not-ready when it does not answer).
+              Pulls through the virtual paths fail, or fall to the next mirror
+              if the IDMS lists one. Usual cause: the cluster registry is down
+              (the pods report not-ready when it does not answer).
         - alert: RegistryProxyDegraded
           expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} < 2
           for: 10m

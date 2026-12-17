@@ -1,4 +1,4 @@
-# quay-virtual-repos
+# Virtual Repositories for Quay
 
 [![CI](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nick-draper/quay-virtual-repos/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/nick-draper/quay-virtual-repos?sort=semver)](https://github.com/nick-draper/quay-virtual-repos/releases)
@@ -37,7 +37,7 @@ With this proxy:
 | Stateless | No cache and no storage; it streams from the registry |
 | Login pass-through | Each request is authorised by Quay with the client's own login |
 | Hot reload | Add or retire a version by editing `config.json`; no restart |
-| Built for failover | Every failure answer lets a node move to its next mirror; a second instance in front of a second registry runs independently of the cluster |
+| Fails cleanly | Every failure answer lets a node move on to its next mirror, if the IDMS lists one |
 | Observable | One JSON log line per call, Prometheus metrics, alert rules, a Perses dashboard |
 | No dependencies | Go standard library only; builds in a disconnected environment |
 
@@ -46,14 +46,14 @@ With this proxy:
 | Part | What it is | Needed? |
 |---|---|---|
 | The proxy | One small Go binary and its image | Yes, this is the product |
-| OpenShift deployment | Kustomize base and overlays for the main instance | To run it on a cluster |
-| Podman host deployment | systemd unit and install script for a second instance beside a mirror registry | Only for a backup instance |
+| OpenShift deployment | Kustomize base, overlays and components | To run it on a cluster |
+| Podman host deployment | systemd unit and install script | To run it on a RHEL host instead |
 | IDMS examples | Mirror sets that name virtual paths | To point nodes at it |
 | Monitoring | Call log, Prometheus metrics, alert rules, an untested Perses dashboard | Optional |
 | Tools image and tests | skopeo, a smoke test for a deployed instance, load tests | Optional |
 | Quay team setup script | Creates a read team in every org through the Quay API | Optional helper |
 
-Copying images between a main and a backup registry is a separate project:
+Copying images from one registry to another is a separate project:
 [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).
 
 ## Quick start
@@ -97,8 +97,8 @@ skopeo inspect --tls-verify=false --creds 'USER:PASSWORD' \
 
 | Where | Guide | Files |
 |---|---|---|
-| OpenShift (main instance) | [docs/install-openshift.md](docs/install-openshift.md) | [`deploy/cluster/`](deploy/cluster/): Kustomize `base/`, `overlays/main` and `overlays/dev`, `components/` |
-| RHEL host with podman (backup instance) | [docs/install-podman-host.md](docs/install-podman-host.md) | [`deploy/podman-host/`](deploy/podman-host/) |
+| OpenShift | [docs/install-openshift.md](docs/install-openshift.md) | [`deploy/cluster/`](deploy/cluster/): Kustomize `base/`, `overlays/main` and `overlays/dev`, `components/` |
+| RHEL host with podman | [docs/install-podman-host.md](docs/install-podman-host.md) | [`deploy/podman-host/`](deploy/podman-host/) |
 | Mirror list | [docs/install-openshift.md, step 6](docs/install-openshift.md#6-idms) | [`deploy/idms/`](deploy/idms/) |
 | Monitoring | [docs/monitoring.md](docs/monitoring.md) | [`deploy/cluster/components/monitoring/`](deploy/cluster/components/monitoring/), [`deploy/monitoring/`](deploy/monitoring/) |
 
@@ -120,8 +120,8 @@ nothing uses `latest`.
 |---|---|
 | [Architecture](docs/architecture.md) | What it is, how a pull is served, failure behaviour, design decisions. Diagrams |
 | [Configuration](docs/configuration.md) | `config.json`, name resolution, flags, logins and permissions |
-| [Install on OpenShift](docs/install-openshift.md) | Main instance, pull secret, IDMS, monitoring |
-| [Install on a podman host](docs/install-podman-host.md) | Backup instance beside a mirror registry |
+| [Install on OpenShift](docs/install-openshift.md) | Deployment, pull secret, IDMS, monitoring |
+| [Install on a podman host](docs/install-podman-host.md) | A systemd service beside a Quay that runs on a host |
 | [Monitoring](docs/monitoring.md) | Call log, metrics, alerts, dashboard, queries |
 | [Operations](docs/operations.md) | Add or retire a version, upgrade, troubleshooting |
 | [Development](docs/development.md) | Layout, build, tests |
@@ -148,9 +148,9 @@ Version 1.0.0.
 | Part | State |
 |---|---|
 | Proxy | Unit tests with the race detector and an end-to-end test against real registries run in CI |
-| Backup instance (systemd + podman) | Has run on RHEL 8.6 with podman 4.0.2 against Quay 3.12, with cluster nodes pulling through it |
+| Podman host deployment (systemd + podman) | Has run on RHEL 8.6 with podman 4.0.2 against Quay 3.12, with cluster nodes pulling through it |
 | Cluster deployment | Renders with Kustomize and passes the manifest checks; not yet run on a live cluster |
-| Perses dashboard, backup scrape | Syntax-checked only; not yet run on a live cluster |
+| Perses dashboard | Syntax-checked only; not yet run on a live cluster |
 
 Treat the parts marked "not yet run" as untested and go step by step.
 

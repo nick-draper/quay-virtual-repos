@@ -276,7 +276,7 @@ var _ = slog.Default
 var _ = metrics.New
 
 // Every call is logged once with its outcome, the namespace that served it,
-// size and time, so the two instances' logs show which mirror served a pull.
+// size and time, so the log shows what served a pull.
 func TestEveryCallIsLoggedWithOutcome(t *testing.T) {
 	var buf syncBuffer
 	h := setupLog(t, `,"streamBlobs":true`, Options{}, slog.New(slog.NewJSONHandler(&buf, nil)))
@@ -327,16 +327,16 @@ func TestEveryCallIsLoggedWithOutcome(t *testing.T) {
 
 func TestMetricsCarryInstanceName(t *testing.T) {
 	m := metrics.NewVersion("1.0.0")
-	m.SetName("backup")
+	m.SetName("second")
 	m.Result("redhat-operators", "manifest", "hit")
 	m.InFlight(1)
 	rec := httptest.NewRecorder()
 	m.ServeHTTP(rec, httptest.NewRequest("GET", "/metrics", nil))
 	out := rec.Body.String()
 	for _, want := range []string{
-		`quay_virtual_repos_results_total{proxy="backup",virtual="redhat-operators",kind="manifest",result="hit"} 1`,
-		`quay_virtual_repos_in_flight_requests{proxy="backup"} 1`,
-		`quay_virtual_repos_build_info{proxy="backup",version="1.0.0"} 1`,
+		`quay_virtual_repos_results_total{proxy="second",virtual="redhat-operators",kind="manifest",result="hit"} 1`,
+		`quay_virtual_repos_in_flight_requests{proxy="second"} 1`,
+		`quay_virtual_repos_build_info{proxy="second",version="1.0.0"} 1`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %s\n%s", want, out)

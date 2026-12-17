@@ -42,7 +42,7 @@ type Metrics struct {
 	configFails atomic.Uint64
 
 	version string
-	name    string // instance name: main, backup, ...
+	name    string // instance name, the proxy label
 	started time.Time
 }
 
@@ -108,7 +108,7 @@ func (m *Metrics) Event(name string) {
 	m.mu.Unlock()
 }
 
-// SetName records which instance this is (main, backup).
+// SetName records the name of this instance.
 func (m *Metrics) SetName(name string) { m.mu.Lock(); m.name = name; m.mu.Unlock() }
 
 // Result counts the outcome of a client request: hit, not_found, auth,
@@ -229,7 +229,7 @@ func sortedKeys[V any](m map[string]V) []string {
 }
 
 // withLabel adds one label to every sample line, so each series says which
-// instance (main, backup) it came from without any scrape-side relabelling.
+// instance it came from without any scrape-side relabelling.
 func withLabel(text, key, value string) string {
 	label := fmt.Sprintf("%s=%q", key, value)
 	var out strings.Builder

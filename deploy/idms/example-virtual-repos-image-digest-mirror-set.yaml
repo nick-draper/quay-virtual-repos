@@ -1,7 +1,5 @@
 ---
-# Smallest useful mirror list: one source, the main instance first and the
-# backup instance second. Nodes try the mirrors in order and move on by
-# themselves when one errors or does not have the image.
+# Smallest useful mirror list: one source, mirrored through the proxy.
 #
 # The mirror paths name the VIRTUAL repo (redhat-operators), never a real
 # Quay org, so this object does not change when a new version is mirrored.
@@ -18,5 +16,4 @@ spec:
     - source: registry.redhat.io/rhel9
       mirrors:
         - registry.apps.example.com/redhat-operators/rhel9
-        - mirror.example.com:8444/redhat-operators/rhel9
 ...

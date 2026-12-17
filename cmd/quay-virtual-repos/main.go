@@ -42,7 +42,7 @@ func main() {
 		caFile      = flag.String("ca-file", envOr("QUAY_VREPOS_CA_FILE", ""), "extra PEM CA bundle for Quay and storage TLS")
 		tlsCert     = flag.String("tls-cert", envOr("QUAY_VREPOS_TLS_CERT", ""), "serve HTTPS on the registry port with this certificate (PEM, full chain)")
 		tlsKey      = flag.String("tls-key", envOr("QUAY_VREPOS_TLS_KEY", ""), "private key for --tls-cert")
-		name        = flag.String("instance-name", envOr("QUAY_VREPOS_INSTANCE_NAME", "main"), "which instance this is (main, backup); added to every log line and metric as vrepo")
+		name        = flag.String("instance-name", envOr("QUAY_VREPOS_INSTANCE_NAME", "main"), "name of this instance; added to every log line and metric as the proxy label")
 		logLevel    = flag.String("log-level", envOr("QUAY_VREPOS_LOG_LEVEL", "info"), "debug, info, warn, error")
 		maxInFlight = flag.Int("max-in-flight", envInt("QUAY_VREPOS_MAX_IN_FLIGHT", 1024), "concurrent registry requests before answering 503; -1 disables")
 		idle        = flag.Duration("stream-idle-timeout", envDur("QUAY_VREPOS_STREAM_IDLE_TIMEOUT", 2*time.Minute), "abort a streamed layer when no bytes move for this long")
