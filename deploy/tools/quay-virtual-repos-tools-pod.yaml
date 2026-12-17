@@ -8,9 +8,7 @@
 #   oc delete pod -n quay-virtual-repos quay-virtual-repos-tools
 #
 # The container stops by itself after 4 hours and the pod then shows as
-# Completed. It is not removed: delete it with the command above. (0.1.0 also
-# set a 4 hour pod deadline, which marked the pod Failed/DeadlineExceeded and
-# put it on the failed pods list; that deadline is gone.)
+# Completed. It is not removed: delete it with the command above.
 apiVersion: v1
 kind: Pod
 metadata:

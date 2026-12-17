@@ -18,12 +18,12 @@ api() { # method path [json]
 }
 has_default() { # team name -> 0 if a default permission for it already exists
   curl -sS -H "Authorization: Bearer $TOKEN" "$QUAY/api/v1/organization/$ORG/prototypes" \
-    | grep -q "\"name\": *\"$1\""
+    | grep "\"name\": *\"$1\"" >/dev/null
 }
 
 has_member() { # team user -> 0 if the user is already in the team
   curl -sS -H "Authorization: Bearer $TOKEN" "$QUAY/api/v1/organization/$ORG/team/$1/members" \
-    | grep -q "\"name\": *\"$2\""
+    | grep "\"name\": *\"$2\"" >/dev/null
 }
 
 # Team readers: members can pull every repository in the org.

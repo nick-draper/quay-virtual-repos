@@ -1,0 +1,18 @@
+# Keeps the pinned GitHub Actions current: one grouped pull request a week.
+#
+# Not covered here, on purpose:
+#   - Go modules: the code has no dependencies outside the standard library.
+#   - Base images: the Containerfile pins them through ARGs, which Dependabot
+#     does not follow. Run scripts/check-base-tags.sh before a release instead.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

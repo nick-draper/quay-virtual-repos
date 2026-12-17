@@ -1,0 +1,56 @@
+# Security policy
+
+## Supported versions
+
+| Version | Supported |
+|---|---|
+| 1.x | yes |
+| older than 1.0 | no |
+
+## Reporting a vulnerability
+
+Please do not open a public issue for a security problem.
+
+Use GitHub's private reporting instead: on this repository open the
+**Security** tab, choose **Advisories**, then **Report a vulnerability**. Only
+the maintainers can read the report.
+
+Please include:
+
+- the version (`quay-virtual-repos --version`) and how it is deployed
+  (OpenShift or podman host)
+- what an attacker can do, and what access they need to do it
+- steps to reproduce, with a redacted `config.json` if it matters
+
+You can expect a first answer within seven days. Once a fix is ready it is
+released as a new patch version and described in the changelog, with credit
+to the reporter unless you ask otherwise.
+
+## What matters most for this project
+
+The proxy sits between cluster nodes and a registry and passes logins
+through, so these are the areas where a report is most valuable:
+
+- anything that lets a client read an image its own login could not read
+  directly from the registry
+- anything that sends a client's login or a registry token to a host other
+  than the configured upstream
+- anything that lets a client write, delete or change content through the proxy
+- anything that lets one client's requests exhaust the proxy for everyone
+  (beyond the documented in-flight limit)
+
+## Known behaviour that is not a vulnerability
+
+- The `/v2/` ping accepts any username and password. The proxy only checks
+  that a login was sent; the registry checks it on the first real request.
+  So `podman login` against the proxy always succeeds. No content is served
+  without a login the registry accepts (unless you set `allowAnonymous`).
+- The admin port (`/metrics`, `/healthz`, `/readyz`) has no login. Keep it off
+  any Route and restrict it with a NetworkPolicy or firewall, as the shipped
+  manifests do.
+
+## Verifying a release
+
+Release images are signed with cosign (keyless, GitHub's identity) and carry
+an SBOM and build provenance. See [docs/releasing.md](docs/releasing.md) for
+the verify commands.

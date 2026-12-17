@@ -51,18 +51,18 @@ key_pub=$(openssl pkey -in "$TLS_KEY" -pubout | openssl sha256)
 openssl x509 -in "$TLS_CERT" -noout -subject -enddate
 
 say "Checking the certificate covers $HOST_FQDN"
-openssl x509 -in "$TLS_CERT" -noout -checkhost "$HOST_FQDN" | grep -q 'does match' \
+openssl x509 -in "$TLS_CERT" -noout -checkhost "$HOST_FQDN" | grep 'does match' >/dev/null \
   || die "certificate $TLS_CERT is not valid for $HOST_FQDN; get one that lists it and pass TLS_CERT= and TLS_KEY="
 
 say "Checking $HOST_FQDN resolves to this host"
 addr=$(getent hosts "$HOST_FQDN" | awk '{print $1; exit}')
 [[ -n $addr ]] || die "$HOST_FQDN does not resolve on this host"
-ip -o addr show | grep -qw "$addr" \
+ip -o addr show | grep -w "$addr" >/dev/null \
   || die "$HOST_FQDN resolves to $addr, which is not an address of this host"
 echo "$HOST_FQDN -> $addr"
 
 say "Checking port $LISTEN_PORT is free"
-if ss -ltn "sport = :$LISTEN_PORT" | grep -q LISTEN; then
+if ss -ltn "sport = :$LISTEN_PORT" | grep LISTEN >/dev/null; then
   if systemctl is-active --quiet quay-virtual-repos; then
     echo "in use by the running quay-virtual-repos service (this is an update)"
   else

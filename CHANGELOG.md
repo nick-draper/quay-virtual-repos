@@ -1,0 +1,73 @@
+# Changelog
+
+All notable changes to this project are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Apache 2.0 licence, security policy, contributing guide and code of conduct.
+- `Makefile` with build, test, coverage, lint, end-to-end and image tasks.
+- CI workflow: formatting, vet, standard-library check, unit tests with the
+  race detector and coverage, shellcheck, manifest checks, an end-to-end test
+  with real registries and skopeo, and an image build.
+- Release workflow: on a version tag, publishes both images to the GitHub
+  container registry, signs them with cosign, attaches an SBOM and build
+  provenance, and creates a GitHub release with static binaries.
+- `test/e2e/e2e.sh`: end-to-end test of the proxy and the sync job.
+- `examples/`: a minimal config, a multi-version config, and a Kustomize
+  overlay that reuses `deploy/cluster`.
+- `docs/`: architecture with diagrams, configuration, installation on
+  OpenShift and on a podman host, sync, monitoring, operations, development
+  and release guides.
+- `scripts/check-manifests.sh`: checks the manifest file rules.
+
+### Changed
+
+- The README is now a short overview that links to `docs/`.
+- `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
+  so it follows the manifest file rules.
+
+### Fixed
+
+- Shell scripts that piped into `grep -q` under `pipefail` could report a
+  false failure when the output was large (the smoke test's metrics checks,
+  the Quay team setup scripts, `install.sh`). Found by shellcheck.
+
+## [1.0.0] - 2026-12-17
+
+First public version.
+
+### Fixed
+
+Each fix has a regression test in `internal/oci/v1_test.go`.
+
+- A 5xx from the registry on the proxy's first request was cached forever as
+  "no login needed"; every image then looked missing until the pod restarted.
+- `/readyz` stayed "ready" forever after one success. It now asks every time.
+- A tag could silently resolve to an older org when the newer org errored.
+  The merged tag list could silently omit an org.
+- The process exited as soon as shutdown started, cutting running downloads.
+- `HEAD` on a blob failed with 502 against real object storage.
+- The Quay token was sent to Quay's storage-proxy URL (`FEATURE_PROXY_STORAGE`).
+- A token rejected by Quay made the image look missing; it is now refreshed once.
+- `/metrics` and `/readyz` were reachable through the public Route.
+- Bad config fields that were accepted: non-URL upstreams, invalid or
+  duplicate org names.
+
+### Added
+
+- Token request sharing and short negative caching, digest location cache,
+  in-flight limit, stream idle timeout.
+- Native TLS with certificate reload, separate admin port, `--check-config`,
+  version stamping.
+- Latency, abort and in-flight metrics, one JSON `request` log line per call,
+  alert rules, Perses dashboard.
+- NetworkPolicy, HorizontalPodAutoscaler, PodDisruptionBudget.
+- The mirror registry (podman + systemd) deployment.
+- `quay-virtual-repos-sync`, the registry compare and sync job.
+
+[Unreleased]: https://github.com/nick-draper/quay-virtual-repos/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/nick-draper/quay-virtual-repos/releases/tag/v1.0.0

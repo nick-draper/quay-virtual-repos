@@ -1,0 +1,19 @@
+{
+  "upstream": "https://quay.apps.example.com",
+  "virtualRepos": {
+    "redhat-operators": [
+      "redhat-operators-4.21",
+      "redhat-operators-4.20"
+    ],
+    "redhat-operators/openshift-pipelines": [
+      "pipelines-1-20",
+      "pipelines-1-19"
+    ],
+    "base-images": [
+      "ubi9",
+      "platform"
+    ]
+  },
+  "streamBlobs": true,
+  "allowAnonymous": false
+}

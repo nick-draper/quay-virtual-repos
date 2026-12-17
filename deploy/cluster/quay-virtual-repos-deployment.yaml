@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   name: quay-virtual-repos
 spec:
-  # Sized for a 13-node cluster: three pods on three different nodes, so one
+  # Sized for a cluster of about a dozen nodes: three pods on three different nodes, so one
   # can be drained and one can fail with a pod still serving. The autoscaler
   # owns the replica count after the first apply.
   replicas: 3
@@ -60,7 +60,7 @@ spec:
               value: main
             - name: QUAY_VREPOS_LOG_LEVEL
               value: info
-            # 13 nodes x 6 parallel layer downloads x a few images at once is
+            # A dozen nodes x 6 parallel layer downloads x a few images at once is
             # a few hundred streams at the very worst; anything past this is a
             # fault, and is refused quickly so nodes use the backup instead.
             - name: QUAY_VREPOS_MAX_IN_FLIGHT

@@ -31,12 +31,12 @@ names() { grep -o '"name": *"[^"]*"' | sed 's/.*: *"//; s/"$//'; }
 setup_team() { # org team teamrole user reporole description
   local org=$1 team=$2 trole=$3 user=$4 rrole=$5 desc=$6
   api PUT "/organization/$org/team/$team" "{\"role\":\"$trole\",\"description\":\"$desc\"}" || return 1
-  if get "/organization/$org/team/$team/members" | grep -q "\"name\": *\"$user\""; then
+  if get "/organization/$org/team/$team/members" | grep "\"name\": *\"$user\"" >/dev/null; then
     echo "  $user already in $team"
   else
     api PUT "/organization/$org/team/$team/members/$user" || return 1
   fi
-  if get "/organization/$org/prototypes" | grep -q "\"name\": *\"$team\""; then
+  if get "/organization/$org/prototypes" | grep "\"name\": *\"$team\"" >/dev/null; then
     echo "  default permission for $team already there"
   else
     api POST "/organization/$org/prototypes" \

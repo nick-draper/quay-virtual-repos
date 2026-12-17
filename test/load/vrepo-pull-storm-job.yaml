@@ -1,3 +1,4 @@
+---
 # Realistic pull test: many nodes pull the same operator image at once through
 # the real path: CRI-O -> IDMS -> Route -> quay-virtual-repos -> Quay -> storage.
 #
@@ -9,7 +10,7 @@
 # Then set IMAGE below (registry.redhat.io/...@sha256:..., the source name the
 # IDMS maps), set parallelism/completions to your worker count, and run:
 #   oc create namespace vrepo-loadtest
-#   oc apply -n vrepo-loadtest -f pull-storm-job.yaml
+#   oc apply -n vrepo-loadtest -f vrepo-pull-storm-job.yaml
 #   oc get events -n vrepo-loadtest --field-selector reason=Pulled \
 #     -o custom-columns=POD:.involvedObject.name,MSG:.message
 # The "Pulled" events show each node's pull time. Clean up with:
@@ -57,3 +58,4 @@ spec:
               drop: ["ALL"]
             seccompProfile:
               type: RuntimeDefault
+...
