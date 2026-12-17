@@ -1,0 +1,18 @@
+---
+# Scrapes the backup instance through the selector-less Service. Its series
+# carry proxy="backup" (set by --instance-name in the systemd unit), the main
+# pods carry proxy="main".
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: quay-virtual-repos-backup
+  namespace: quay-virtual-repos
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: quay-virtual-repos-backup
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+...

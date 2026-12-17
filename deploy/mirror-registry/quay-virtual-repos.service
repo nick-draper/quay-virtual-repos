@@ -1,0 +1,55 @@
+# Backup instance of quay-virtual-repos, in front of the mirror registry.
+# Installed as /etc/systemd/system/quay-virtual-repos.service by install.sh.
+#
+# Written for RHEL 8 with podman 4.0 (no quadlet), run by root like the mirror
+# registry's own units. The proxy serves HTTPS itself with the host's
+# certificate, so no nginx change is needed, and it reloads a renewed
+# certificate without a restart.
+[Unit]
+Description=quay-virtual-repos (virtual repository proxy for the mirror registry)
+Wants=network-online.target
+After=network-online.target quay-app.service
+RequiresMountsFor=%t/containers
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=/etc/sysconfig/quay-virtual-repos
+Restart=always
+RestartSec=5
+# The proxy waits up to 100s for running layer downloads when stopped.
+TimeoutStopSec=130
+ExecStartPre=/bin/rm -f %t/%n.ctr-id
+ExecStart=/usr/bin/podman run \
+    --cidfile=%t/%n.ctr-id \
+    --cgroups=no-conmon \
+    --rm \
+    --sdnotify=conmon \
+    --replace \
+    -d \
+    --name quay-virtual-repos \
+    --pull never \
+    --network host \
+    --user 1001:0 \
+    --read-only \
+    --cap-drop ALL \
+    --security-opt no-new-privileges \
+    --memory ${MEMORY} \
+    --cpus ${CPUS} \
+    --stop-timeout 120 \
+    --log-driver journald \
+    -v /etc/quay-virtual-repos:/etc/quay-virtual-repos:ro,Z \
+    ${IMAGE} \
+    --instance-name=backup \
+    --config=/etc/quay-virtual-repos/config.json \
+    --listen=:${LISTEN_PORT} \
+    --admin-listen=${ADMIN_LISTEN} \
+    --tls-cert=/etc/quay-virtual-repos/tls.crt \
+    --tls-key=/etc/quay-virtual-repos/tls.key \
+    --ca-file=/etc/quay-virtual-repos/ca-bundle.pem
+ExecStop=/usr/bin/podman stop --ignore --cidfile=%t/%n.ctr-id
+ExecStopPost=/usr/bin/podman rm -f --ignore --cidfile=%t/%n.ctr-id
+Type=notify
+NotifyAccess=all
+
+[Install]
+WantedBy=multi-user.target

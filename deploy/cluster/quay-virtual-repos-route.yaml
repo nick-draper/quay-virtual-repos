@@ -1,0 +1,27 @@
+---
+# Nodes pull from this host, so its certificate must chain to a CA the nodes
+# already trust for image pulls. The default ingress wildcard certificate is
+# fine when the nodes trust the ingress CA (the usual case).
+#
+# The host name goes into the one-time IDMS. Do not change it afterwards.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: quay-virtual-repos
+  annotations:
+    # An idle limit, not a total: a layer may take longer as long as bytes flow.
+    haproxy.router.openshift.io/timeout: 5m
+    # Long downloads: send each new one to the pod with the fewest in progress.
+    haproxy.router.openshift.io/balance: leastconn
+    haproxy.router.openshift.io/disable_cookies: "true"
+spec:
+  host: registry.apps.example.com
+  to:
+    kind: Service
+    name: quay-virtual-repos
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+...

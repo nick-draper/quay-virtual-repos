@@ -1,0 +1,80 @@
+---
+# Needs user workload monitoring enabled. The kube_* series come from the
+# platform Prometheus and are visible to these rules through Thanos Ruler,
+# which is the default for user-namespace rules.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: quay-virtual-repos
+  namespace: quay-virtual-repos
+spec:
+  groups:
+    - name: quay-virtual-repos
+      rules:
+        - alert: RegistryProxyNoReadyPods
+          expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: No quay-virtual-repos pod is ready.
+            description: >-
+              Nodes are pulling the virtual sources from the backup instance on
+              the mirror registry host. Usual cause: the cluster registry is
+              down (the pods report not-ready when it does not answer).
+        - alert: RegistryProxyDegraded
+          expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} < 2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Fewer than two quay-virtual-repos pods are ready.
+        - alert: RegistryProxyUpstreamErrors
+          expr: sum(rate(quay_virtual_repos_upstream_total{result="error"}[5m])) > 0.2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: The cluster registry is returning errors to quay-virtual-repos.
+        - alert: RegistryProxyServerErrors
+          expr: >-
+            sum(rate(quay_virtual_repos_requests_total{code=~"5.."}[5m]))
+            / sum(rate(quay_virtual_repos_requests_total[5m])) > 0.05
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: More than 5% of quay-virtual-repos responses are 5xx.
+        - alert: RegistryProxySheddingLoad
+          expr: sum(increase(quay_virtual_repos_events_total{event="shed"}[10m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: quay-virtual-repos hit its concurrent request limit and refused pulls.
+        - alert: RegistryProxyConfigRejected
+          expr: increase(quay_virtual_repos_config_reload_failures_total[15m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: A change to quay-virtual-repos-config was rejected.
+            description: The last good configuration is still active. Check the pod logs for the parse error.
+        - alert: RegistrySyncFailed
+          expr: kube_job_failed{namespace="quay-virtual-repos",job_name=~"quay-virtual-repos-sync-.*"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: A registry sync run failed.
+            description: >-
+              The backup registry may be missing images, or a tag points at
+              different images on the two registries. Read the summary,
+              "copy failed" and "tag mismatch" lines in the job log. A tag
+              mismatch is never repaired by the job; decide which image is
+              right and fix the tag by hand.
+        - alert: RegistrySyncStale
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="quay-virtual-repos",cronjob="quay-virtual-repos-sync"} > 691200
+          labels:
+            severity: warning
+          annotations:
+            summary: The weekly registry sync has not completed successfully for 8 days.
+...

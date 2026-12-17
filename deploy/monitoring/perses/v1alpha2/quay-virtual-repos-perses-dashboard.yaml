@@ -1,0 +1,386 @@
+---
+# Perses dashboard for both quay-virtual-repos instances. proxy="main" is the
+# cluster instance (registry.apps, first IDMS mirror); proxy="backup" is the
+# instance on the mirror registry host (second IDMS mirror), which only shows
+# when deploy/monitoring/backup is applied.
+#
+# Needs the Cluster Observability Operator with Perses enabled and a default
+# Prometheus datasource in this namespace (../quay-virtual-repos-thanos-querier-perses-datasource.yaml).
+# Not tested on a live cluster. Use this file when the cluster serves
+# perses.dev/v1alpha2 (dashboard body under spec.config).
+apiVersion: perses.dev/v1alpha2
+kind: PersesDashboard
+metadata:
+  name: quay-virtual-repos
+  namespace: quay-virtual-repos
+spec:
+  config:
+    display:
+      name: quay-virtual-repos
+      description: Which IDMS mirror served each pull, how often the backup is used, and how fast the proxies answer.
+    duration: 6h
+    refreshInterval: 1m
+    panels:
+      manifestRate:
+        kind: Panel
+        spec:
+          display:
+            name: "Image lookups per second, by mirror"
+            description: "Manifest requests reaching each instance. main = registry.apps (first IDMS mirror), backup = the mirror registry host (second IDMS mirror). Any traffic on backup is a fallback."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy) (rate(quay_virtual_repos_results_total{kind=\"manifest\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}}"
+      fallbackShare:
+        kind: Panel
+        spec:
+          display:
+            name: "Fallback share"
+            description: "Share of image lookups that were answered by the backup instance. Nodes only go there when the main instance fails or does not have the image."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: percent-decimal
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum(rate(quay_virtual_repos_results_total{kind=\"manifest\",proxy=\"backup\"}[$__rate_interval])) / (sum(rate(quay_virtual_repos_results_total{kind=\"manifest\"}[$__rate_interval])) > 0)"
+                    seriesNameFormat: "fallback share"
+      mainMisses:
+        kind: Panel
+        spec:
+          display:
+            name: "Images the main registry did not have"
+            description: "Lookups the main instance answered with not found, by virtual repo. These are the pulls the node then retries on the backup. Fix by running the sync or mirroring the image."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (virtual) (rate(quay_virtual_repos_results_total{proxy=\"main\",kind=\"manifest\",result=\"not_found\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{virtual}}"
+      jfrogFallthrough:
+        kind: Panel
+        spec:
+          display:
+            name: "Lookups that fell through to the third mirror"
+            description: "Image lookups the backup instance could not serve (not found or an error). The node then tries the third IDMS mirror, if one is listed. During the trial this should stay at zero; anything here means neither registry behind the proxies had the image."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (result) (rate(quay_virtual_repos_results_total{proxy=\"backup\",kind=\"manifest\",result!=\"hit\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{result}}"
+      outcomes:
+        kind: Panel
+        spec:
+          display:
+            name: "Request outcomes"
+            description: "Every call by instance and outcome: hit, not_found, auth, upstream_error, shed, read_only, bad_request, aborted."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy, result) (rate(quay_virtual_repos_results_total{kind!=\"ping\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}} {{result}}"
+      manifestTime:
+        kind: Panel
+        spec:
+          display:
+            name: "Manifest time (p50 and p95)"
+            description: "Time for the proxy to answer a manifest request, including the lookup on the registry behind it. This is the health signal: it should stay well under a second."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: seconds
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "histogram_quantile(0.5, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind=\"manifest\"}[$__rate_interval])))"
+                    seriesNameFormat: "{{proxy}} p50"
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "histogram_quantile(0.95, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind=\"manifest\"}[$__rate_interval])))"
+                    seriesNameFormat: "{{proxy}} p95"
+      layerTime:
+        kind: Panel
+        spec:
+          display:
+            name: "Layer download time (p50 and p95)"
+            description: "Time to stream one layer to the node, first byte to last. Depends on layer size, so read it together with throughput. An image pull is several of these in parallel."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: seconds
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "histogram_quantile(0.5, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind=\"blob\"}[$__rate_interval])))"
+                    seriesNameFormat: "{{proxy}} p50"
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "histogram_quantile(0.95, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind=\"blob\"}[$__rate_interval])))"
+                    seriesNameFormat: "{{proxy}} p95"
+      throughput:
+        kind: Panel
+        spec:
+          display:
+            name: "Throughput"
+            description: "Bytes sent to nodes per second by each instance."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: bytes/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy) (rate(quay_virtual_repos_response_bytes_total[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}}"
+      inFlight:
+        kind: Panel
+        spec:
+          display:
+            name: "Requests in flight"
+            description: "Requests being served right now. The limit is 1024 per pod; pulls are refused above it."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: decimal
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy) (quay_virtual_repos_in_flight_requests)"
+                    seriesNameFormat: "{{proxy}}"
+      errors:
+        kind: Panel
+        spec:
+          display:
+            name: "Upstream errors and cut-off downloads"
+            description: "Errors from the registry behind each instance, and responses that stopped before the body finished."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy) (rate(quay_virtual_repos_upstream_total{result=\"error\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}} upstream error"
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy) (rate(quay_virtual_repos_aborted_total[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}} aborted"
+      orgHits:
+        kind: Panel
+        spec:
+          display:
+            name: "Images served, by Quay org"
+            description: "Which org answered. An old version's org that stays at zero for a week can be retired from config.json."
+          plugin:
+            kind: TimeSeriesChart
+            spec:
+              legend:
+                position: bottom
+                mode: list
+              yAxis:
+                format:
+                  unit: requests/sec
+          queries:
+            - kind: TimeSeriesQuery
+              spec:
+                plugin:
+                  kind: PrometheusTimeSeriesQuery
+                  spec:
+                    query: "sum by (proxy, org) (rate(quay_virtual_repos_upstream_total{result=\"hit\",kind=\"manifest\"}[$__rate_interval]))"
+                    seriesNameFormat: "{{proxy}} {{org}}"
+    layouts:
+      - kind: Grid
+        spec:
+          display:
+            title: Which mirror served the pull
+            collapse:
+              open: true
+          items:
+            - x: 0
+              y: 0
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/manifestRate"
+            - x: 12
+              y: 0
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/fallbackShare"
+            - x: 0
+              y: 8
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/mainMisses"
+            - x: 12
+              y: 8
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/jfrogFallthrough"
+            - x: 0
+              y: 16
+              width: 24
+              height: 8
+              content:
+                $ref: "#/spec/panels/outcomes"
+      - kind: Grid
+        spec:
+          display:
+            title: Pull time
+            collapse:
+              open: true
+          items:
+            - x: 0
+              y: 0
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/manifestTime"
+            - x: 12
+              y: 0
+              width: 12
+              height: 8
+              content:
+                $ref: "#/spec/panels/layerTime"
+      - kind: Grid
+        spec:
+          display:
+            title: Load and errors
+            collapse:
+              open: true
+          items:
+            - x: 0
+              y: 0
+              width: 8
+              height: 8
+              content:
+                $ref: "#/spec/panels/throughput"
+            - x: 8
+              y: 0
+              width: 8
+              height: 8
+              content:
+                $ref: "#/spec/panels/inFlight"
+            - x: 16
+              y: 0
+              width: 8
+              height: 8
+              content:
+                $ref: "#/spec/panels/errors"
+            - x: 0
+              y: 8
+              width: 24
+              height: 8
+              content:
+                $ref: "#/spec/panels/orgHits"
+...

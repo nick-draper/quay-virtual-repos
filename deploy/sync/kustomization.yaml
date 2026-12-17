@@ -1,0 +1,23 @@
+---
+# Registry sync: compares the cluster registry (main) with the mirror registry
+# (backup) and copies what the backup is missing. Apply after deploy/cluster,
+# and after the quay-virtual-repos-sync-credentials Secret exists (see README).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: quay-virtual-repos
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: quay-virtual-repos-sync
+      app.kubernetes.io/part-of: quay-virtual-repos
+    includeSelectors: false
+
+resources:
+  - quay-virtual-repos-sync-cron-job.yaml
+
+images:
+  - name: quay-virtual-repos-tools
+    newName: mirror.example.com:8443/platform/quay-virtual-repos-tools
+    newTag: "1.0.0"
+...

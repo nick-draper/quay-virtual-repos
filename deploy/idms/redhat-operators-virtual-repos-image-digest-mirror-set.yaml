@@ -1,0 +1,52 @@
+---
+# Mirror list for the virtual repository paths. Apply it by hand; it is kept
+# outside deploy/cluster so a routine apply of the proxy can never touch it.
+#
+# Node impact (OpenShift 4.20 Machine Config Operator): creating an IDMS, or
+# ADDING mirrors to an existing source, does not drain nodes (CRI-O reload
+# only). REMOVING or changing a mirror or source, or deleting the IDMS, drains
+# every node. So choose the host names once and only ever add.
+#
+# Each source lists its mirrors in the order nodes try them:
+#   1. the main instance   (Route on the cluster, in front of the cluster registry)
+#   2. the backup instance (podman on the mirror registry host, port 8444)
+#   3. optional: an existing registry kept as a safety net while you migrate.
+#      Delete the third line of each source if you have none.
+# All are version-free paths, so a new operator version is a config change on
+# the proxy instances and never a change here. If a mirror errors or does not
+# have the image, the node tries the next one by itself.
+#
+# Add one entry per source path the mirrored operators use (the
+# idms-oc-mirror.yaml that oc-mirror generates lists them).
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: redhat-operators-virtual-repos
+spec:
+  imageDigestMirrors:
+    - source: registry.redhat.io/compliance
+      mirrors:
+        - registry.apps.example.com/redhat-operators/compliance
+        - mirror.example.com:8444/redhat-operators/compliance
+        - legacy-registry.example.com/redhat-operators/compliance
+    - source: registry.redhat.io/custom-metrics-autoscaler
+      mirrors:
+        - registry.apps.example.com/redhat-operators/custom-metrics-autoscaler
+        - mirror.example.com:8444/redhat-operators/custom-metrics-autoscaler
+        - legacy-registry.example.com/redhat-operators/custom-metrics-autoscaler
+    - source: registry.redhat.io/quay
+      mirrors:
+        - registry.apps.example.com/redhat-operators/quay
+        - mirror.example.com:8444/redhat-operators/quay
+        - legacy-registry.example.com/redhat-operators/quay
+    - source: registry.redhat.io/rhel8
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel8
+        - mirror.example.com:8444/redhat-operators/rhel8
+        - legacy-registry.example.com/redhat-operators/rhel8
+    - source: registry.redhat.io/rhel9
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel9
+        - mirror.example.com:8444/redhat-operators/rhel9
+        - legacy-registry.example.com/redhat-operators/rhel9
+...
