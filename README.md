@@ -123,7 +123,7 @@ nothing uses `latest`.
 | [Operations](docs/operations.md) | Add or retire a version, upgrade, troubleshooting |
 | [Development](docs/development.md) | Layout, build, tests |
 | [Releasing](docs/releasing.md) | Cutting and verifying a release |
-| [Examples](examples/) | Sample configs, minimal IDMS |
+| [Examples](docs/examples/) | Sample configs and how names resolve |
 
 ## Repository layout
 
@@ -131,12 +131,11 @@ nothing uses `latest`.
 cmd/            the proxy and the sync job (entry points)
 internal/       config, registry handler, sync logic, metrics
 build/          Containerfile for the two images, base image tag check
-deploy/         cluster (Kustomize base, overlays, components), mirror-registry host, idms, monitoring, tools
-examples/       sample configs, a minimal IDMS
-docs/           guides with diagrams
-scripts/        manifest check, Quay team setup through the API
-test/           end-to-end, functional smoke, load and pull-storm tests
-.github/        CI and release workflows, issue and pull request templates
+deploy/         cluster (Kustomize base, overlays, components), mirror-registry host, idms,
+                monitoring, tools, quay-setup (team setup through the Quay API)
+docs/           guides with diagrams, example configs
+test/           end-to-end, functional smoke, load and pull-storm tests, manifest check
+.github/        CI and release workflows, templates, contributing, security and conduct files
 ```
 
 ## Status
@@ -166,9 +165,9 @@ More in [operations](docs/operations.md#things-to-know).
 
 ## Contributing and security
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as
-described in [SECURITY.md](SECURITY.md). Changes are recorded in
+Contributions are welcome: see [CONTRIBUTING.md](.github/CONTRIBUTING.md) and the
+[code of conduct](.github/CODE_OF_CONDUCT.md). Report security problems privately as
+described in [SECURITY.md](.github/SECURITY.md). Changes are recorded in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence

@@ -17,11 +17,12 @@ All notable changes to this project are recorded here. The format follows
   container registry, signs them with cosign, attaches an SBOM and build
   provenance, and creates a GitHub release with static binaries.
 - `test/e2e/e2e.sh`: end-to-end test of the proxy and the sync job.
-- `examples/`: a minimal config, a multi-version config and a minimal IDMS.
+- `docs/examples/`: a minimal and a multi-version config; a minimal IDMS in
+  `deploy/idms/`.
 - `docs/`: architecture with diagrams, configuration, installation on
   OpenShift and on a podman host, sync, monitoring, operations, development
   and release guides.
-- `scripts/check-manifests.sh`: checks the manifest file rules.
+- `test/check-manifests.sh`: checks the manifest file rules.
 
 ### Changed
 
@@ -44,6 +45,9 @@ All notable changes to this project are recorded here. The format follows
 - The `Containerfile` and `check-base-tags.sh` moved to `build/`. Build with
   `make image`, or `podman build -f build/Containerfile .` from the repository
   root.
+- Fewer top-level folders: `scripts/` is gone (Quay team setup scripts are in
+  `deploy/quay-setup/`), and the contributing, security and conduct files
+  are in `.github/`.
 - The README is now a short overview that links to `docs/`.
 - `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
   so it follows the manifest file rules.

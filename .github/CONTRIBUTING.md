@@ -46,7 +46,7 @@ make image        # build the proxy image (needs access to the UBI base images)
 ```
 
 The layout of the code is described in
-[docs/development.md](docs/development.md).
+[docs/development.md](../docs/development.md).
 
 ## Pull requests
 

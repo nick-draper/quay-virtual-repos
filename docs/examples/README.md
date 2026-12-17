@@ -2,17 +2,17 @@
 
 | Path | What it shows |
 |---|---|
-| [`config/minimal.json`](config/minimal.json) | The smallest config: one virtual repo backed by one Quay org |
-| [`config/multi-version.json`](config/multi-version.json) | Two versions behind one virtual repo (newest first), a longer prefix that overrides it for one product, and a second virtual repo |
-| [`idms/`](idms/) | The smallest mirror list that sends a source through the main instance, then the backup |
+| [`minimal.json`](minimal.json) | The smallest config: one virtual repo backed by one Quay org |
+| [`multi-version.json`](multi-version.json) | Two versions behind one virtual repo (newest first), a longer prefix that overrides it for one product, and a second virtual repo |
+| [`../../deploy/idms/`](../../deploy/idms/) | Mirror lists: a minimal one and a fuller one |
 
 Check a config file before you use it:
 
 ```bash
-quay-virtual-repos --check-config --config examples/config/multi-version.json
+quay-virtual-repos --check-config --config docs/examples/multi-version.json
 ```
 
-The Kustomize overlays are in [`deploy/cluster/overlays/`](../deploy/cluster/overlays/):
+The Kustomize overlays are in [`deploy/cluster/overlays/`](../../deploy/cluster/overlays/):
 `main` (proxy, sync job, monitoring) and `dev` (proxy only, two pods). Render
 one to see exactly what would be applied:
 

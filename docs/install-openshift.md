@@ -47,12 +47,12 @@ into your registry from there.
 ## 2. Quay orgs and logins
 
 Create the orgs, then give one account read access to all of them.
-`scripts/quay-all-orgs-setup.sh` does the second part for every org through
+`deploy/quay-setup/quay-all-orgs-setup.sh` does the second part for every org through
 the Quay API (it needs only bash and curl):
 
 ```bash
 QUAY=https://quay.apps.example.com TOKEN='an OAuth token' \
-  scripts/quay-all-orgs-setup.sh READ_USER WRITE_USER
+  deploy/quay-setup/quay-all-orgs-setup.sh READ_USER WRITE_USER
 ```
 
 Now **prove the read login against the registry itself**, not the proxy (the

@@ -39,13 +39,13 @@ deps-check: ## Fail if anything outside the standard library is imported
 	if [ -n "$$out" ]; then echo "non-standard-library imports:"; echo "$$out"; exit 1; fi
 
 shellcheck: ## Lint the shell scripts
-	shellcheck -S warning scripts/*.sh build/*.sh test/functional/*.sh test/e2e/*.sh deploy/mirror-registry/install.sh
+	shellcheck -S warning build/*.sh deploy/quay-setup/*.sh test/*.sh test/functional/*.sh test/e2e/*.sh deploy/mirror-registry/install.sh
 
 manifests: ## Render every kustomization and check the YAML file rules
 	$(KUSTOMIZE) deploy/cluster/base >/dev/null
 	$(KUSTOMIZE) deploy/cluster/overlays/main >/dev/null
 	$(KUSTOMIZE) deploy/cluster/overlays/dev >/dev/null
-	scripts/check-manifests.sh
+	test/check-manifests.sh
 
 lint: fmt-check vet deps-check shellcheck manifests ## All static checks
 

@@ -52,5 +52,5 @@ through, so these are the areas where a report is most valuable:
 ## Verifying a release
 
 Release images are signed with cosign (keyless, GitHub's identity) and carry
-an SBOM and build provenance. See [docs/releasing.md](docs/releasing.md) for
+an SBOM and build provenance. See [docs/releasing.md](../docs/releasing.md) for
 the verify commands.

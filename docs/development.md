@@ -18,11 +18,10 @@ deploy/monitoring/backup/  scrape the backup instance from the cluster (Service 
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
 deploy/tools/              throwaway tools pod
 build/                     Containerfile (proxy and tools images), check-base-tags.sh
-scripts/                   check-manifests.sh, Quay team and permission setup through the API
-docs/                      architecture, install, operations and reference guides
-examples/                  sample configs, a Kustomize overlay, a minimal IDMS
-.github/                   CI and release workflows, issue and pull request templates
-test/                      end-to-end test, functional smoke test, k6 load test, pull-storm Job
+deploy/quay-setup/         Quay team and permission setup through the API
+docs/                      architecture, install, operations and reference guides, example configs
+.github/                   CI and release workflows, templates, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT
+test/                      check-manifests.sh, end-to-end test, functional smoke test, k6 load test, pull-storm Job
 ```
 
 

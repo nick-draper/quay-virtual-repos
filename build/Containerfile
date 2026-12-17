@@ -1,5 +1,5 @@
 # Base images are pinned to exact tags; never use :latest.
-# Run scripts/check-base-tags.sh on a connected host before each build to see
+# Run build/check-base-tags.sh on a connected host before each build to see
 # whether newer tags exist, then bump these ARGs (or pass --build-arg).
 ARG GO_TOOLSET_TAG=1.27.4-1797222830
 ARG UBI_MINIMAL_TAG=9.9-1797315903

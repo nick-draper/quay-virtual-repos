@@ -13,4 +13,4 @@
 | [Development](development.md) | You are building, testing or changing the code |
 | [Releasing](releasing.md) | You are cutting a release or verifying one |
 
-Examples are in [`../examples/`](../examples/).
+Example configs are in [`examples/`](examples/).

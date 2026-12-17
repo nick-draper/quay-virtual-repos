@@ -33,7 +33,7 @@ keeps serving):
 - Every org name is a valid Quay organisation name.
 - An org is not listed twice in one virtual repo.
 
-Examples are in [`examples/config/`](../examples/config/).
+Examples are in [`docs/examples/`](examples/).
 
 ## How names resolve
 
@@ -101,7 +101,7 @@ answers now.
 - The login must be able to read **every** org listed in `config.json`. Quay
   answers "not found" for an org the login cannot read, so a missing
   permission looks exactly like a missing image.
-  [`scripts/quay-all-orgs-setup.sh`](../scripts/quay-all-orgs-setup.sh)
+  [`deploy/quay-setup/quay-all-orgs-setup.sh`](../deploy/quay-setup/quay-all-orgs-setup.sh)
   creates a `readers` and a `writers` team with default permissions in every
   org through the Quay API.
 - `allowAnonymous: true` lets clients pull with no login; the proxy then uses

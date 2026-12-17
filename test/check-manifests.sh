@@ -46,7 +46,7 @@ while IFS= read -r f; do
     want="$name-$k.yaml"
     [[ $(basename "$f") == "$want" ]] || err "$f" "expected file name $want"
   fi
-done < <(find deploy examples test -name '*.yaml' | sort)
+done < <(find deploy test -name '*.yaml' | sort)
 
 [[ $fail == 0 ]] && echo "manifests ok"
 exit $fail
