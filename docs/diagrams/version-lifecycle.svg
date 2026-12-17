@@ -1,80 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 348" width="1040" height="348" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 438" width="1206" height="438" role="img" aria-labelledby="t d">
 <title id="t">Add a version, then retire the old one</title>
 <desc id="d">Seven steps, none of which touches the IDMS or drains a node.</desc>
 <defs>
 <style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
-<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".55" stop-color="#5B2BB5"/><stop offset="1" stop-color="#2E1F5E"/></linearGradient>
-<filter id="glow" x="-30%" y="-40%" width="160%" height="190%"><feGaussianBlur stdDeviation="14"/></filter>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272732"/><stop offset=".5" stop-color="#1B1B24"/><stop offset="1" stop-color="#14141B"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17171F"/><stop offset="1" stop-color="#0D0D13"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B74F5"/><stop offset=".5" stop-color="#6C44D8"/><stop offset="1" stop-color="#33215F"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".055"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<radialGradient id="bgA" cx=".08" cy="0" r=".75"><stop offset="0" stop-color="#7C55E8" stop-opacity=".26"/><stop offset="1" stop-color="#7C55E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="bgB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".13"/><stop offset="1" stop-color="#3FB5D3" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0"/></linearGradient>
+<linearGradient id="b-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6CF0"/><stop offset=".5" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset=".6" stop-color="#8E6CF0" stop-opacity=".07"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF" stop-opacity=".85"/><stop offset=".55" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3"/></linearGradient>
+<linearGradient id="b-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB5D3"/><stop offset=".5" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset=".6" stop-color="#3FB5D3" stop-opacity=".07"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5" stop-opacity=".85"/><stop offset=".55" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient>
+<linearGradient id="b-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6C8CFF"/><stop offset=".5" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset=".6" stop-color="#6C8CFF" stop-opacity=".07"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF" stop-opacity=".85"/><stop offset=".55" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A"/></linearGradient>
+<linearGradient id="b-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0527A"/><stop offset=".5" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0527A" stop-opacity=".30"/><stop offset=".6" stop-color="#F0527A" stop-opacity=".07"/><stop offset="1" stop-color="#F0527A" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3" stop-opacity=".85"/><stop offset=".55" stop-color="#F0527A" stop-opacity=".30"/><stop offset="1" stop-color="#F0527A" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731"/></linearGradient>
+<linearGradient id="b-grey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#272731"/><stop offset=".5" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272731" stop-opacity=".30"/><stop offset=".6" stop-color="#272731" stop-opacity=".07"/><stop offset="1" stop-color="#272731" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".85"/><stop offset=".55" stop-color="#272731" stop-opacity=".30"/><stop offset="1" stop-color="#272731" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47"/></linearGradient>
+<linearGradient id="b-plain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A47"/><stop offset=".5" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".30"/><stop offset=".6" stop-color="#3A3A47" stop-opacity=".07"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666" stop-opacity=".85"/><stop offset=".55" stop-color="#3A3A47" stop-opacity=".30"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".08"/></linearGradient>
 <marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
-<rect width="1040" height="348" rx="16" fill="#0B0B10"/>
-<rect x="40" y="28" width="72" height="22" rx="11" fill="#22B8D6"/>
-<text class="s" x="76" y="43" font-size="10.5" font-weight="600" fill="#0B0B10" text-anchor="middle">Figure 07</text>
-<text class="s" x="124" y="43.5" font-size="12" fill="#6E6E7C">Operations</text>
-<text class="s" x="40" y="83" font-size="23" font-weight="600" fill="#F4F4F8">Add a version, then retire the old one</text>
-<text class="s" x="40" y="106" font-size="12.5" fill="#A3A3B2">Seven steps, none of which touches the IDMS or drains a node.</text>
-<line x1="40" y1="122" x2="1000" y2="122" stroke="#24242D" stroke-width="1"/>
-<path d="M964,58 L986,44 M986,44 L1004,60" stroke="#A855F7" stroke-width="1.6" fill="none"/>
-<circle cx="986" cy="44" r="7" fill="#0B0B10" stroke="#22B8D6" stroke-width="2.2"/>
-<circle cx="964" cy="58" r="4.5" fill="#A855F7"/><circle cx="1004" cy="60" r="4.5" fill="#A855F7"/>
-<rect x="40" y="150" width="123.429" height="118" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
-<circle cx="62" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="62" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">1</text>
-<text class="s" x="81" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Mirror</text>
-<text class="s" x="54" y="202" font-size="11" fill="#A3A3B2">New org on both</text>
-<text class="s" x="54" y="217" font-size="11" fill="#A3A3B2">registries, then</text>
-<text class="s" x="54" y="232" font-size="11" fill="#A3A3B2">mirror into the</text>
-<text class="s" x="54" y="247" font-size="11" fill="#A3A3B2">main one.</text>
-<path d="M166.429,209 L176.429,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="185.429" y="160" width="111.429" height="112" rx="12" fill="#A855F7" opacity=".38" filter="url(#glow)"/>
-<rect x="179.429" y="150" width="123.429" height="118" rx="12" fill="url(#hero)" stroke="#B77DFF" stroke-opacity=".55" stroke-width="1"/>
-<circle cx="201.429" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="201.429" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">2</text>
-<text class="s" x="220.429" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Publish</text>
-<text class="s" x="193.429" y="202" font-size="11" fill="#E1D8F5">Add the org to the</text>
-<text class="s" x="193.429" y="217" font-size="11" fill="#E1D8F5">front of both config</text>
-<text class="s" x="193.429" y="232" font-size="11" fill="#E1D8F5">files.</text>
-<path d="M305.857,209 L315.857,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="318.857" y="150" width="123.429" height="118" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
-<circle cx="340.857" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="340.857" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">3</text>
-<text class="s" x="359.857" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Sync</text>
-<text class="s" x="332.857" y="202" font-size="11" fill="#A3A3B2">Copy the new org</text>
-<text class="s" x="332.857" y="217" font-size="11" fill="#A3A3B2">to the backup</text>
-<text class="s" x="332.857" y="232" font-size="11" fill="#A3A3B2">registry.</text>
-<path d="M445.286,209 L455.286,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="458.286" y="150" width="123.429" height="118" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
-<circle cx="480.286" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="480.286" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">4</text>
-<text class="s" x="499.286" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Upgrade</text>
-<text class="s" x="472.286" y="202" font-size="11" fill="#A3A3B2">Point the operator</text>
-<text class="s" x="472.286" y="217" font-size="11" fill="#A3A3B2">at the new</text>
-<text class="s" x="472.286" y="232" font-size="11" fill="#A3A3B2">catalog.</text>
-<path d="M584.714,209 L594.714,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="603.714" y="160" width="111.429" height="112" rx="12" fill="#A855F7" opacity=".38" filter="url(#glow)"/>
-<rect x="597.714" y="150" width="123.429" height="118" rx="12" fill="url(#hero)" stroke="#B77DFF" stroke-opacity=".55" stroke-width="1"/>
-<circle cx="619.714" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="619.714" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">5</text>
-<text class="s" x="638.714" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Retire</text>
-<text class="s" x="611.714" y="202" font-size="11" fill="#E1D8F5">Remove the old</text>
-<text class="s" x="611.714" y="217" font-size="11" fill="#E1D8F5">org from both</text>
-<text class="s" x="611.714" y="232" font-size="11" fill="#E1D8F5">config files.</text>
-<path d="M724.143,209 L734.143,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="737.143" y="150" width="123.429" height="118" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
-<circle cx="759.143" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="759.143" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">6</text>
-<text class="s" x="778.143" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Soak</text>
-<text class="s" x="751.143" y="202" font-size="11" fill="#A3A3B2">Watch hits by org</text>
-<text class="s" x="751.143" y="217" font-size="11" fill="#A3A3B2">for a week.</text>
-<path d="M863.571,209 L873.571,209" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
-<rect x="876.571" y="150" width="123.429" height="118" rx="12" fill="#1A1A21" stroke="#2E2E3A" stroke-width="1"/>
-<circle cx="898.571" cy="174" r="10" fill="#A855F7"/>
-<text class="s" x="898.571" y="177.6" font-size="10" fill="#0B0B10" text-anchor="middle" font-weight="600">7</text>
-<text class="s" x="917.571" y="179" font-size="14" fill="#F4F4F8" font-weight="600">Delete</text>
-<text class="s" x="890.571" y="202" font-size="11" fill="#A3A3B2">Delete the old org</text>
-<text class="s" x="890.571" y="217" font-size="11" fill="#A3A3B2">on both registries.</text>
-<line x1="40" y1="285" x2="940" y2="285" stroke="#24242D" stroke-width="1"/>
-<circle cx="44" cy="300.5" r="4" fill="#A855F7"/>
-<text class="s" x="55" y="305" font-size="12.5" fill="#F4F4F8" font-weight="600">Config only</text>
-<text class="s" x="40" y="324" font-size="11.5" fill="#A3A3B2">Steps 2 and 5 are the only changes to the proxy, and both are a one-line edit that is reversible.</text>
+<rect width="1206" height="438" rx="18" fill="#09090E"/>
+<rect width="1206" height="438" rx="18" fill="url(#bgA)"/>
+<rect width="1206" height="438" rx="18" fill="url(#bgB)"/>
+<rect x="46.4" y="34" width="80" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="86.4" y="50.3" font-size="11.5" font-weight="600" fill="#0B0B12" text-anchor="middle">Figure 07</text>
+<text class="s" x="140.4" y="50.6" font-size="13" fill="#737383">Operations</text>
+<text class="s" x="46.4" y="98" font-size="27" font-weight="600" fill="#F5F5FA">Add a version, then retire the old one</text>
+<text class="s" x="46.4" y="126" font-size="14" fill="#A9A9B8">Seven steps, none of which touches the IDMS or drains a node.</text>
+<line x1="46.4" y1="153.7" x2="1159.6" y2="153.7" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
+<path d="M1115.6,68 L1137.6,50 L1159.6,70" stroke="url(#g-teal)" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1137.6" cy="50" r="8" fill="#09090E" stroke="url(#g-violet)" stroke-width="2.4"/>
+<circle cx="1115.6" cy="68" r="5" fill="url(#g-teal)"/><circle cx="1159.6" cy="70" r="5" fill="url(#g-teal)"/>
+<rect x="46.4" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#glass)"/>
+<rect x="46.4" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="71.9" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="71.9" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">1</text>
+<text class="s" x="94.0" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Mirror</text>
+<text class="s" x="62.6" y="254.5" font-size="12.10" fill="#A9A9B8">New org on both</text>
+<text class="s" x="62.6" y="272.2" font-size="12.10" fill="#A9A9B8">registries, then</text>
+<text class="s" x="62.6" y="289.8" font-size="12.10" fill="#A9A9B8">mirror into the</text>
+<text class="s" x="62.6" y="307.4" font-size="12.10" fill="#A9A9B8">main one.</text>
+<path d="M193.1,263.3 L204.7,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="216.1" y="201.0" width="127.2" height="142.7" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="208.1" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#hero)"/>
+<rect x="208.1" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<circle cx="233.7" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="233.7" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">2</text>
+<text class="s" x="255.7" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Publish</text>
+<text class="s" x="224.4" y="254.5" font-size="12.10" fill="#E6DEF8">Add the org to the</text>
+<text class="s" x="224.4" y="272.2" font-size="12.10" fill="#E6DEF8">front of both config</text>
+<text class="s" x="224.4" y="289.8" font-size="12.10" fill="#E6DEF8">files.</text>
+<path d="M354.8,263.3 L366.4,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="369.9" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#glass)"/>
+<rect x="369.9" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="395.4" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="395.4" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">3</text>
+<text class="s" x="417.4" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Sync</text>
+<text class="s" x="386.1" y="254.5" font-size="12.10" fill="#A9A9B8">Copy the new org</text>
+<text class="s" x="386.1" y="272.2" font-size="12.10" fill="#A9A9B8">to the backup</text>
+<text class="s" x="386.1" y="289.8" font-size="12.10" fill="#A9A9B8">registry.</text>
+<path d="M516.5,263.3 L528.1,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="531.6" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#glass)"/>
+<rect x="531.6" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="557.1" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="557.1" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">4</text>
+<text class="s" x="579.2" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Upgrade</text>
+<text class="s" x="547.9" y="254.5" font-size="12.10" fill="#A9A9B8">Point the operator</text>
+<text class="s" x="547.9" y="272.2" font-size="12.10" fill="#A9A9B8">at the new</text>
+<text class="s" x="547.9" y="289.8" font-size="12.10" fill="#A9A9B8">catalog.</text>
+<path d="M678.3,263.3 L689.9,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="701.3" y="201.0" width="127.2" height="142.7" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="693.3" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#hero)"/>
+<rect x="693.3" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<circle cx="718.9" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="718.9" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">5</text>
+<text class="s" x="740.9" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Retire</text>
+<text class="s" x="709.6" y="254.5" font-size="12.10" fill="#E6DEF8">Remove the old</text>
+<text class="s" x="709.6" y="272.2" font-size="12.10" fill="#E6DEF8">org from both</text>
+<text class="s" x="709.6" y="289.8" font-size="12.10" fill="#E6DEF8">config files.</text>
+<path d="M840.0,263.3 L851.6,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="855.1" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#glass)"/>
+<rect x="855.1" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="880.6" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="880.6" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">6</text>
+<text class="s" x="902.6" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Soak</text>
+<text class="s" x="871.3" y="254.5" font-size="12.10" fill="#A9A9B8">Watch hits by org</text>
+<text class="s" x="871.3" y="272.2" font-size="12.10" fill="#A9A9B8">for a week.</text>
+<path d="M1001.7,263.3 L1013.3,263.3" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="1016.8" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#glass)"/>
+<rect x="1016.8" y="189.0" width="143.2" height="148.7" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1042.3" cy="219.2" r="10" fill="url(#g-teal)"/>
+<text class="s" x="1042.3" y="222.8" font-size="10.00" fill="#0B0B12" text-anchor="middle" font-weight="600">7</text>
+<text class="s" x="1064.4" y="225.5" font-size="15.40" fill="#F5F5FA" font-weight="600">Delete</text>
+<text class="s" x="1033.1" y="254.5" font-size="12.10" fill="#A9A9B8">Delete the old org</text>
+<text class="s" x="1033.1" y="272.2" font-size="12.10" fill="#A9A9B8">on both registries.</text>
+<line x1="46.4" y1="360.0" x2="1090.4" y2="360.0" stroke="#22222C" stroke-width="1"/>
+<circle cx="51.4" cy="379.0" r="4.5" fill="url(#g-teal)"/>
+<text class="s" x="64.4" y="383.9" font-size="13.75" fill="#F5F5FA" font-weight="600">Config only</text>
+<text class="s" x="46.4" y="405.0" font-size="12.65" fill="#A9A9B8">Steps 2 and 5 are the only changes to the proxy, and both are a one-line edit that is reversible.</text>
 </svg>

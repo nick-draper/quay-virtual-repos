@@ -45,6 +45,10 @@ Python script so they share a single look. To change a diagram, edit its
 function in `docs/diagrams/diagrams.py`, run `make diagrams`, and commit the
 script and the SVG together.
 
+The script checks its own layout: it fails when cards overlap, a label sits on
+a card or an arrowhead, a connector runs through a card, or text does not fit
+its card.
+
 ## Testing
 
 | Level | What it proves | How |
