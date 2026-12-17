@@ -89,21 +89,21 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 			p.fail(w, "manifest", http.StatusBadRequest, "MANIFEST_INVALID", "invalid reference")
 			return
 		}
-		p.fetch(w, r, cfg, authz, "manifest", m[1], "/manifests/"+m[2])
+		p.fetch(w, r, cfg, authz, lookup{kind: "manifest", name: m[1], suffix: "/manifests/" + m[2]})
 	case referrersPath.MatchString(path):
 		m := referrersPath.FindStringSubmatch(path)
 		if !digestRe.MatchString(m[2]) {
 			p.fail(w, "referrers", http.StatusBadRequest, "DIGEST_INVALID", "invalid digest")
 			return
 		}
-		p.fetch(w, r, cfg, authz, "referrers", m[1], "/referrers/"+m[2])
+		p.fetch(w, r, cfg, authz, lookup{kind: "referrers", name: m[1], suffix: "/referrers/" + m[2]})
 	case blobPath.MatchString(path):
 		m := blobPath.FindStringSubmatch(path)
 		if !digestRe.MatchString(m[2]) {
 			p.fail(w, "blob", http.StatusBadRequest, "DIGEST_INVALID", "invalid digest")
 			return
 		}
-		p.fetch(w, r, cfg, authz, "blob", m[1], "/blobs/"+m[2])
+		p.fetch(w, r, cfg, authz, lookup{kind: "blob", name: m[1], suffix: "/blobs/" + m[2]})
 	case tagsPath.MatchString(path):
 		m := tagsPath.FindStringSubmatch(path)
 		p.tags(w, r, cfg, authz, m[1])

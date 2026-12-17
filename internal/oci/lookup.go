@@ -18,84 +18,146 @@ const (
 	upstreamFailed
 )
 
-// fetch tries each candidate namespace in order; first hit wins.
-func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config, authz, kind, name, suffix string) {
-	start := time.Now()
-	a := record(r.Context())
-	a.kind, a.repo, a.ref = kind, name, suffix[strings.LastIndex(suffix, "/")+1:]
-	if !nameRe.MatchString(name) {
-		p.fail(w, kind, http.StatusBadRequest, "NAME_INVALID", "invalid repository name")
-		return
-	}
-	key, candidates, ok := cfg.Resolve(name)
-	a.virtual = key
-	if !ok {
-		p.fail(w, kind, http.StatusNotFound, "NAME_UNKNOWN", "not a virtual repository: "+name)
-		return
-	}
+// lookup is one question put to a virtual repository: this kind of object,
+// under this repository name, with this tag or digest.
+type lookup struct {
+	kind   string // manifest, blob or referrers
+	name   string // repository as the client asked for it
+	suffix string // path after the repository, e.g. /manifests/v1
+}
 
-	// A digest names exactly one piece of content, so any namespace that has
-	// it is correct. A tag does not: the same tag in two namespaces can mean
-	// two versions, and the configured order decides.
-	ref := suffix[strings.LastIndex(suffix, "/")+1:]
-	byDigest := digestRe.MatchString(ref) && strings.Contains(ref, ":")
+// ref is the tag or digest being asked for.
+func (l lookup) ref() string { return l.suffix[strings.LastIndex(l.suffix, "/")+1:] }
+
+// byDigest reports whether the lookup names content by digest. A digest names
+// exactly one piece of content, so any org that has it is correct. A tag does
+// not: the same tag in two orgs can mean two versions, and the configured
+// order decides.
+func (l lookup) byDigest() bool {
+	ref := l.ref()
+	return digestRe.MatchString(ref) && strings.Contains(ref, ":")
+}
+
+// verdict says how a lookup ended.
+type verdict int
+
+const (
+	found        verdict = iota // resp is the upstream response to relay
+	invalidName                 // the repository name is not valid
+	notVirtual                  // no virtual repository covers the name
+	notFound                    // no org has it
+	unauthorized                // every org refused the credentials
+	unavailable                 // an org could not answer, so no safe answer exists
+)
+
+// resolution is the answer to a lookup. It carries no HTTP writing: fetch
+// turns it into a response.
+type resolution struct {
+	verdict verdict
+	virtual string         // virtual repository key, when one matched
+	org     string         // org that has the content, on found
+	resp    *http.Response // upstream response, on found; the caller closes it
+	tried   int            // orgs asked
+	err     error          // last upstream error seen, if any
+}
+
+// resolve applies the lookup rule: ask each org of the virtual repository in
+// the configured order and take the first that has the content.
+//
+// For a digest, an org that fails is skipped and the next one is asked. For a
+// tag, an org that fails ends the lookup, because a later org could hand back
+// an older version of that tag.
+func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l lookup) resolution {
+	if !nameRe.MatchString(l.name) {
+		return resolution{verdict: invalidName}
+	}
+	key, candidates, ok := cfg.Resolve(l.name)
+	if !ok {
+		return resolution{verdict: notVirtual}
+	}
+	res := resolution{virtual: key}
+
+	ref, byDigest := l.ref(), l.byDigest()
 	if byDigest && p.loc != nil {
-		if hit, ok := p.loc.get(cfg, name, ref); ok {
+		if hit, ok := p.loc.get(cfg, l.name, ref); ok {
 			candidates = promote(candidates, hit)
 		}
 	}
 
 	var authFails, upstreamErrs int
 	for _, repo := range candidates {
-		ns := strings.SplitN(repo, "/", 2)[0]
-		a.tried++
-		resp, res, err := p.tryOne(r, cfg, authz, kind, repo, suffix)
-		if resp == nil {
-			switch res {
-			case authFailed:
-				authFails++
-				p.m.Upstream(key, ns, kind, "auth_denied")
-			case upstreamFailed:
-				upstreamErrs++
-				p.m.Upstream(key, ns, kind, "error")
-				p.log.Warn("upstream error", "kind", kind, "repo", repo, "err", err)
-				a.err = errString(err)
-			default:
-				p.m.Upstream(key, ns, kind, "miss")
+		org := strings.SplitN(repo, "/", 2)[0]
+		res.tried++
+		resp, out, err := p.tryOne(r, cfg, authz, l.kind, repo, l.suffix)
+		if resp != nil {
+			p.m.Upstream(key, org, l.kind, "hit")
+			if byDigest && p.loc != nil {
+				p.loc.put(cfg, l.name, ref, repo)
 			}
-			if res == upstreamFailed && !byDigest {
-				// An earlier namespace could not answer, so a later one
-				// might hand back an older version of this tag. Fail
-				// instead; the client retries or uses its next mirror.
-				break
-			}
-			continue
+			res.verdict, res.org, res.resp = found, org, resp
+			return res
 		}
-		p.m.Upstream(key, ns, kind, "hit")
-		if byDigest && p.loc != nil {
-			p.loc.put(cfg, name, ref, repo)
+		switch out {
+		case authFailed:
+			authFails++
+			p.m.Upstream(key, org, l.kind, "auth_denied")
+		case upstreamFailed:
+			upstreamErrs++
+			res.err = err
+			p.m.Upstream(key, org, l.kind, "error")
+			p.log.Warn("upstream error", "kind", l.kind, "repo", repo, "err", err)
+		default:
+			p.m.Upstream(key, org, l.kind, "miss")
 		}
-		_, serr := p.serve(w, r, kind, resp)
-		if serr != nil {
-			p.m.Aborted(kind)
-		} else {
-			p.m.Observe(kind, time.Since(start))
+		if out == upstreamFailed && !byDigest {
+			break
 		}
-		a.ns, a.err = ns, errString(serr)
-		return
 	}
 
 	switch {
 	case authFails == len(candidates):
-		p.challenge(w)
+		res.verdict = unauthorized
 	case upstreamErrs > 0:
-		p.fail(w, kind, http.StatusBadGateway, "UNAVAILABLE", "upstream error while resolving "+name)
+		res.verdict = unavailable
+	default:
+		res.verdict = notFound
+	}
+	return res
+}
+
+// fetch answers a manifest, blob or referrers request: it resolves the lookup
+// and writes the result.
+func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config, authz string, l lookup) {
+	start := time.Now()
+	a := record(r.Context())
+	a.kind, a.repo, a.ref = l.kind, l.name, l.ref()
+
+	res := p.resolve(r, cfg, authz, l)
+	a.virtual, a.tried, a.err = res.virtual, res.tried, errString(res.err)
+
+	switch res.verdict {
+	case found:
+		_, err := p.serve(w, r, l.kind, res.resp)
+		if err != nil {
+			p.m.Aborted(l.kind)
+		} else {
+			p.m.Observe(l.kind, time.Since(start))
+		}
+		a.ns, a.err = res.org, errString(err)
+	case invalidName:
+		p.fail(w, l.kind, http.StatusBadRequest, "NAME_INVALID", "invalid repository name")
+	case notVirtual:
+		p.fail(w, l.kind, http.StatusNotFound, "NAME_UNKNOWN", "not a virtual repository: "+l.name)
+	case unauthorized:
+		p.challenge(w)
+	case unavailable:
+		p.fail(w, l.kind, http.StatusBadGateway, "UNAVAILABLE", "upstream error while resolving "+l.name)
 	default:
 		code := "MANIFEST_UNKNOWN"
-		if kind == "blob" {
+		if l.kind == "blob" {
 			code = "BLOB_UNKNOWN"
 		}
-		p.fail(w, kind, http.StatusNotFound, code, "not found in any namespace of virtual repository "+key)
+		p.fail(w, l.kind, http.StatusNotFound, code, "not found in any namespace of virtual repository "+res.virtual)
 	}
 }
 
