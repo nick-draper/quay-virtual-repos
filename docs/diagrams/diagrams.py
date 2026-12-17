@@ -9,7 +9,7 @@ renders the same on GitHub in light and dark mode, in a browser and in a PDF.
 
 One visual system for all diagrams: glass cards on a near-black canvas. Every
 surface is a soft gradient with a light top edge. Purple, with a glow, marks
-the main path; cyan is the secondary path, blue is sync and success, pink is
+the main path; cyan is the secondary path, blue is success, pink is
 failure. Thin rounded connectors carry pill tags.
 
 Diagrams are written on a 1040-wide grid and scaled by SX and SY when drawn,
@@ -37,7 +37,7 @@ TONES = {
     "plain":  dict(fg=TEXT,      stroke=GREY,   fill=PAPER),
     "teal":   dict(fg="#CDBBFF", stroke=PURPLE, fill=PAPER),   # main path
     "violet": dict(fg="#8EE3F2", stroke=CYAN,   fill=PAPER),   # secondary path
-    "green":  dict(fg="#B4C6FF", stroke=BLUE,   fill=PAPER),   # success, sync
+    "green":  dict(fg="#B4C6FF", stroke=BLUE,   fill=PAPER),   # success
     "red":    dict(fg="#FFA3B8", stroke=PINK,   fill=PAPER),   # failure
     "grey":   dict(fg=TEXT2,     stroke="#8A8A99", fill=PAPER),
 }

@@ -113,7 +113,7 @@ SRC=127.0.0.1:$SRC_PORT VREPO=127.0.0.1:$PROXY_PORT ADMIN=127.0.0.1:$ADMIN_PORT
 ACCEPT='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json'
 
 echo "== Setup"
-start_registry src "$SRC_PORT" || { echo "source registry did not start"; exit 1; }
+start_registry src "$SRC_PORT" || { echo "registry did not start"; exit 1; }
 OLD_DIGEST=$(make_image "$WORK/img-old" "version one")
 NEW_DIGEST=$(make_image "$WORK/img-new" "version two")
 # team-old has 1.0 and stable; team-new has 2.0 and its own stable.

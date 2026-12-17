@@ -49,7 +49,7 @@ the Quay API (it needs only bash and curl):
 
 ```bash
 QUAY=https://quay.apps.example.com TOKEN='an OAuth token' \
-  deploy/quay-setup/quay-all-orgs-setup.sh READ_USER WRITE_USER
+  deploy/quay-setup/quay-all-orgs-setup.sh READ_USER
 ```
 
 Now **prove the read login against the registry itself**, not the proxy (the

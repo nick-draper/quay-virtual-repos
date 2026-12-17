@@ -48,8 +48,8 @@ A file that fails validation is ignored, logged once and counted in
 - The login a node uses must be able to read every org listed in
   `config.json`. Quay answers "not found" for an org the login cannot read,
   so a missing permission looks like a missing image.
-  `deploy/quay-setup/quay-all-orgs-setup.sh` creates a `readers` and a `writers` team
-  with default permissions in each org through the Quay API.
+  `deploy/quay-setup/quay-all-orgs-setup.sh` creates a `readers` team
+  with a default read permission in each org through the Quay API.
 - All workloads set both the pod-level and the container-level
   `securityContext` (`runAsNonRoot`, `seccompProfile: RuntimeDefault`). On
   OpenShift a pod created directly by a cluster admin can be matched to an SCC
