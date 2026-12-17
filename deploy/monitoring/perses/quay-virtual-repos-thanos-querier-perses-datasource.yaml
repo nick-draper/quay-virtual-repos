@@ -1,0 +1,35 @@
+---
+# Perses datasource for the quay-virtual-repos project (= namespace), pointing
+# at the cluster's Thanos Querier, which holds both the platform and the user
+# workload series. Follows the Cluster Observability Operator example.
+#
+# Needs: Cluster Observability Operator with the monitoring UIPlugin and
+# Perses enabled (spec.monitoring.perses.enabled: true).
+# Not tested on a live cluster. If your COO version serves perses.dev/v1alpha2 only
+# (check: oc api-resources --api-group=perses.dev), change the apiVersion;
+# the rest of this file is the same in both.
+apiVersion: perses.dev/v1alpha1
+kind: PersesDatasource
+metadata:
+  name: quay-virtual-repos-thanos-querier
+  namespace: quay-virtual-repos
+spec:
+  config:
+    display:
+      name: Thanos Querier
+    default: true
+    plugin:
+      kind: PrometheusDatasource
+      spec:
+        proxy:
+          kind: HTTPProxy
+          spec:
+            url: https://thanos-querier.openshift-monitoring.svc.cluster.local:9091
+            secret: quay-virtual-repos-thanos-querier-secret
+  client:
+    tls:
+      enable: true
+      caCert:
+        type: file
+        certPath: /ca/service-ca.crt
+...

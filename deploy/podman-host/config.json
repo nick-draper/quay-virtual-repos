@@ -1,0 +1,10 @@
+{
+  "upstream": "https://mirror.example.com:8443",
+  "virtualRepos": {
+    "redhat-operators": [
+      "redhat-operators-4.20"
+    ]
+  },
+  "streamBlobs": true,
+  "allowAnonymous": false
+}

@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: quay-virtual-repos
+  annotations:
+    openshift.io/description: >-
+      quay-virtual-repos read-only OCI proxy. Serves virtual
+      repositories (for example redhat-operators) by resolving pulls against
+      an ordered list of Quay organizations.
+    openshift.io/display-name: Registry Proxy
+...

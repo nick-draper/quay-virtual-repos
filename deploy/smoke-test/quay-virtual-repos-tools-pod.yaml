@@ -1,0 +1,57 @@
+---
+# Throwaway pod with skopeo, the proxy binary and the smoke test, for
+# testing and debugging inside the cluster. Not part of deploy/cluster.
+#
+#   oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
+#   oc rsh -n quay-virtual-repos quay-virtual-repos-tools
+#   $ VREPO=... QUAY=... CREDS=... vrepo-smoke      # see test/functional/smoke.sh
+#   oc delete pod -n quay-virtual-repos quay-virtual-repos-tools
+#
+# The container stops by itself after 4 hours and the pod then shows as
+# Completed. It is not removed: delete it with the command above.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: quay-virtual-repos-tools
+  labels:
+    app.kubernetes.io/name: quay-virtual-repos-tools
+spec:
+  # Pod-level profile as well as the container one: without it an SCC that
+  # lists unconfined first (granted to the user who creates the pod) fills in
+  # Unconfined here and the namespace raises a PodSecurity violation.
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  restartPolicy: Never
+  serviceAccountName: quay-virtual-repos-service-account
+  automountServiceAccountToken: false
+  containers:
+    - name: tools
+      image: mirror.example.com:8443/platform/quay-virtual-repos-tools:1.0.0
+      command: ["sleep", "14400"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 512Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        capabilities:
+          drop: ["ALL"]
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+        - name: trusted-ca
+          mountPath: /etc/pki/ca-trust/extracted/pem
+          readOnly: true
+  volumes:
+    - name: trusted-ca
+      configMap:
+        name: trusted-ca-config-map
+        items:
+          - key: ca-bundle.crt
+            path: tls-ca-bundle.pem
+...

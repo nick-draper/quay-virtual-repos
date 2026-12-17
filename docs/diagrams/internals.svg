@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 706" width="1206" height="706" role="img" aria-labelledby="t d">
+<title id="t">A small process with no state to lose</title>
+<desc id="d">Standard library only. Everything it remembers is a short-lived cache it can rebuild.</desc>
+<defs>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272732"/><stop offset=".5" stop-color="#1B1B24"/><stop offset="1" stop-color="#14141B"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17171F"/><stop offset="1" stop-color="#0D0D13"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B74F5"/><stop offset=".5" stop-color="#6C44D8"/><stop offset="1" stop-color="#33215F"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".055"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<radialGradient id="bgA" cx=".08" cy="0" r=".75"><stop offset="0" stop-color="#7C55E8" stop-opacity=".26"/><stop offset="1" stop-color="#7C55E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="bgB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".13"/><stop offset="1" stop-color="#3FB5D3" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0"/></linearGradient>
+<linearGradient id="b-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6CF0"/><stop offset=".5" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset=".6" stop-color="#8E6CF0" stop-opacity=".07"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF" stop-opacity=".85"/><stop offset=".55" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3"/></linearGradient>
+<linearGradient id="b-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB5D3"/><stop offset=".5" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset=".6" stop-color="#3FB5D3" stop-opacity=".07"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5" stop-opacity=".85"/><stop offset=".55" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient>
+<linearGradient id="b-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6C8CFF"/><stop offset=".5" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset=".6" stop-color="#6C8CFF" stop-opacity=".07"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF" stop-opacity=".85"/><stop offset=".55" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A"/></linearGradient>
+<linearGradient id="b-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0527A"/><stop offset=".5" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0527A" stop-opacity=".30"/><stop offset=".6" stop-color="#F0527A" stop-opacity=".07"/><stop offset="1" stop-color="#F0527A" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3" stop-opacity=".85"/><stop offset=".55" stop-color="#F0527A" stop-opacity=".30"/><stop offset="1" stop-color="#F0527A" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731"/></linearGradient>
+<linearGradient id="b-grey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#272731"/><stop offset=".5" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272731" stop-opacity=".30"/><stop offset=".6" stop-color="#272731" stop-opacity=".07"/><stop offset="1" stop-color="#272731" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".85"/><stop offset=".55" stop-color="#272731" stop-opacity=".30"/><stop offset="1" stop-color="#272731" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47"/></linearGradient>
+<linearGradient id="b-plain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A47"/><stop offset=".5" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".30"/><stop offset=".6" stop-color="#3A3A47" stop-opacity=".07"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666" stop-opacity=".85"/><stop offset=".55" stop-color="#3A3A47" stop-opacity=".30"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".08"/></linearGradient>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1206" height="706" rx="18" fill="#09090E"/>
+<rect width="1206" height="706" rx="18" fill="url(#bgA)"/>
+<rect width="1206" height="706" rx="18" fill="url(#bgB)"/>
+<rect x="46.4" y="34" width="80" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="86.4" y="50.3" font-size="11.5" font-weight="600" fill="#0B0B12" text-anchor="middle">Figure 06</text>
+<text class="s" x="140.4" y="50.6" font-size="13" fill="#737383">Inside the process</text>
+<text class="s" x="46.4" y="98" font-size="27" font-weight="600" fill="#F5F5FA">A small process with no state to lose</text>
+<text class="s" x="46.4" y="126" font-size="14" fill="#A9A9B8">Standard library only. Everything it remembers is a short-lived cache it can rebuild.</text>
+<line x1="46.4" y1="153.7" x2="1159.6" y2="153.7" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
+<path d="M1115.6,68 L1137.6,50 L1159.6,70" stroke="url(#g-teal)" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1137.6" cy="50" r="8" fill="#09090E" stroke="url(#g-violet)" stroke-width="2.4"/>
+<circle cx="1115.6" cy="68" r="5" fill="url(#g-teal)"/><circle cx="1159.6" cy="70" r="5" fill="url(#g-teal)"/>
+<rect x="46.4" y="272.2" width="185.6" height="121.0" rx="14" fill="url(#glass)"/>
+<rect x="46.4" y="272.2" width="185.6" height="121.0" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="202.0" cy="302.2" r="12" fill="url(#g-grey)"/>
+<rect x="197.0" y="297.2" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="202.9" y="297.2" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="197.0" y="303.1" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="202.9" y="303.1" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="66.4" y="305.2" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">OUTSIDE</text>
+<text class="s" x="66.4" y="330.2" font-size="15.40" fill="#F5F5FA" font-weight="600">Client</text>
+<text class="s" x="66.4" y="352.2" font-size="12.65" fill="#A9A9B8">node, skopeo, podman</text>
+<rect x="290.0" y="189.0" width="638.0" height="448.6" rx="22" fill="url(#panel)" stroke="url(#edge2)" stroke-width="1"/>
+<rect x="310.9" y="177.0" width="184.0" height="24" rx="12" fill="url(#g-teal)"/>
+<text class="s" x="402.9" y="193.2" font-size="11.55" fill="#0B0B12" text-anchor="middle" font-weight="600">quay-virtual-repos process</text>
+<rect x="325.8" y="269.0" width="239.2" height="145.2" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="317.8" y="257.0" width="255.2" height="151.2" rx="14" fill="url(#hero)"/>
+<rect x="317.8" y="257.0" width="255.2" height="151.2" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<circle cx="543.0" cy="287.0" r="12" fill="#FFFFFF"/>
+<rect x="538.0" y="282.0" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="543.9" y="282.0" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="538.0" y="287.9" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="543.9" y="287.9" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<text class="s" x="337.8" y="290.0" font-size="9.35" fill="#DCCBFF" font-weight="500" letter-spacing="1.1">INTERNAL/OCI</text>
+<text class="s" x="337.8" y="315.0" font-size="15.40" fill="#F5F5FA" font-weight="600">Registry port  :8080</text>
+<text class="s" x="337.8" y="337.0" font-size="12.65" fill="#E6DEF8">lookup order, token exchange,</text>
+<text class="s" x="337.8" y="355.0" font-size="12.65" fill="#E6DEF8">redirects, streaming</text>
+<rect x="317.8" y="473.8" width="255.2" height="133.6" rx="14" fill="url(#glass)"/>
+<rect x="317.8" y="473.8" width="255.2" height="133.6" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="543.0" cy="503.8" r="12" fill="url(#g-grey)"/>
+<rect x="538.0" y="498.8" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="543.9" y="498.8" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="538.0" y="504.7" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="543.9" y="504.7" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="337.8" y="506.8" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">OPERATIONS</text>
+<text class="s" x="337.8" y="531.8" font-size="15.40" fill="#F5F5FA" font-weight="600">Admin port  :8081</text>
+<text class="s" x="337.8" y="553.8" font-size="12.65" fill="#A9A9B8">/metrics  /healthz  /readyz</text>
+<text class="s" x="337.8" y="571.8" font-size="12.65" fill="#A9A9B8">never on the Route</text>
+<rect x="638.0" y="257.0" width="262.2" height="100.8" rx="14" fill="url(#glass)"/>
+<rect x="638.0" y="257.0" width="262.2" height="100.8" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="870.2" cy="287.0" r="12" fill="url(#g-grey)"/>
+<rect x="865.2" y="282.0" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="871.1" y="282.0" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="865.2" y="287.9" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="871.1" y="287.9" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="658.0" y="290.0" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">INTERNAL/CONFIG</text>
+<text class="s" x="658.0" y="315.0" font-size="15.40" fill="#F5F5FA" font-weight="600">Config store</text>
+<text class="s" x="658.0" y="337.0" font-size="12.65" fill="#A9A9B8">hot reload every 10 seconds</text>
+<rect x="638.0" y="370.4" width="262.2" height="100.8" rx="14" fill="url(#glass)"/>
+<rect x="638.0" y="370.4" width="262.2" height="100.8" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="870.2" cy="400.4" r="12" fill="url(#g-grey)"/>
+<rect x="865.2" y="395.4" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="871.1" y="395.4" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="865.2" y="401.3" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="871.1" y="401.3" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="658.0" y="403.4" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CACHE</text>
+<text class="s" x="658.0" y="428.4" font-size="15.40" fill="#F5F5FA" font-weight="600">Token source</text>
+<text class="s" x="658.0" y="450.4" font-size="12.65" fill="#A9A9B8">shared requests, short cache</text>
+<rect x="638.0" y="483.8" width="262.2" height="55.4" rx="14" fill="url(#glass)"/>
+<rect x="638.0" y="483.8" width="262.2" height="55.4" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<text class="s" x="658.0" y="517.1" font-size="15.40" fill="#F5F5FA" font-weight="600">Digest location cache</text>
+<rect x="638.0" y="551.9" width="262.2" height="55.4" rx="14" fill="url(#glass)"/>
+<rect x="638.0" y="551.9" width="262.2" height="55.4" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<text class="s" x="658.0" y="585.1" font-size="15.40" fill="#F5F5FA" font-weight="600">Metrics exporter</text>
+<path d="M232.0,332.6 L315.5,332.6" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="232.0" cy="332.6" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<path d="M573.0,307.4 L635.7,307.4" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="573.0" cy="307.4" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M573.0,357.8 L593.5,357.8 Q605.5,357.8 605.5,369.8 L605.5,408.8 Q605.5,420.8 617.5,420.8 L635.7,420.8" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="573.0" cy="357.8" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M573.0,383.0 L581.2,383.0 Q589.3,383.0 589.3,391.2 L589.3,499.6 Q589.3,511.6 601.3,511.6 L635.7,511.6" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="573.0" cy="383.0" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<path d="M573.0,579.6 L635.7,579.6" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<circle cx="573.0" cy="579.6" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="986.0" y="257.0" width="174.0" height="156.2" rx="14" fill="url(#b-plain)"/>
+<path d="M986.0,263.0 H1160.0 V399.3 a14,14 0 0 1 -14,14 H1000.0 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M986.0,263.0 H1160.0 V399.3 a14,14 0 0 1 -14,14 H1000.0 a14,14 0 0 1 -14,-14 Z" fill="url(#sheen2)"/>
+<rect x="986.0" y="257.0" width="174.0" height="156.2" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1073.0" cy="260.0" r="7" fill="url(#g-plain)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="1018.0" cy="297.0" r="12" fill="url(#g-grey)"/>
+<rect x="1012.5" y="291.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="1012.5" y="295.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="1012.5" y="299.6" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<text class="s" x="1040.0" y="302.0" font-size="14.85" fill="#F5F5FA" font-weight="600">Upstream</text>
+<text class="s" x="1006.0" y="329.0" font-size="12.65" fill="#A9A9B8">one registry</text>
+<text class="m" x="1006.0" y="348.0" font-size="11.55" fill="#8EE3F2" font-weight="500">per instance</text>
+<rect x="1006.0" y="367.0" width="83.1" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="367.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="1006.0" y="381.0" width="59.0" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="381.0" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<path d="M573.0,282.2 L593.5,282.2 Q605.5,282.2 605.5,270.2 L605.5,238.8 Q605.5,226.8 617.5,226.8 L945.0,226.8 Q957.0,226.8 957.0,238.8 L957.0,323.7 Q957.0,335.2 968.5,335.2 L980.0,335.2" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="573.0" cy="282.2" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<rect x="757.0" y="215.8" width="48.6" height="22" rx="11.0" fill="url(#g-teal)"/>
+<text class="s" x="781.3" y="230.8" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">pulls</text>
+<path d="M445.4,607.3 L445.4,655.8 Q445.4,667.8 457.4,667.8 L1061.0,667.8 Q1073.0,667.8 1073.0,655.8 L1073.0,420.8" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-grey)"/>
+<circle cx="445.4" cy="607.3" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="647.5" y="656.8" width="223.5" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="759.2" y="671.8" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">/readyz asks the registry every time</text>
+</svg>

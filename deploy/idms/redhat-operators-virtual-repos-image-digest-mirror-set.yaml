@@ -1,0 +1,39 @@
+---
+# Mirror list for the virtual repository paths. Apply it by hand; it is kept
+# outside deploy/cluster so a routine apply of the proxy can never touch it.
+#
+# Node impact (OpenShift 4.20 Machine Config Operator): creating an IDMS, or
+# ADDING mirrors to an existing source, does not drain nodes (CRI-O reload
+# only). REMOVING or changing a mirror or source, or deleting the IDMS, drains
+# every node. So choose the host names once and only ever add.
+#
+# Every mirror is a version-free path on the proxy, so a new operator version
+# is a config change on the proxy and never a change here. To keep an existing
+# registry as a safety net while you migrate, add it as a second mirror line
+# under each source: nodes try the mirrors in order and move on by themselves
+# when one errors or does not have the image.
+#
+# Add one entry per source path the mirrored operators use (the
+# idms-oc-mirror.yaml that oc-mirror generates lists them).
+apiVersion: config.openshift.io/v1
+kind: ImageDigestMirrorSet
+metadata:
+  name: redhat-operators-virtual-repos
+spec:
+  imageDigestMirrors:
+    - source: registry.redhat.io/compliance
+      mirrors:
+        - registry.apps.example.com/redhat-operators/compliance
+    - source: registry.redhat.io/custom-metrics-autoscaler
+      mirrors:
+        - registry.apps.example.com/redhat-operators/custom-metrics-autoscaler
+    - source: registry.redhat.io/quay
+      mirrors:
+        - registry.apps.example.com/redhat-operators/quay
+    - source: registry.redhat.io/rhel8
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel8
+    - source: registry.redhat.io/rhel9
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel9
+...

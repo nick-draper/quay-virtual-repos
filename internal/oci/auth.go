@@ -1,0 +1,379 @@
+package oci
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"time"
+)
+
+// errAuth means Quay refused the credentials (or the scope) at the token
+// endpoint. The proxy treats it as "not available in this namespace" and moves
+// on; only if every candidate fails this way does the client get a 401.
+var errAuth = errors.New("upstream token request unauthorized")
+
+// challenge is the Bearer challenge Quay returns from GET /v2/.
+type challenge struct {
+	realm   string
+	service string
+}
+
+// tokenSource discovers Quay's token endpoint and caches repo-scoped tokens.
+//
+// Clients send Basic credentials to the proxy. The proxy exchanges those same
+// credentials at Quay's /v2/auth for a pull token scoped to each candidate
+// repository, exactly as podman/CRI-O would. Quay therefore stays the
+// authority for who may pull what.
+type tokenSource struct {
+	client *http.Client
+
+	mu        sync.Mutex
+	chal      *challenge
+	chalFor   string // upstream base URL the challenge was discovered for
+	chalAt    time.Time
+	tokens    map[string]cachedToken
+	inflight  map[string]*tokenCall
+	lastSweep time.Time
+}
+
+type cachedToken struct {
+	token   string
+	denied  bool // negative entry: Quay refused these credentials for this scope
+	expires time.Time
+}
+
+// tokenCall is one in-flight token request that concurrent callers share, so
+// a pull storm (every node asking for the same image at once) produces one
+// request to Quay's token endpoint per repository instead of one per layer.
+type tokenCall struct {
+	done  chan struct{}
+	token string
+	err   error
+}
+
+const (
+	// challengeTTL bounds how long the discovered token endpoint is trusted.
+	challengeTTL = 5 * time.Minute
+	// deniedTTL is how long a refused login is remembered. Short, so a
+	// permission granted in Quay starts working within seconds, but long
+	// enough that a node with a bad pull secret cannot hammer Quay's login.
+	deniedTTL = 10 * time.Second
+)
+
+func newTokenSource(client *http.Client) *tokenSource {
+	return &tokenSource{client: client, tokens: map[string]cachedToken{}, inflight: map[string]*tokenCall{}}
+}
+
+func (t *tokenSource) discover(ctx context.Context, upstream *url.URL) (*challenge, error) {
+	t.mu.Lock()
+	if t.chal != nil && t.chalFor == upstream.String() && time.Since(t.chalAt) < challengeTTL {
+		c := t.chal
+		t.mu.Unlock()
+		return c, nil
+	}
+	stale := t.chal
+	staleFor := t.chalFor
+	t.mu.Unlock()
+
+	c, err := t.probe(ctx, upstream)
+	if err != nil {
+		// Quay is unreachable or unhealthy. Keep using the last good
+		// challenge for the same upstream rather than failing every pull;
+		// never cache a bad answer.
+		if stale != nil && staleFor == upstream.String() {
+			return stale, nil
+		}
+		return nil, err
+	}
+	t.mu.Lock()
+	t.chal, t.chalFor, t.chalAt = c, upstream.String(), time.Now()
+	t.mu.Unlock()
+	return c, nil
+}
+
+// probe asks the upstream's /v2/ endpoint how it wants clients to log in. Only
+// two answers are valid: 401 with a Bearer challenge (normal Quay), or 200
+// (registry open without tokens). Anything else, such as a 502/503 from the
+// router while Quay restarts, is an error and is never cached.
+func (t *tokenSource) probe(ctx context.Context, upstream *url.URL) (*challenge, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, upstream.String()+"/v2/", nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := t.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("discover token endpoint: %w", err)
+	}
+	io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+	resp.Body.Close()
+
+	switch resp.StatusCode {
+	case http.StatusUnauthorized:
+		for _, h := range resp.Header.Values("WWW-Authenticate") {
+			if parsed := parseBearerChallenge(h); parsed != nil {
+				return parsed, nil
+			}
+		}
+		return nil, errors.New("discover token endpoint: 401 from upstream /v2/ without a Bearer challenge")
+	case http.StatusOK:
+		return &challenge{}, nil
+	default:
+		return nil, fmt.Errorf("discover token endpoint: status %d from upstream /v2/", resp.StatusCode)
+	}
+}
+
+// invalidate drops a cached token, used when Quay rejects a token the proxy
+// believed was still valid (for example after Quay restarted with new keys).
+func (t *tokenSource) invalidate(upstream *url.URL, authz, repo string) {
+	key := cacheKey(upstream.String(), authz, "repository:"+repo+":pull")
+	t.mu.Lock()
+	delete(t.tokens, key)
+	t.mu.Unlock()
+}
+
+// token returns a pull token for repo, using the client's Authorization header
+// (Basic credentials) or empty for anonymous.
+func (t *tokenSource) token(ctx context.Context, upstream *url.URL, authz, repo string) (string, error) {
+	return t.tokenFor(ctx, upstream, authz, "repository:"+repo+":pull")
+}
+
+// login checks a credential the way `podman login` does: it asks the token
+// endpoint for a token with no scope. Quay answers that with a token for any
+// account it knows and 401 for one it does not. The answer is cached like any
+// other token, so repeated logins do not reach Quay each time. It returns
+// errAuth when Quay refuses the credential.
+func (t *tokenSource) login(ctx context.Context, upstream *url.URL, authz string) error {
+	_, err := t.tokenFor(ctx, upstream, authz, "")
+	return err
+}
+
+func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, scope string) (string, error) {
+	c, err := t.discover(ctx, upstream)
+	if err != nil {
+		return "", err
+	}
+	if c.realm == "" {
+		return "", nil
+	}
+	key := cacheKey(upstream.String(), authz, scope)
+
+	now := time.Now()
+	t.mu.Lock()
+	if ct, ok := t.tokens[key]; ok && now.Before(ct.expires) {
+		t.mu.Unlock()
+		if ct.denied {
+			return "", errAuth
+		}
+		return ct.token, nil
+	}
+	if call, ok := t.inflight[key]; ok {
+		t.mu.Unlock()
+		select {
+		case <-call.done:
+			return call.token, call.err
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+	}
+	call := &tokenCall{done: make(chan struct{})}
+	t.inflight[key] = call
+	t.sweepLocked(now)
+	t.mu.Unlock()
+
+	// The shared request must not die with the first caller's connection.
+	fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+	call.token, call.err = t.fetch(fctx, c, authz, scope, key, now)
+	cancel()
+	t.mu.Lock()
+	delete(t.inflight, key)
+	t.mu.Unlock()
+	close(call.done)
+	return call.token, call.err
+}
+
+func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key string, now time.Time) (string, error) {
+	u, err := url.Parse(c.realm)
+	if err != nil {
+		return "", fmt.Errorf("bad token realm %q: %w", c.realm, err)
+	}
+	q := u.Query()
+	if c.service != "" {
+		q.Set("service", c.service)
+	}
+	if scope != "" {
+		q.Set("scope", scope)
+	}
+	u.RawQuery = q.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
+	if err != nil {
+		return "", err
+	}
+	if authz != "" {
+		req.Header.Set("Authorization", authz)
+	}
+	resp, err := t.client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("token request: %w", err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	switch {
+	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+		t.mu.Lock()
+		t.tokens[key] = cachedToken{denied: true, expires: now.Add(deniedTTL)}
+		t.mu.Unlock()
+		return "", errAuth
+	case resp.StatusCode != http.StatusOK:
+		return "", fmt.Errorf("token request: unexpected status %d", resp.StatusCode)
+	}
+	var tr struct {
+		Token       string `json:"token"`
+		AccessToken string `json:"access_token"`
+		ExpiresIn   int    `json:"expires_in"`
+	}
+	if err := json.Unmarshal(body, &tr); err != nil {
+		return "", fmt.Errorf("token response: %w", err)
+	}
+	tok := tr.Token
+	if tok == "" {
+		tok = tr.AccessToken
+	}
+	if tok == "" {
+		return "", errors.New("token response: no token")
+	}
+	// Registry token spec default is 60s. Refresh 10s early, cap at 5 minutes
+	// so a credential revoked in Quay stops working promptly.
+	ttl := 60 * time.Second
+	if tr.ExpiresIn > 0 {
+		ttl = time.Duration(tr.ExpiresIn) * time.Second
+	}
+	ttl -= 10 * time.Second
+	if ttl > 5*time.Minute {
+		ttl = 5 * time.Minute
+	}
+	if ttl > 0 {
+		t.mu.Lock()
+		t.tokens[key] = cachedToken{token: tok, expires: now.Add(ttl)}
+		t.mu.Unlock()
+	}
+	return tok, nil
+}
+
+func (t *tokenSource) sweepLocked(now time.Time) {
+	if now.Sub(t.lastSweep) < time.Minute {
+		return
+	}
+	t.lastSweep = now
+	for k, v := range t.tokens {
+		if now.After(v.expires) {
+			delete(t.tokens, k)
+		}
+	}
+}
+
+// tokenGrantsPull reports whether a registry JWT says it allows pulling repo.
+// Quay issues a token even for a repository the user cannot read, with an
+// empty access list, and then answers 401 on use: that is a genuine "not
+// here". A 401 for a token that does list the repository means the token
+// itself was rejected, which is worth one retry with a new token. The token is
+// only inspected, never trusted: Quay still decides. Unparseable tokens
+// report false.
+func tokenGrantsPull(tok, repo string) bool {
+	parts := strings.Split(tok, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return false
+	}
+	var claims struct {
+		Access []struct {
+			Type    string   `json:"type"`
+			Name    string   `json:"name"`
+			Actions []string `json:"actions"`
+		} `json:"access"`
+	}
+	if json.Unmarshal(payload, &claims) != nil {
+		return false
+	}
+	for _, a := range claims.Access {
+		if a.Type == "repository" && a.Name == repo {
+			for _, act := range a.Actions {
+				if act == "pull" || act == "*" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// cacheKey never stores raw credentials.
+func cacheKey(parts ...string) string {
+	h := sha256.New()
+	for _, p := range parts {
+		h.Write([]byte(p))
+		h.Write([]byte{0})
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// parseBearerChallenge parses: Bearer realm="https://q/v2/auth",service="q"
+func parseBearerChallenge(h string) *challenge {
+	scheme, params, ok := strings.Cut(strings.TrimSpace(h), " ")
+	if !ok || !strings.EqualFold(scheme, "bearer") {
+		return nil
+	}
+	c := &challenge{}
+	for _, kv := range splitParams(params) {
+		k, v, ok := strings.Cut(kv, "=")
+		if !ok {
+			continue
+		}
+		v = strings.Trim(strings.TrimSpace(v), `"`)
+		switch strings.ToLower(strings.TrimSpace(k)) {
+		case "realm":
+			c.realm = v
+		case "service":
+			c.service = v
+		}
+	}
+	if c.realm == "" {
+		return nil
+	}
+	return c
+}
+
+// splitParams splits on commas that are not inside quotes.
+func splitParams(s string) []string {
+	var out []string
+	var b strings.Builder
+	inQuote := false
+	for _, r := range s {
+		switch {
+		case r == '"':
+			inQuote = !inQuote
+			b.WriteRune(r)
+		case r == ',' && !inQuote:
+			out = append(out, b.String())
+			b.Reset()
+		default:
+			b.WriteRune(r)
+		}
+	}
+	if b.Len() > 0 {
+		out = append(out, b.String())
+	}
+	return out
+}

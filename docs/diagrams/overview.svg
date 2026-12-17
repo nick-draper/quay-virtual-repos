@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 592" width="1206" height="592" role="img" aria-labelledby="t d">
+<title id="t">One stable path in front of many Quay organisations</title>
+<desc id="d">The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.</desc>
+<defs>
+<style>.s{font-family:Poppins, 'SF Pro Rounded', 'Nunito Sans', Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}</style>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272732"/><stop offset=".5" stop-color="#1B1B24"/><stop offset="1" stop-color="#14141B"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17171F"/><stop offset="1" stop-color="#0D0D13"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B74F5"/><stop offset=".5" stop-color="#6C44D8"/><stop offset="1" stop-color="#33215F"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".055"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".10"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="edge2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".20"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".06"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".02"/></linearGradient>
+<radialGradient id="bgA" cx=".08" cy="0" r=".75"><stop offset="0" stop-color="#7C55E8" stop-opacity=".26"/><stop offset="1" stop-color="#7C55E8" stop-opacity="0"/></radialGradient>
+<radialGradient id="bgB" cx="1" cy="1" r=".7"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".13"/><stop offset="1" stop-color="#3FB5D3" stop-opacity="0"/></radialGradient>
+<filter id="glow" x="-40%" y="-50%" width="180%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0"/></linearGradient>
+<linearGradient id="b-teal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E6CF0"/><stop offset=".5" stop-color="#CBB8FF"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset=".6" stop-color="#8E6CF0" stop-opacity=".07"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBB8FF" stop-opacity=".85"/><stop offset=".55" stop-color="#8E6CF0" stop-opacity=".30"/><stop offset="1" stop-color="#8E6CF0" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3"/></linearGradient>
+<linearGradient id="b-violet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3FB5D3"/><stop offset=".5" stop-color="#9BE8F5"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset=".6" stop-color="#3FB5D3" stop-opacity=".07"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BE8F5" stop-opacity=".85"/><stop offset=".55" stop-color="#3FB5D3" stop-opacity=".30"/><stop offset="1" stop-color="#3FB5D3" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF"/></linearGradient>
+<linearGradient id="b-green" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6C8CFF"/><stop offset=".5" stop-color="#B4C6FF"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset=".6" stop-color="#6C8CFF" stop-opacity=".07"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B4C6FF" stop-opacity=".85"/><stop offset=".55" stop-color="#6C8CFF" stop-opacity=".30"/><stop offset="1" stop-color="#6C8CFF" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A"/></linearGradient>
+<linearGradient id="b-red" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0527A"/><stop offset=".5" stop-color="#FFB1C3"/><stop offset="1" stop-color="#F0527A" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0527A" stop-opacity=".30"/><stop offset=".6" stop-color="#F0527A" stop-opacity=".07"/><stop offset="1" stop-color="#F0527A" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB1C3" stop-opacity=".85"/><stop offset=".55" stop-color="#F0527A" stop-opacity=".30"/><stop offset="1" stop-color="#F0527A" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731"/></linearGradient>
+<linearGradient id="b-grey" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#272731"/><stop offset=".5" stop-color="#3A3A47"/><stop offset="1" stop-color="#272731" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#272731" stop-opacity=".30"/><stop offset=".6" stop-color="#272731" stop-opacity=".07"/><stop offset="1" stop-color="#272731" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".85"/><stop offset=".55" stop-color="#272731" stop-opacity=".30"/><stop offset="1" stop-color="#272731" stop-opacity=".08"/></linearGradient>
+<linearGradient id="g-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47"/></linearGradient>
+<linearGradient id="b-plain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A3A47"/><stop offset=".5" stop-color="#565666"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".55"/></linearGradient>
+<linearGradient id="t-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A47" stop-opacity=".30"/><stop offset=".6" stop-color="#3A3A47" stop-opacity=".07"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".02"/></linearGradient>
+<linearGradient id="e-plain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565666" stop-opacity=".85"/><stop offset=".55" stop-color="#3A3A47" stop-opacity=".30"/><stop offset="1" stop-color="#3A3A47" stop-opacity=".08"/></linearGradient>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A8A99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="a-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#B197FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1206" height="592" rx="18" fill="#09090E"/>
+<rect width="1206" height="592" rx="18" fill="url(#bgA)"/>
+<rect width="1206" height="592" rx="18" fill="url(#bgB)"/>
+<rect x="46.4" y="34" width="80" height="24" rx="12" fill="url(#g-violet)"/>
+<text class="s" x="86.4" y="50.3" font-size="11.5" font-weight="600" fill="#0B0B12" text-anchor="middle">Figure 01</text>
+<text class="s" x="140.4" y="50.6" font-size="13" fill="#737383">What it does</text>
+<text class="s" x="46.4" y="98" font-size="27" font-weight="600" fill="#F5F5FA">One stable path in front of many Quay organisations</text>
+<text class="s" x="46.4" y="126" font-size="14" fill="#A9A9B8">The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.</text>
+<line x1="46.4" y1="153.7" x2="1159.6" y2="153.7" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="1"/>
+<path d="M1115.6,68 L1137.6,50 L1159.6,70" stroke="url(#g-teal)" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<circle cx="1137.6" cy="50" r="8" fill="#09090E" stroke="url(#g-violet)" stroke-width="2.4"/>
+<circle cx="1115.6" cy="68" r="5" fill="url(#g-teal)"/><circle cx="1159.6" cy="70" r="5" fill="url(#g-teal)"/>
+<rect x="46.4" y="214.2" width="249.4" height="189.0" rx="14" fill="url(#glass)"/>
+<rect x="46.4" y="214.2" width="249.4" height="189.0" rx="14" fill="url(#sheen2)" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="265.8" cy="244.2" r="12" fill="url(#g-grey)"/>
+<rect x="260.8" y="239.2" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="266.7" y="239.2" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="260.8" y="245.1" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<rect x="266.7" y="245.1" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
+<text class="s" x="66.4" y="247.2" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CLIENT</text>
+<text class="s" x="66.4" y="272.2" font-size="15.40" fill="#F5F5FA" font-weight="600">OpenShift node</text>
+<text class="s" x="66.4" y="294.2" font-size="12.65" fill="#A9A9B8">CRI-O follows the IDMS and</text>
+<text class="s" x="66.4" y="312.2" font-size="12.65" fill="#A9A9B8">sends its own pull secret login.</text>
+<text class="m" x="66.4" y="332.2" font-size="11.55" fill="#8EE3F2" font-weight="500">registry.redhat.io/rhel9</text>
+<text class="m" x="66.4" y="349.2" font-size="11.55" fill="#8EE3F2" font-weight="500">→ …/redhat-operators/rhel9</text>
+<rect x="466.2" y="201.0" width="285.6" height="233.4" rx="14" fill="#8E6CF0" opacity=".45" filter="url(#glow)"/>
+<rect x="458.2" y="189.0" width="301.6" height="239.4" rx="14" fill="url(#hero)"/>
+<rect x="458.2" y="189.0" width="301.6" height="239.4" rx="14" fill="url(#sheen)" stroke="url(#edge)" stroke-width="1.2"/>
+<circle cx="729.8" cy="219.0" r="12" fill="#FFFFFF"/>
+<rect x="724.8" y="214.0" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="730.7" y="214.0" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="724.8" y="219.9" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<rect x="730.7" y="219.9" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
+<text class="s" x="478.2" y="222.0" font-size="9.35" fill="#DCCBFF" font-weight="500" letter-spacing="1.1">VIRTUAL REPOSITORY PROXY</text>
+<text class="s" x="478.2" y="247.0" font-size="15.40" fill="#F5F5FA" font-weight="600">quay-virtual-repos</text>
+<text class="s" x="478.2" y="269.0" font-size="12.65" fill="#E6DEF8">Read-only. No cache, no storage.</text>
+<text class="s" x="478.2" y="287.0" font-size="12.65" fill="#E6DEF8">Passes the node's login through.</text>
+<rect x="476.8" y="332.6" width="264.5" height="75.6" rx="10" fill="#1B1040" stroke="#B197FC" stroke-width="1"/>
+<text class="m" x="491.8" y="356.6" font-size="11.55" fill="#CDBBFF">"redhat-operators": [</text>
+<text class="m" x="505.8" y="374.2" font-size="11.55" fill="#F5F5FA" font-weight="500">"ops-4.21", "ops-4.20"</text>
+<text class="m" x="491.8" y="391.9" font-size="11.55" fill="#CDBBFF">]</text>
+<rect x="926.4" y="190.4" width="223.6" height="128.6" rx="14" fill="#B197FC" opacity=".16" filter="url(#glow)"/>
+<rect x="916.4" y="176.4" width="243.6" height="138.6" rx="14" fill="url(#b-teal)"/>
+<path d="M916.4,182.4 H1160.0 V301.0 a14,14 0 0 1 -14,14 H930.4 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M916.4,182.4 H1160.0 V301.0 a14,14 0 0 1 -14,14 H930.4 a14,14 0 0 1 -14,-14 Z" fill="url(#t-teal)"/>
+<rect x="916.4" y="176.4" width="243.6" height="138.6" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1038.2" cy="179.4" r="7" fill="url(#g-teal)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="948.4" cy="216.4" r="12" fill="url(#g-teal)"/>
+<rect x="942.9" y="211.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="942.9" y="215.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<rect x="942.9" y="219.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
+<text class="s" x="970.4" y="221.4" font-size="14.85" fill="#F5F5FA" font-weight="600">Quay org  ops-4.21</text>
+<text class="s" x="936.4" y="248.4" font-size="12.65" fill="#A9A9B8">newest version</text>
+<rect x="936.4" y="268.4" width="126.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="268.4" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="936.4" y="282.4" width="89.6" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="282.4" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="916.4" y="342.7" width="243.6" height="138.6" rx="14" fill="url(#b-plain)"/>
+<path d="M916.4,348.7 H1160.0 V467.3 a14,14 0 0 1 -14,14 H930.4 a14,14 0 0 1 -14,-14 Z" fill="url(#glass)"/>
+<path d="M916.4,348.7 H1160.0 V467.3 a14,14 0 0 1 -14,14 H930.4 a14,14 0 0 1 -14,-14 Z" fill="url(#sheen2)"/>
+<rect x="916.4" y="342.7" width="243.6" height="138.6" rx="14" fill="none" stroke="url(#edge2)" stroke-width="1"/>
+<circle cx="1038.2" cy="345.7" r="7" fill="url(#g-plain)" stroke="#09090E" stroke-width="2.2"/>
+<circle cx="948.4" cy="382.7" r="12" fill="url(#g-grey)"/>
+<rect x="942.9" y="377.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="942.9" y="381.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<rect x="942.9" y="385.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
+<text class="s" x="970.4" y="387.7" font-size="14.85" fill="#F5F5FA" font-weight="600">Quay org  ops-4.20</text>
+<text class="s" x="936.4" y="414.7" font-size="12.65" fill="#A9A9B8">previous version</text>
+<rect x="936.4" y="434.7" width="126.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="434.7" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<rect x="936.4" y="448.7" width="89.6" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
+<rect x="1116.0" y="448.7" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
+<path d="M295.8,308.7 L455.9,308.7" fill="none" stroke="#B197FC" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="295.8" cy="308.7" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<rect x="323.6" y="297.7" width="96.4" height="22" rx="11.0" fill="url(#g-teal)"/>
+<text class="s" x="371.8" y="312.7" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">pull by digest</text>
+<path d="M759.8,270.9 L852.2,270.9 Q864.2,270.9 864.2,258.9 L864.2,257.7 Q864.2,245.7 876.2,245.7 L910.4,245.7" fill="none" stroke="#B197FC" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-teal)"/>
+<circle cx="759.8" cy="270.9" r="3.6" fill="#09090E" stroke="#B197FC" stroke-width="1.6"/>
+<rect x="798.1" y="259.9" width="39.8" height="22" rx="11.0" fill="url(#g-teal)"/>
+<text class="s" x="818.0" y="274.9" font-size="11.00" fill="#0B0B12" text-anchor="middle" font-weight="600">1st</text>
+<path d="M759.8,365.4 L852.2,365.4 Q864.2,365.4 864.2,377.4 L864.2,400.0 Q864.2,412.0 876.2,412.0 L910.4,412.0" fill="none" stroke="#8A8A99" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 6" marker-end="url(#a-grey)"/>
+<circle cx="759.8" cy="365.4" r="3.6" fill="#09090E" stroke="#8A8A99" stroke-width="1.6"/>
+<rect x="797.0" y="354.4" width="42.0" height="22" rx="11.0" fill="url(#g-grey)" stroke="#FFFFFF" stroke-opacity=".10" stroke-width="1"/>
+<text class="s" x="818.0" y="369.4" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">2nd</text>
+<line x1="46.4" y1="508.7" x2="382.8" y2="508.7" stroke="#22222C" stroke-width="1"/>
+<circle cx="51.4" cy="527.7" r="4.5" fill="url(#g-teal)"/>
+<text class="s" x="64.4" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">The IDMS is written once</text>
+<text class="s" x="46.4" y="553.7" font-size="12.65" fill="#A9A9B8">It names the virtual path and never a real organisation.</text>
+<line x1="458.2" y1="508.7" x2="759.8" y2="508.7" stroke="#22222C" stroke-width="1"/>
+<circle cx="463.2" cy="527.7" r="4.5" fill="url(#g-teal)"/>
+<text class="s" x="476.2" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">Versions are a list</text>
+<text class="s" x="458.2" y="553.7" font-size="12.65" fill="#A9A9B8">Add or retire a version by editing one config file.</text>
+<text class="s" x="458.2" y="572.7" font-size="12.65" fill="#A9A9B8">No restart.</text>
+<line x1="852.6" y1="508.7" x2="1160.0" y2="508.7" stroke="#22222C" stroke-width="1"/>
+<circle cx="857.6" cy="527.7" r="4.5" fill="url(#g-violet)"/>
+<text class="s" x="870.6" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">Quay stays in charge</text>
+<text class="s" x="852.6" y="553.7" font-size="12.65" fill="#A9A9B8">Every request is authorised by Quay with the</text>
+<text class="s" x="852.6" y="572.7" font-size="12.65" fill="#A9A9B8">client's own login.</text>
+</svg>

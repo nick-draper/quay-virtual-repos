@@ -1,0 +1,325 @@
+---
+# Perses dashboard for quay-virtual-repos. Every series carries the instance
+# name as the `proxy` label, so several instances show as separate lines.
+#
+# Needs the Cluster Observability Operator with Perses enabled and a default
+# Prometheus datasource in this namespace (../quay-virtual-repos-thanos-querier-perses-datasource.yaml).
+# Not tested on a live cluster. Use this file when the cluster serves
+# perses.dev/v1alpha1 (dashboard body directly under spec).
+apiVersion: perses.dev/v1alpha1
+kind: PersesDashboard
+metadata:
+  name: quay-virtual-repos
+  namespace: quay-virtual-repos
+spec:
+  display:
+    name: quay-virtual-repos
+    description: What the proxy served, what it could not find, and how fast it answers.
+  duration: 6h
+  refreshInterval: 1m
+  panels:
+    manifestRate:
+      kind: Panel
+      spec:
+        display:
+          name: Image lookups per second
+          description: Manifest requests reaching the proxy. One line per instance name (the proxy label).
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: requests/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy) (rate(quay_virtual_repos_results_total{kind="manifest"}[$__rate_interval]))
+                seriesNameFormat: '{{proxy}}'
+    notFound:
+      kind: Panel
+      spec:
+        display:
+          name: Images not found
+          description: 'Lookups answered with not found, by virtual repo. No listed organisation had the image: mirror it, or check the organisation list in the config.'
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: requests/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (virtual) (rate(quay_virtual_repos_results_total{kind="manifest",result="not_found"}[$__rate_interval]))
+                seriesNameFormat: '{{virtual}}'
+    outcomes:
+      kind: Panel
+      spec:
+        display:
+          name: Request outcomes
+          description: 'Every call by instance and outcome: hit, not_found, auth, upstream_error, shed, read_only, bad_request, aborted.'
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: requests/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy, result) (rate(quay_virtual_repos_results_total{kind!="ping"}[$__rate_interval]))
+                seriesNameFormat: '{{proxy}} {{result}}'
+    manifestTime:
+      kind: Panel
+      spec:
+        display:
+          name: Manifest time (p50 and p95)
+          description: 'Time for the proxy to answer a manifest request, including the lookup on the registry behind it. This is the health signal: it should stay well under a second.'
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: seconds
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: histogram_quantile(0.5, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind="manifest"}[$__rate_interval])))
+                seriesNameFormat: '{{proxy}} p50'
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: histogram_quantile(0.95, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind="manifest"}[$__rate_interval])))
+                seriesNameFormat: '{{proxy}} p95'
+    layerTime:
+      kind: Panel
+      spec:
+        display:
+          name: Layer download time (p50 and p95)
+          description: Time to stream one layer to the node, first byte to last. Depends on layer size, so read it together with throughput. An image pull is several of these in parallel.
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: seconds
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: histogram_quantile(0.5, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind="blob"}[$__rate_interval])))
+                seriesNameFormat: '{{proxy}} p50'
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: histogram_quantile(0.95, sum by (le, proxy) (rate(quay_virtual_repos_request_duration_seconds_bucket{kind="blob"}[$__rate_interval])))
+                seriesNameFormat: '{{proxy}} p95'
+    throughput:
+      kind: Panel
+      spec:
+        display:
+          name: Throughput
+          description: Bytes sent to nodes per second by each instance.
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: bytes/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy) (rate(quay_virtual_repos_response_bytes_total[$__rate_interval]))
+                seriesNameFormat: '{{proxy}}'
+    inFlight:
+      kind: Panel
+      spec:
+        display:
+          name: Requests in flight
+          description: Requests being served right now. The limit is 1024 per pod; pulls are refused above it.
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: decimal
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy) (quay_virtual_repos_in_flight_requests)
+                seriesNameFormat: '{{proxy}}'
+    errors:
+      kind: Panel
+      spec:
+        display:
+          name: Upstream errors and cut-off downloads
+          description: Errors from the registry behind each instance, and responses that stopped before the body finished.
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: requests/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy) (rate(quay_virtual_repos_upstream_total{result="error"}[$__rate_interval]))
+                seriesNameFormat: '{{proxy}} upstream error'
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy) (rate(quay_virtual_repos_aborted_total[$__rate_interval]))
+                seriesNameFormat: '{{proxy}} aborted'
+    orgHits:
+      kind: Panel
+      spec:
+        display:
+          name: Images served, by Quay org
+          description: Which org answered. An old version's org that stays at zero for a week can be retired from config.json.
+        plugin:
+          kind: TimeSeriesChart
+          spec:
+            legend:
+              position: bottom
+              mode: list
+            yAxis:
+              format:
+                unit: requests/sec
+        queries:
+        - kind: TimeSeriesQuery
+          spec:
+            plugin:
+              kind: PrometheusTimeSeriesQuery
+              spec:
+                query: sum by (proxy, org) (rate(quay_virtual_repos_upstream_total{result="hit",kind="manifest"}[$__rate_interval]))
+                seriesNameFormat: '{{proxy}} {{org}}'
+  layouts:
+  - kind: Grid
+    spec:
+      display:
+        title: Lookups
+        collapse:
+          open: true
+      items:
+      - x: 0
+        y: 0
+        width: 12
+        height: 8
+        content:
+          $ref: '#/spec/panels/manifestRate'
+      - x: 12
+        y: 0
+        width: 12
+        height: 8
+        content:
+          $ref: '#/spec/panels/notFound'
+      - x: 0
+        y: 8
+        width: 24
+        height: 8
+        content:
+          $ref: '#/spec/panels/outcomes'
+  - kind: Grid
+    spec:
+      display:
+        title: Pull time
+        collapse:
+          open: true
+      items:
+      - x: 0
+        y: 0
+        width: 12
+        height: 8
+        content:
+          $ref: '#/spec/panels/manifestTime'
+      - x: 12
+        y: 0
+        width: 12
+        height: 8
+        content:
+          $ref: '#/spec/panels/layerTime'
+  - kind: Grid
+    spec:
+      display:
+        title: Load and errors
+        collapse:
+          open: true
+      items:
+      - x: 0
+        y: 0
+        width: 8
+        height: 8
+        content:
+          $ref: '#/spec/panels/throughput'
+      - x: 8
+        y: 0
+        width: 8
+        height: 8
+        content:
+          $ref: '#/spec/panels/inFlight'
+      - x: 16
+        y: 0
+        width: 8
+        height: 8
+        content:
+          $ref: '#/spec/panels/errors'
+      - x: 0
+        y: 8
+        width: 24
+        height: 8
+        content:
+          $ref: '#/spec/panels/orgHits'
+...
