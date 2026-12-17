@@ -29,7 +29,7 @@ to the reporter unless you ask otherwise.
 ## What matters most for this project
 
 The proxy sits between cluster nodes and a registry and passes logins
-through, so these are the areas where a report is most valuable:
+through. We most want to hear about:
 
 - anything that lets a client read an image its own login could not read
   directly from the registry

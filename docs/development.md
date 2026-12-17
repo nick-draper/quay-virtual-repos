@@ -27,7 +27,7 @@ test/                      check-manifests.sh, end-to-end test, functional smoke
 
 ```bash
 make help         # list every task
-make build        # both binaries into ./bin
+make build        # the binary into ./bin
 make test         # unit tests with the race detector
 make cover        # the same with a coverage report (coverage.html)
 make lint         # gofmt, vet, standard-library check, shellcheck, manifests
@@ -91,8 +91,6 @@ tools and actions are pinned; nothing uses `latest`.
 
 ## Build
 
-Every image and toolchain is pinned to a specific version; nothing uses `latest`.
-
 | Component | Pinned to | Where |
 |---|---|---|
 | Base image registry | `registry.access.redhat.com/ubi9` (in a disconnected environment pass `--build-arg BASE_REGISTRY=<your registry>/ubi9`) | `ARG BASE_REGISTRY` in `build/Containerfile` |
@@ -107,8 +105,8 @@ Every image and toolchain is pinned to a specific version; nothing uses `latest`
 | `quay-virtual-repos:1.0.0` | default (last stage) | proxy on `ubi-minimal` | the proxy |
 | `quay-virtual-repos-tools:1.0.0` | `--target tools` | proxy, `skopeo`, `vrepo-smoke` | tools pod |
 
-On the connected build server (`go vet` and all tests run inside the build, so
-a failing test stops it):
+Build on the connected build server. `go vet` and all tests run inside the
+build, so a failing test stops it:
 
 ```bash
 ./build/check-base-tags.sh          # pinned vs newest tags; bump the ARGs if newer

@@ -106,7 +106,7 @@ oc rollout status -n quay-virtual-repos deployment/quay-virtual-repos
 What gets created: Namespace, ServiceAccount, ConfigMap (config and trusted
 CA bundle), Deployment (3 pods on 3 different nodes), Service, Route,
 PodDisruptionBudget, HorizontalPodAutoscaler (3 to 6) and NetworkPolicy, plus
-the CronJob, ServiceMonitor and PrometheusRule from the two components.
+the ServiceMonitor and PrometheusRule from the monitoring component.
 
 ## 4. Verify
 
