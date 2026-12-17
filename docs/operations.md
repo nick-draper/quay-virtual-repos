@@ -8,19 +8,18 @@
 
 ## Version lifecycle (example: Pipelines 1.19 → 1.20)
 
-![Seven steps to add a version and retire the old one](diagrams/version-lifecycle.svg)
+![Six steps to add a version and retire the old one](diagrams/version-lifecycle.svg)
 
 | Step | Action | Nodes touched? |
 |---|---|---|
-| 1. Mirror | Create org `pipelines-1-20` on **both** registries with the read team, then `oc-mirror` 1.20 into the cluster registry | No |
-| 2. Publish | Add `"pipelines-1-20"` to the **front** of the list in **both** `config.json` files | No |
-| 3. Sync | Copy the new org to the backup registry: run [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync) by hand and check its summary shows `failed: 0` (or mirror into the backup registry yourself) | No |
-| 4. Upgrade | CatalogSource → the 1.20 catalog (point it directly at a registry tag), Subscription → `pipelines-1.20`, approve the InstallPlan | No |
-| 5. Retire (soft) | Remove `"pipelines-1-19"` from both `config.json` files. Reversible. | No |
-| 6. Soak | Restart operator pods, run a PipelineRun, watch the metric below and pull events | No |
-| 7. Delete | Delete the org `pipelines-1-19` on both registries | No |
+| 1. Mirror | Create org `pipelines-1-20` with the read team, then `oc-mirror` 1.20 into it | No |
+| 2. Publish | Add `"pipelines-1-20"` to the **front** of the list in `config.json` | No |
+| 3. Upgrade | CatalogSource → the 1.20 catalog (point it directly at a registry tag), Subscription → `pipelines-1.20`, approve the InstallPlan | No |
+| 4. Retire (soft) | Remove `"pipelines-1-19"` from `config.json`. Reversible. | No |
+| 5. Soak | Restart operator pods, run a PipelineRun, watch the metric below and pull events | No |
+| 6. Delete | Delete the org `pipelines-1-19` | No |
 
-Is 1.19 still in use? Before step 5:
+Is 1.19 still in use? Before step 4:
 
 ```promql
 sum by (org) (increase(quay_virtual_repos_upstream_total{virtual="redhat-operators",result="hit"}[7d]))
@@ -28,10 +27,10 @@ sum by (org) (increase(quay_virtual_repos_upstream_total{virtual="redhat-operato
 
 ## Change the config
 
-| Instance | How | Takes effect |
+| Where it runs | How | Takes effect |
 |---|---|---|
-| Main | edit the overlay's `config.json` (`deploy/cluster/overlays/main/generators/workload/config-map/config.json`), then `oc apply -k deploy/cluster/overlays/main` | within about two minutes (kubelet refresh plus the 10 second poll); pods do not restart |
-| Backup | edit `/etc/quay-virtual-repos/config.json` on the host | within 10 seconds; no restart |
+| OpenShift | edit the overlay's `config.json` (`deploy/cluster/overlays/main/generators/workload/config-map/config.json`), then `oc apply -k deploy/cluster/overlays/main` | within about two minutes (kubelet refresh plus the 10 second poll); pods do not restart |
+| Podman host | edit `/etc/quay-virtual-repos/config.json` on the host | within 10 seconds; no restart |
 
 Check the file first: `quay-virtual-repos --check-config --config config.json`.
 A file that fails validation is ignored, logged once and counted in
@@ -64,7 +63,7 @@ A file that fails validation is ignored, logged once and counted in
 
 Start with the `request` log lines (see [monitoring](monitoring.md#call-log)):
 `oc logs -n quay-virtual-repos deploy/quay-virtual-repos` on the cluster,
-`journalctl -u quay-virtual-repos` on the mirror registry host.
+`journalctl -u quay-virtual-repos` on a podman host.
 
 | Symptom | Likely cause | What to check |
 |---|---|---|
@@ -99,11 +98,11 @@ oc rsh -n quay-virtual-repos quay-virtual-repos-tools     # then run: vrepo-smok
 ## Upgrade the proxy
 
 1. Build or pull the new image version and copy it to the registry the
-   instances pull from.
-2. Main: change `newTag` in the overlay's `kustomization.yaml` and apply. The rollout is one
+   proxy is pulled from.
+2. On OpenShift: change `newTag` in the overlay's `kustomization.yaml` and apply. The rollout is one
    pod at a time (`maxUnavailable: 0`), and each pod waits for running
    downloads before it stops.
-3. Backup: change `IMAGE` in `/etc/sysconfig/quay-virtual-repos`, pull the
-   image, `systemctl restart quay-virtual-repos`. Nodes that were using it
-   retry against the main instance.
-4. Check `quay_virtual_repos_build_info` shows the new version on both.
+3. On a podman host: change `IMAGE` in `/etc/sysconfig/quay-virtual-repos`,
+   pull the image, `systemctl restart quay-virtual-repos`. Pulls in flight
+   are retried by the node.
+4. Check `quay_virtual_repos_build_info` shows the new version.

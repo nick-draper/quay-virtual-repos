@@ -8,7 +8,7 @@
 ## The config file
 
 `config.json` (ConfigMap `quay-virtual-repos-config` on the cluster,
-`/etc/quay-virtual-repos/config.json` on the mirror registry host):
+`/etc/quay-virtual-repos/config.json` on a podman host):
 
 | Field | Meaning |
 |---|---|

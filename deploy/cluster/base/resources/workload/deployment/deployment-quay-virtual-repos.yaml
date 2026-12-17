@@ -54,15 +54,15 @@ spec:
             - --listen=:8080
             - --admin-listen=:8081
           env:
-            # Added to every log line and metric as proxy="main", so logs and
-            # dashboards tell this instance from the backup.
+            # Added to every log line and metric as proxy="main". It only matters
+            # when you run more than one instance.
             - name: QUAY_VREPOS_INSTANCE_NAME
               value: main
             - name: QUAY_VREPOS_LOG_LEVEL
               value: info
             # A dozen nodes x 6 parallel layer downloads x a few images at once is
             # a few hundred streams at the very worst; anything past this is a
-            # fault, and is refused quickly so nodes use the backup instead.
+            # fault, and is refused quickly so nodes can try their next mirror.
             - name: QUAY_VREPOS_MAX_IN_FLIGHT
               value: "1024"
             - name: QUAY_VREPOS_STREAM_IDLE_TIMEOUT
@@ -91,7 +91,7 @@ spec:
               containerPort: 8081
           # Ready means the cluster registry answers right now. When it does
           # not, all pods go not-ready, the Route answers 503 at once, and the
-          # nodes move on to the backup instance in the IDMS.
+          # nodes move on to their next mirror, if the IDMS lists one.
           readinessProbe:
             httpGet:
               path: /readyz

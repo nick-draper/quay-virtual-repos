@@ -84,13 +84,13 @@ func TestHistogramBucketsAreCumulative(t *testing.T) {
 
 func TestInstanceNameIsAddedToEverySample(t *testing.T) {
 	m := New()
-	m.SetName("backup")
+	m.SetName("second")
 	m.Request("manifest", 200)
 	for _, line := range strings.Split(strings.TrimSpace(scrape(m)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
 		}
-		if !strings.Contains(line, `proxy="backup"`) {
+		if !strings.Contains(line, `proxy="second"`) {
 			t.Fatalf("sample without the instance label: %s", line)
 		}
 	}

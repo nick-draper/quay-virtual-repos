@@ -9,7 +9,7 @@ renders the same on GitHub in light and dark mode, in a browser and in a PDF.
 
 One visual system for all diagrams: glass cards on a near-black canvas. Every
 surface is a soft gradient with a light top edge. Purple, with a glow, marks
-the main path; cyan is the backup path, blue is sync and success, pink is
+the main path; cyan is the secondary path, blue is sync and success, pink is
 failure. Thin rounded connectors carry pill tags.
 
 Diagrams are written on a 1040-wide grid and scaled by SX and SY when drawn,
@@ -36,7 +36,7 @@ INK = "#0B0B12"     # text on a filled accent
 TONES = {
     "plain":  dict(fg=TEXT,      stroke=GREY,   fill=PAPER),
     "teal":   dict(fg="#CDBBFF", stroke=PURPLE, fill=PAPER),   # main path
-    "violet": dict(fg="#8EE3F2", stroke=CYAN,   fill=PAPER),   # backup path
+    "violet": dict(fg="#8EE3F2", stroke=CYAN,   fill=PAPER),   # secondary path
     "green":  dict(fg="#B4C6FF", stroke=BLUE,   fill=PAPER),   # success, sync
     "red":    dict(fg="#FFA3B8", stroke=PINK,   fill=PAPER),   # failure
     "grey":   dict(fg=TEXT2,     stroke="#8A8A99", fill=PAPER),
@@ -584,33 +584,21 @@ def problem():
 
 
 def layout():
-    d = Doc("layout", "Production layout", "Two instances, two registries, one mirror list",
-            "Nodes try the main instance first and fall back by themselves. The backup does not depend on the cluster.", 700)
-    d.group(40, 156, 652, 352, "OpenShift cluster", tab=270)
-    d.node(64, 188, 160, 112, "CRI-O on nodes", ["IDMS paths with", "no version, mirrors", "tried in order."], kind="Clients")
-    d.node(302, 188, 150, 112, "Route", ["edge TLS"], kind="Ingress", mono=["registry.apps", ".example.com"])
-    d.node(302, 364, 150, 116, "Main instance", ["Deployment, 3 pods,", "HPA 3 to 6, PDB,", "NetworkPolicy"], tone="teal", kind="Proxy")
-    cr = d.store(508, 184, 160, 116, "Cluster Quay", ["Quay operator"], "teal", "the authority")
-    d.node(508, 364, 160, 116, "Registry sync", ["quay-registry-sync,", "a separate project.", "Adds, never replaces."], kind="CronJob")
-    d.node(64, 364, 160, 116, "Monitoring", ["Prometheus, alerts,", "Perses dashboard"], kind="Observability",
-           mono=["scrapes :8081, :8445"])
-    d.group(742, 156, 258, 352, "Mirror registry host", "violet", tab=70)
-    d.node(762, 188, 218, 112, "Backup instance", ["systemd + podman,", "serves TLS itself"], tone="violet", kind="Proxy",
-           mono=["mirror.example.com:8444"])
-    mr = d.store(762, 364, 218, 116, "Mirror registry", ["Quay, same host"], "violet", ":8443")
-    er = d.store(420, 548, 230, 96, "Existing registry", ["optional third mirror"])
-    # arrows
-    d.arrow([(224, 232), (300, 232)], "teal", label="1st", sw=1.7)
-    d.arrow([(377, 300), (377, 362)], "teal", sw=1.7)
-    d.arrow([(452, 392), (480, 392), (480, cr[2]), (cr[0], cr[2])], "teal", sw=1.7)
-    d.arrow([(144, 188), (144, 134), (790, 134), (790, 186)], "violet", label="2nd mirror", sw=1.7)
-    d.arrow([(871, 300), (871, mr[3])], "violet", sw=1.7)
-    d.arrow([(104, 300), (104, 332), (52, 332), (52, er[2]), (er[0], er[2])], "grey", dash=True, label="3rd mirror")
-    d.arrow([(588, 364), (588, cr[4])], "grey", label="reads")
-    d.arrow([(668, mr[2]), (mr[0], mr[2])], "green", sw=1.7)
-    d.arrow([(224, 436), (300, 436)], "grey", dash=True)
-    legend(d, 676, [("teal", "first mirror: main instance"), ("violet", "second mirror: backup instance"),
-                    ("green", "sync, one way"), ("grey", "optional or supporting path")])
+    d = Doc("layout", "Where it runs", "On OpenShift, between the nodes and Quay",
+            "Nodes pull a version-free path. The proxy answers from the organisations listed in its config.", 590)
+    d.group(40, 156, 960, 364, "OpenShift cluster", tab=420)
+    d.node(64, 200, 170, 112, "CRI-O on nodes", ["IDMS paths with", "no version in them"], kind="Clients")
+    d.node(300, 200, 170, 112, "Route", ["edge TLS"], kind="Ingress", mono=["registry.apps", ".example.com"])
+    d.node(536, 190, 200, 132, "quay-virtual-repos", ["Deployment, 3 pods,", "HPA 3 to 6, PDB,", "NetworkPolicy"], tone="teal", kind="Proxy")
+    q = d.store(806, 194, 170, 124, "Cluster Quay", ["one org per version"], "teal", "the authority")
+    d.node(300, 384, 170, 108, "Config", ["ConfigMap, reloaded", "with no restart"], kind="Versions", mono=["config.json"])
+    d.node(806, 384, 170, 108, "Monitoring", ["Prometheus, alerts,", "optional dashboard"], kind="Observability")
+    d.arrow([(234, 256), (298, 256)], "teal", sw=1.7)
+    d.arrow([(470, 256), (534, 256)], "teal", sw=1.7)
+    d.arrow([(736, q[2]), (q[0], q[2])], "teal", sw=1.7)
+    d.arrow([(470, 438), (606, 438), (606, 324)], "grey", label="org list")
+    d.arrow([(806, 438), (680, 438), (680, 324)], "grey", dash=True, label=":8081")
+    legend(d, 556, [("teal", "path a pull takes"), ("grey", "config and monitoring")])
     return d
 
 
@@ -671,17 +659,15 @@ def pull_sequence():
 
 
 def failover():
-    d = Doc("failover", "What happens when something fails", "Every failure answer moves the node to its next mirror",
-            "The node walks its mirror list by itself. Nothing in the proxy has to detect or announce a failure.", 500)
+    d = Doc("failover", "What happens when something fails", "Every failure answer lets the node move on",
+            "A node treats each answer below as: try the next mirror. Nothing in the proxy has to announce a failure.", 500)
     y = 164
-    d.node(40, y, 172, 110, "Node pulls", ["an image by digest,", "through the IDMS", "mirror list"], kind="Start")
-    d.node(272, y, 178, 110, "Main instance", ["on the cluster,", "in front of cluster Quay"], tone="teal", kind="1st mirror")
-    d.node(562, y, 178, 110, "Backup instance", ["on the mirror host,", "in front of mirror Quay"], tone="violet", kind="2nd mirror")
-    d.node(852, y, 148, 110, "Third mirror", ["optional existing", "registry"], kind="3rd mirror")
-    d.arrow([(212, y + 55), (270, y + 55)], "grey")
-    d.arrow([(450, y + 55), (560, y + 55)], "red", dash=True, label="any error")
-    d.arrow([(740, y + 55), (850, y + 55)], "red", dash=True, label="any error")
-    for x, w, s in ((272, 178, "Pulled through main"), (562, 178, "Pulled through backup"), (852, 148, "Pulled from third")):
+    d.node(40, y, 200, 110, "Node pulls", ["an image by digest,", "through the IDMS", "mirror list"], kind="Start")
+    d.node(380, y, 240, 110, "quay-virtual-repos", ["in front of Quay"], tone="teal", kind="1st mirror")
+    d.node(760, y, 240, 110, "Next mirror", ["another registry or instance,", "if the IDMS lists one"], kind="Optional")
+    d.arrow([(240, y + 55), (378, y + 55)], "grey")
+    d.arrow([(620, y + 55), (758, y + 55)], "red", dash=True, label="any error")
+    for x, w, s in ((380, 240, "Pulled through the proxy"), (760, 240, "Pulled from the next mirror")):
         d.arrow([(x + w / 2, y + 110), (x + w / 2, y + 174)], "green", label="200")
         d.titled(x, y + 176, w, 40, s, "green", 12.5)
     d.caps(40, 416, "The error answers", TEXT3, 9.5)
@@ -720,21 +706,20 @@ def internals():
 
 def lifecycle():
     d = Doc("version-lifecycle", "Operations", "Add a version, then retire the old one",
-            "Seven steps, none of which touches the IDMS or drains a node.", 348)
-    items = [("Mirror", "New org on both registries, then mirror into the main one."),
-             ("Publish", "Add the org to the front of both config files."),
-             ("Sync", "Copy the new org to the backup registry."),
+            "Six steps, none of which touches the IDMS or drains a node.", 336)
+    items = [("Mirror", "Create the new org and mirror the version into it."),
+             ("Publish", "Add the org to the front of the list in config.json."),
              ("Upgrade", "Point the operator at the new catalog."),
-             ("Retire", "Remove the old org from both config files."),
+             ("Retire", "Remove the old org from the list."),
              ("Soak", "Watch hits by org for a week."),
-             ("Delete", "Delete the old org on both registries.")]
-    steps(d, 150, items, h=118, gap=16, tone_of=lambda i: "teal" if i in (1, 4) else "plain")
-    d.note(40, 300, "Config only", "Steps 2 and 5 are the only changes to the proxy, and both are a one-line edit that is reversible.", 900)
+             ("Delete", "Delete the old org.")]
+    steps(d, 150, items, h=106, gap=18, tone_of=lambda i: "teal" if i in (1, 3) else "plain")
+    d.note(40, 288, "Config only", "Steps 2 and 4 are the only changes to the proxy, and both are a one-line edit that is reversible.", 900)
     return d
 
 
 def install_steps():
-    d = Doc("install-openshift", "Install on OpenShift", "Eight steps from images to monitoring",
+    d = Doc("install-openshift", "Install on OpenShift", "Seven steps from images to monitoring",
             "Check the result of each step before the next. Steps 5 and 6 are the only ones that touch the nodes.", 400)
     a = [("Images", "Copy both images to a registry the cluster registry does not back."),
          ("Quay logins", "Orgs, a read team, and a login proven against Quay itself."),
@@ -742,43 +727,42 @@ def install_steps():
          ("Verify", "Pods ready, 401 on the Route, a real pull by digest.")]
     b = [("Pull secret", "Add an entry for the proxy's exact host and port."),
          ("IDMS", "Version-free paths. Adding mirrors does not drain."),
-         ("Backup registry", "Copy the same images to it with quay-registry-sync."),
          ("Monitoring", "ServiceMonitor, alerts, optional dashboard.")]
     steps(d, 150, a, h=100)
     y2 = 276
     n = len(b)
     gap = 22
+    wa = (W - 80 - gap * (len(a) - 1)) / len(a)
     w = (W - 80 - gap * (n - 1)) / n
     for i, (title, body) in enumerate(b):
         x = 40 + i * (w + gap)
         tone = "violet" if i < 2 else "plain"
-        t = TONES[tone]
         d._frame(x, y2, w, 100, tone, title)
         d.badge(x + 22, y2 + 24, i + 5, tone if tone != "plain" else "teal", 10)
         d.text(x + 41, y2 + 29, title, 14, TEXT, 700)
         ty = y2 + 52
         for ln in wrap(body, w * SX - 34, 11):
-            d.text(x + 14, ty, ln, 11, "#E6DEF8" if tone == "teal" else TEXT2)
+            d.text(x + 14, ty, ln, 11, TEXT2)
             ty += 14
         if i < n - 1:
             d.arrow([(x + w + 3, y2 + 50), (x + w + gap - 3, y2 + 50)], "grey")
-    d.arrow([(W - 40 - w / 2, 250), (W - 40 - w / 2, 263), (40 + w / 2, 263), (40 + w / 2, 274)], "grey")
+    d.arrow([(W - 40 - wa / 2, 250), (W - 40 - wa / 2, 263), (40 + w / 2, 263), (40 + w / 2, 274)], "grey")
     return d
 
 
 def podman_host():
-    d = Doc("podman-host", "Backup instance", "One systemd service beside the mirror registry",
-            "It serves TLS itself with the host certificate and needs nothing from the cluster to start.", 480)
-    d.node(40, 200, 168, 100, "Cluster nodes", ["second mirror", "in the IDMS"], kind="Clients")
-    d.node(40, 346, 168, 92, "Cluster monitoring", ["optional scrape"], kind="Observability")
-    d.group(302, 156, 698, 300, "Mirror registry host: RHEL, podman, systemd", "violet")
+    d = Doc("podman-host", "Install on a podman host", "One systemd service beside Quay on the same host",
+            "It serves TLS itself with the host certificate, and reloads config and certificates with no restart.", 480)
+    d.node(40, 200, 168, 100, "Clients", ["cluster nodes,", "skopeo, podman"], kind="Pulls")
+    d.node(40, 346, 168, 92, "Prometheus", ["optional scrape"], kind="Observability")
+    d.group(302, 156, 698, 300, "Registry host: RHEL, podman, systemd", "violet")
     d.node(326, 188, 270, 128, "quay-virtual-repos.service", ["One container, host network, runs as", "user 1001. Restarts on failure."],
-           tone="violet", kind="systemd unit", mono=["--instance-name=backup"])
-    mr = d.store(770, 188, 206, 128, "Mirror registry", ["Quay on the same host"], mono=":8443")
+           tone="violet", kind="systemd unit", mono=["podman run ... --read-only"])
+    mr = d.store(770, 188, 206, 128, "Quay", ["on the same host"], mono=":8443")
     d.node(326, 346, 650, 92, "/etc/quay-virtual-repos/", ["Hot-reloaded: a new config or a renewed certificate is picked up with no restart."],
            kind="Files", mono=["config.json   tls.crt   tls.key   ca-bundle.pem        /etc/sysconfig/quay-virtual-repos"])
     d.arrow([(208, 236), (324, 236)], "violet", label=":8444 TLS", sw=1.7)
-    d.arrow([(596, mr[2]), (mr[0], mr[2])], "violet", label="node's login", sw=1.7)
+    d.arrow([(596, mr[2]), (mr[0], mr[2])], "violet", label="client's login", sw=1.7)
     d.arrow([(208, 392), (256, 392), (256, 284), (324, 284)], "grey", dash=True, label=":8445")
     d.arrow([(461, 346), (461, 318)], "grey")
     return d

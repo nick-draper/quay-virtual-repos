@@ -10,7 +10,7 @@
 
 Every call to the registry port writes one JSON line named `request`
 (`oc logs deploy/quay-virtual-repos`, or `journalctl -u quay-virtual-repos`
-on the mirror registry host):
+on a podman host):
 
 ```json
 {"level":"INFO","msg":"request","proxy":"main","kind":"manifest","result":"not_found","status":404,
@@ -20,17 +20,12 @@ on the mirror registry host):
 
 | Field | Meaning |
 |---|---|
-| `proxy` | which instance wrote the line: `main` (registry.apps, first IDMS mirror) or `backup` (mirror registry host, second IDMS mirror). Set with `--instance-name` |
+| `proxy` | the name of the instance that wrote the line, set with `--instance-name` (default `main`). It only matters when you run more than one |
 | `kind` | `manifest`, `blob`, `tags`, `ping`, `other` |
 | `result` | `hit`, `not_found`, `auth`, `upstream_error`, `shed`, `read_only`, `bad_request`, `aborted` |
 | `org` | the Quay org that served a hit |
 | `tried` | how many orgs were asked |
 | `bytes`, `ms` | body bytes sent and time to the last byte |
-
-A fallback shows as a `not_found` or `upstream_error` manifest line on `main`
-followed by a `hit` for the same `repo` and `ref` on `backup`. When the main
-instance is unreachable there is no line on `main` at all; any manifest line
-on `backup` means a node fell back.
 
 The proxy sees single requests, not whole pulls. An image pull is one or two
 manifest requests and then its layers in parallel, so "pull time" is read as
@@ -54,11 +49,10 @@ Every series carries `proxy="<instance name>"`.
 | `quay_virtual_repos_build_info{version}` | running version |
 
 Scraping needs user workload monitoring on the cluster. The ServiceMonitor
-and alert rules for the main instance are the Kustomize component
+and alert rules are the Kustomize component
 `deploy/cluster/components/monitoring/`, which `deploy/cluster/overlays/main`
-includes. To see the backup instance on the
-same dashboard, apply `deploy/monitoring/backup/` after putting the mirror
-registry host's IP address into the Endpoints file.
+includes. On a podman host the same metrics are on the admin port (8445 by
+default) for whatever Prometheus you run.
 
 ## Alerts
 
@@ -76,12 +70,10 @@ The PrometheusRule in `deploy/cluster/components/monitoring/`:
 ## Dashboard (Perses)
 
 `deploy/monitoring/perses/` has a `PersesDatasource` (Thanos Querier) and a
-`PersesDashboard` with eleven panels: lookups by mirror, fallback share, images
-the main registry did not have, lookups that fell through to the third mirror, outcomes, manifest and layer p50/p95,
-throughput, in-flight, errors, hits by org. It needs the Cluster Observability
+`PersesDashboard` with nine panels: lookups, images not found, outcomes,
+manifest and layer p50/p95, throughput, in-flight, errors, hits by org. It needs the Cluster Observability
 Operator with Perses enabled. Apply the dashboard variant that matches
-`oc api-resources --api-group=perses.dev`. The backup only appears on it once
-`deploy/monitoring/backup/` is applied. These manifests have not been run on
+`oc api-resources --api-group=perses.dev`. These manifests have not been run on
 a cluster yet.
 
 ## Useful queries
@@ -92,13 +84,12 @@ Which org served pulls in the last week (is an old version still in use?):
 sum by (org) (increase(quay_virtual_repos_upstream_total{virtual="redhat-operators",result="hit"}[7d]))
 ```
 
-Share of image lookups served by the backup instance (how often nodes fall
-back):
+Share of image lookups that no listed org could serve:
 
 ```promql
-sum(rate(quay_virtual_repos_results_total{proxy="backup",kind="manifest",result="hit"}[1h]))
+sum(rate(quay_virtual_repos_results_total{kind="manifest",result="not_found"}[1h]))
 /
-sum(rate(quay_virtual_repos_results_total{kind="manifest",result="hit"}[1h]))
+sum(rate(quay_virtual_repos_results_total{kind="manifest"}[1h]))
 ```
 
 Layer download time, 95th percentile:

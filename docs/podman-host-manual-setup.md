@@ -1,4 +1,4 @@
-# Backup proxy on the registry server: step by step commands
+# Install on a podman host: step by step commands
 
 These are the same actions `deploy/podman-host/install.sh` performs, written out so you can run and check each one. Nothing from the repository is needed on the host: the three files are created by the commands below. Run everything as root (`sudo -i`) on `mirror.example.com`, the same way the registry behind it runs.
 
@@ -84,10 +84,10 @@ This is an example config. Its fields:
 
 | Field | Meaning |
 |---|---|
-| `upstream` | The registry behind the proxy: the mirror registry on 8443 |
+| `upstream` | The registry behind the proxy: the Quay on this host, on 8443 |
 | `virtualRepos` | Each virtual name and the real orgs behind it, searched in the order listed. `redhat-operators` is the name that goes into the IDMS. `platform-images` is a second example, for base and platform images |
 | `streamBlobs` | `true`: layers are streamed through the proxy, so nodes need no direct route or login to 8443 |
-| `allowAnonymous` | `false`: every call must carry a login, which is passed through to the mirror registry |
+| `allowAnonymous` | `false`: every call must carry a login, which is passed through to the registry |
 
 A saved change is picked up within 10 seconds with no restart. If the file has a mistake, the proxy logs an error and keeps the previous config. The login the nodes use (`registry_pull_svc`) must be in the `readers` team of every org listed.
 
@@ -109,6 +109,7 @@ IMAGE=$IMAGE
 HOST_FQDN=$HOST_FQDN
 LISTEN_PORT=$LISTEN_PORT
 ADMIN_LISTEN=:$ADMIN_PORT
+INSTANCE_NAME=main
 MEMORY=1g
 CPUS=2
 EOF
@@ -120,15 +121,15 @@ cat /etc/sysconfig/quay-virtual-repos
 
 ```bash
 cat > /etc/systemd/system/quay-virtual-repos.service <<'EOF'
-# Backup instance of quay-virtual-repos, in front of the mirror registry.
+# quay-virtual-repos on a podman host, in front of the Quay on the same host.
 # Installed as /etc/systemd/system/quay-virtual-repos.service.
 #
-# Written for RHEL 8 with podman 4.0 (no quadlet), run by root like the mirror
+# Written for RHEL 8 with podman 4.0 (no quadlet), run by root like the
 # registry's own units. The proxy serves HTTPS itself with the host's
 # certificate, so no nginx change is needed, and it reloads a renewed
 # certificate without a restart.
 [Unit]
-Description=quay-virtual-repos (virtual repository proxy for the mirror registry)
+Description=quay-virtual-repos (virtual repository proxy for Quay)
 Wants=network-online.target
 After=network-online.target quay-app.service
 RequiresMountsFor=%t/containers
@@ -161,7 +162,7 @@ ExecStart=/usr/bin/podman run \
     --log-driver journald \
     -v /etc/quay-virtual-repos:/etc/quay-virtual-repos:ro,Z \
     ${IMAGE} \
-    --instance-name=backup \
+    --instance-name=${INSTANCE_NAME} \
     --config=/etc/quay-virtual-repos/config.json \
     --listen=:${LISTEN_PORT} \
     --admin-listen=${ADMIN_LISTEN} \
@@ -189,7 +190,7 @@ Skip this step if `firewalld` is not running.
 ```bash
 systemctl is-active firewalld      # if "inactive", skip the rest of this step
 firewall-cmd --permanent --add-port=$LISTEN_PORT/tcp
-firewall-cmd --permanent --add-port=$ADMIN_PORT/tcp     # metrics, scraped by the cluster
+firewall-cmd --permanent --add-port=$ADMIN_PORT/tcp     # metrics, only if something off this host scrapes them
 firewall-cmd --reload
 firewall-cmd --list-ports
 ```
@@ -229,11 +230,11 @@ echo "digest: $D"                     # must show sha256: and 64 characters
 skopeo copy --src-creds "registry_pull_svc:$PW" \
   docker://mirror.example.com:8444/redhat-operators/$REPO@$D dir:/tmp/bk-test && rm -rf /tmp/bk-test
 
-# 9.5 One "request" line per call, with "proxy":"backup" and "result":"hit"
+# 9.5 One "request" line per call, with "proxy":"main" and "result":"hit"
 journalctl -u quay-virtual-repos -n 5 --no-pager
 ```
 
-How 9.4 tests the virtual repo: the first two skopeo commands go straight to the mirror registry on 8443 with the real org name, only to find the digest of an image that exists. The `skopeo copy` then asks the proxy on 8444 for `redhat-operators/...@sha256:...`. No org called `redhat-operators` exists, so the copy can only succeed if the proxy resolved the virtual name to the real org. It pulls by digest because that is how cluster nodes pull through an IDMS.
+How 9.4 tests the virtual repo: the first two skopeo commands go straight to the registry on 8443 with the real org name, only to find the digest of an image that exists. The `skopeo copy` then asks the proxy on 8444 for `redhat-operators/...@sha256:...`. No org called `redhat-operators` exists, so the copy can only succeed if the proxy resolved the virtual name to the real org. It pulls by digest because that is how cluster nodes pull through an IDMS.
 
 ## Later changes
 

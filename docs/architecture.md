@@ -6,7 +6,7 @@ client's own login through to the registry behind it. Its one job is to make
 several real Quay organisations look like one repository path.
 
 - [The problem it solves](#the-problem-it-solves)
-- [Production layout](#production-layout-two-instances-two-registries)
+- [Where it runs](#where-it-runs)
 - [How a pull is served](#how-a-pull-is-served)
 - [What happens when something fails](#what-happens-when-something-fails)
 - [Inside the process](#inside-the-process)
@@ -33,35 +33,27 @@ So:
 - **The IDMS never changes for a new version.** Versions are an ordered list
   in the proxy's config file, which is reloaded without a restart.
 
-## Production layout: two instances, two registries
+## Where it runs
 
-One instance fronts exactly one registry. Production runs two instances of
-the same image and the IDMS lists both. An existing registry can stay as an
-optional third mirror while you migrate.
+One instance fronts exactly one registry. It is the same image either way:
 
-![Production layout: main instance on the cluster, backup instance on the mirror registry host, a sync job between the registries](diagrams/layout.svg)
+![The proxy on OpenShift, between the nodes and the cluster Quay](diagrams/layout.svg)
 
-| | Main | Backup |
+| | On OpenShift | On a podman host |
 |---|---|---|
-| Runs on | OpenShift, namespace `quay-virtual-repos` | mirror registry host, systemd + podman |
+| Runs as | a Deployment in namespace `quay-virtual-repos` | a systemd service that runs one container |
 | Deploy files | `deploy/cluster/` (Kustomize base, overlays, components) | `deploy/podman-host/` |
-| Upstream | cluster registry (Quay operator) | mirror registry |
+| Upstream | the cluster's Quay | the Quay on that host |
 | TLS | Route (edge) | the proxy itself, with the host certificate |
 | Config change | edit the overlay's `config.json`, `oc apply -k` | edit `/etc/quay-virtual-repos/config.json` |
 
-A node tries the main instance first. If it answers with an error (cluster
-registry down, proxy pods not ready, image not there), the node tries the
-backup by itself. The backup does not depend on the cluster at all, which
-matters because the cluster registry's own images are pulled through this
-path.
+### More than one instance
 
-**Keep the two `config.json` files in step**: same virtual names, same org
-names. Keeping the *images* aligned is a separate job,
-[quay-registry-sync](https://github.com/nick-draper/quay-registry-sync), which can read the org list straight from
-the proxy config. The config files are yours.
-
-A single instance in front of a single registry also works. The second
-instance and the registry sync are there for resilience.
+Nothing stops you running a second instance in front of a second registry and
+listing both in the IDMS. The instances do not know about each other: the
+node walks its mirror list and tries the next one when the first errors or
+does not have the image. Give each instance the same virtual names, and its
+own `--instance-name` so logs and metrics tell them apart.
 
 ## How a pull is served
 
@@ -87,7 +79,8 @@ instance and the registry sync are there for resilience.
 
 ## What happens when something fails
 
-Every failure answer is chosen so that the node moves on to its next mirror.
+Every failure answer is one a node treats as "try the next mirror", so a
+problem here never leaves a pull hanging.
 
 ![A node moves to the next mirror on any error](diagrams/failover.svg)
 
@@ -102,8 +95,8 @@ Every failure answer is chosen so that the node moves on to its next mirror.
 | Layer stream with no bytes moving for 2 minutes | connection closed |
 
 On the cluster, `/readyz` asks the registry every time. When the registry is
-down all pods go not-ready, the Route answers 503 at once, and nodes use the
-backup without waiting for timeouts.
+down all pods go not-ready, the Route answers 503 at once, and nodes move on
+to their next mirror without waiting for timeouts.
 
 ## Inside the process
 
@@ -124,7 +117,7 @@ backup without waiting for timeouts.
 | No cache, no storage | Nothing to size, back up or invalidate; Quay stays the only copy of the data. The proxy holds a few megabytes of tokens and digest locations |
 | Login pass-through | Quay stays the authority on who can pull what. The proxy has no credentials of its own unless you turn on `allowAnonymous` |
 | Read-only | A node's pull secret can never be used to change registry content through this path |
-| One upstream per instance | Each instance can only be as available as its registry, so two registries get two independent instances and the node's own mirror list does the failover |
+| One upstream per instance | The proxy passes the client's login to one registry and holds none of its own. A second registry gets its own instance, and the node's mirror list chooses between them |
 | Tag lookups stop at the first error | Serving an older org's copy of a tag when the newer org is briefly failing would silently run the wrong version |
 | Separate admin port | Metrics and health must never be reachable through the public Route |
 

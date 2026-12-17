@@ -7,12 +7,11 @@ cmd/quay-virtual-repos/   proxy: flags, HTTP servers, TLS, graceful shutdown
 internal/config/           config file parsing, validation and hot reload
 internal/oci/              registry (v2) handler: lookup order, token exchange, streaming
 internal/metrics/          Prometheus text exporter (stdlib only)
-deploy/cluster/base/       MAIN instance: Deployment, Service, Route, PDB, HPA, NetworkPolicy
+deploy/cluster/base/       on OpenShift: Deployment, Service, Route, PDB, HPA, NetworkPolicy
 deploy/cluster/components/ opt-in parts: monitoring (ServiceMonitor, alert rules)
 deploy/cluster/overlays/   main (proxy + monitoring) and dev (proxy only, two pods): your values go here
-deploy/podman-host/        BACKUP instance: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
-deploy/idms/               IDMS listing both instances by version-free paths
-deploy/monitoring/backup/  scrape the backup instance from the cluster (Service + Endpoints + ServiceMonitor)
+deploy/podman-host/        on a RHEL host: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
+deploy/idms/               IDMS examples with version-free paths
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
 deploy/tools/              throwaway tools pod
 build/                     Containerfile (proxy and tools images), check-base-tags.sh
@@ -104,7 +103,7 @@ Every image and toolchain is pinned to a specific version; nothing uses `latest`
 
 | Image | Build target | Contents | Use |
 |---|---|---|---|
-| `quay-virtual-repos:1.0.0` | default (last stage) | proxy on `ubi-minimal` | both proxy instances |
+| `quay-virtual-repos:1.0.0` | default (last stage) | proxy on `ubi-minimal` | the proxy |
 | `quay-virtual-repos-tools:1.0.0` | `--target tools` | proxy, `skopeo`, `vrepo-smoke` | tools pod |
 
 On the connected build server (`go vet` and all tests run inside the build, so
@@ -121,5 +120,5 @@ podman run --rm mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 --vers
 
 For a disconnected environment, export the two images (`podman save --format
 oci-archive`), carry them across with their `sha256sum`, and `skopeo copy` them
-into your registry. Step-by-step commands for the backup instance are in
-`docs/backup-instance-manual-setup.md`.
+into your registry. Step-by-step commands for a podman host are in
+`docs/podman-host-manual-setup.md`.

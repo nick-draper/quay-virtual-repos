@@ -1,21 +1,21 @@
-# Install the main instance on OpenShift
+# Install on OpenShift
 
 This installs the proxy on the cluster, in front of the cluster's own Quay,
 with the Kustomize layout in `deploy/cluster/`. Written for OpenShift 4.20.
 
 > **Status.** These manifests render with Kustomize and pass the checks in CI,
-> and the same image has run as the backup instance against Quay 3.12 with
+> and the same image has run on a podman host against Quay 3.12 with
 > cluster nodes pulling through it. The cluster deployment itself and the
 > monitoring objects have not yet been run on a live cluster.
 > Go step by step and check each result.
 
-![Eight install steps](diagrams/install-openshift.svg)
+![Seven install steps](diagrams/install-openshift.svg)
 
 ## Before you start
 
 | You need | Why |
 |---|---|
-| A registry that does **not** depend on the cluster registry, to hold the proxy image (for example the mirror registry) | The proxy must start even when the registry it fronts is down |
+| A registry that does **not** depend on the cluster registry, to hold the proxy image (for example a mirror registry) | The proxy must start even when the registry it fronts is down |
 | One Quay org per version you serve, on the cluster registry | These are what the virtual repo resolves to |
 | A Quay login that can read every one of those orgs | Nodes use it in the pull secret |
 | A host name for the Route, chosen once | It goes into the IDMS; changing it later drains nodes |
@@ -137,8 +137,7 @@ oc delete pod -n quay-virtual-repos quay-virtual-repos-tools
 ## 5. Pull secret
 
 Nodes need a login for the proxy's host. A pull secret entry is matched on
-host and port, so the Route host needs its own entry (and so does the backup
-instance, `mirror.example.com:8444`, if you run one):
+host and port, so the Route host needs its own entry:
 
 ```bash
 oc get secret/pull-secret -n openshift-config \
@@ -155,9 +154,9 @@ without a reboot.
 ## 6. IDMS
 
 Edit `deploy/idms/redhat-operators-virtual-repos-image-digest-mirror-set.yaml`:
-your two host names, one entry per source path your mirrored operators use,
-and delete the third line of each source if you have no existing registry to
-keep as a safety net.
+your Route host name, and one entry per source path your mirrored operators
+use. To keep an existing registry as a safety net while you migrate, add it
+as a second mirror line under each source.
 
 Read this before applying:
 
@@ -178,25 +177,11 @@ oc get mcp -w                # wait for UPDATED=True on every pool
 Then pull an image by its source name on a node, or start a pod that uses
 one, and look for the `request` line in the proxy log.
 
-## 7. Backup registry (only with a backup instance)
-
-The backup instance can only serve what the backup registry holds, so the two
-registries must carry the same images under the same paths and digests. This
-project does not copy images. Use [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync), which runs
-as a CronJob beside the proxy and takes its org list from the proxy's config:
-
-```bash
-# from a checkout of quay-registry-sync
-oc apply -k deploy/cluster/overlays/with-quay-virtual-repos
-```
-
-Its own guide covers the logins and the first run.
-
-## 8. Monitoring
+## 7. Monitoring
 
 The ServiceMonitor and alert rules were created in step 3 by the monitoring
-component. They need user workload monitoring. Scraping the backup instance
-and the Perses dashboard are optional and applied separately; see
+component. They need user workload monitoring. The Perses dashboard is
+optional and applied separately; see
 [monitoring](monitoring.md).
 
 ## Remove

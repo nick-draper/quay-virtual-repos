@@ -1,18 +1,19 @@
-# Install the backup instance on a podman host
+# Install on a podman host
 
-The backup instance runs beside the mirror registry on its own host, as a
-systemd service that runs one podman container. It serves HTTPS itself with
-the host's certificate and does not depend on the cluster in any way.
+Use this when your Quay runs on a host and not on a cluster (a mirror
+registry, for example). The proxy runs beside it as a systemd service that
+runs one podman container, and serves HTTPS itself with the host's
+certificate.
 
 Proven on RHEL 8.6 with podman 4.0.2 against Quay 3.12.
 
-![The backup instance as a systemd service beside the mirror registry](diagrams/podman-host.svg)
+![The proxy as a systemd service beside Quay on the same host](diagrams/podman-host.svg)
 
 There are two ways to install it. They produce the same result.
 
 | Way | Use it when |
 |---|---|
-| [Step-by-step commands](backup-instance-manual-setup.md) | You want to see and run every command yourself. The guide is self-contained: it needs nothing from this repository on the host |
+| [Step-by-step commands](podman-host-manual-setup.md) | You want to see and run every command yourself. The guide is self-contained: it needs nothing from this repository on the host |
 | `deploy/podman-host/install.sh` | You have the repository on the host and want one command. Edit `quay-virtual-repos.env` and `config.json` first, then run `./install.sh` as root. Safe to run again |
 
 ## What ends up on the host
@@ -23,23 +24,22 @@ There are two ways to install it. They produce the same result.
 | `/etc/sysconfig/quay-virtual-repos` | image, host name, ports, memory and CPU limits |
 | `/etc/quay-virtual-repos/config.json` | the virtual repo map (hot-reloaded) |
 | `/etc/quay-virtual-repos/tls.crt`, `tls.key` | a copy of the host certificate, readable by the container user |
-| `/etc/quay-virtual-repos/ca-bundle.pem` | CAs to trust for the mirror registry |
+| `/etc/quay-virtual-repos/ca-bundle.pem` | CAs to trust for the registry |
 
 ## Ports
 
 | Port | Purpose | Open to |
 |---|---|---|
 | 8444 | registry API over TLS; this host:port goes into the IDMS | cluster nodes |
-| 8445 | metrics and health, plain HTTP, no login | cluster monitoring only, or bind it to `127.0.0.1` |
+| 8445 | metrics and health, plain HTTP, no login | your Prometheus only, or bind it to `127.0.0.1` |
 
-8443 is assumed to be the mirror registry itself, so the proxy listens beside
+8443 is assumed to be the registry itself, so the proxy listens beside
 it. Choose the port once: it is part of the name in the IDMS.
 
 ## After installing
 
 - Add a pull secret entry for exactly `HOST:8444` (see
   [install on OpenShift, step 5](install-openshift.md#5-pull-secret)).
-- Keep `config.json` in step with the main instance's.
 - When the host certificate is renewed, copy it to
   `/etc/quay-virtual-repos/tls.crt` and `tls.key` again. The proxy picks up
   the new files within a minute, with no restart.

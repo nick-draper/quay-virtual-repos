@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install or update the backup quay-virtual-repos instance on the mirror
-# registry host (RHEL 8, podman 4.0). Run as root from this directory:
+# Install or update quay-virtual-repos on a podman host, beside the Quay it
+# fronts (RHEL 8, podman 4.0). Run as root from this directory:
 #
 #   sudo -i
 #   cd .../deploy/podman-host
@@ -13,7 +13,7 @@
 #   TLS_CERT  certificate (full chain) to serve; it must cover HOST_FQDN from
 #             quay-virtual-repos.env             [/etc/pki/tls/certs/registry.crt]
 #   TLS_KEY   its private key                    [/etc/pki/tls/private/registry.key]
-#   CA_BUNDLE CAs to trust for the mirror registry
+#   CA_BUNDLE CAs to trust for the registry
 #                                                [/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem]
 #   AUTHFILE  podman auth file that can pull the image; unset = podman's default
 set -euo pipefail
@@ -29,7 +29,7 @@ CA_BUNDLE=${CA_BUNDLE:-/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem}
 say()  { printf '\n== %s\n' "$*"; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[[ $EUID -eq 0 ]] || die "run as root (sudo -i), the same way the mirror registry is run"
+[[ $EUID -eq 0 ]] || die "run as root (sudo -i), the same way the registry is run"
 for f in config.json quay-virtual-repos.env quay-virtual-repos.service; do
   [[ -f $f ]] || die "$f not found next to install.sh"
 done
@@ -41,7 +41,7 @@ done
 source ./quay-virtual-repos.env
 ADMIN_PORT=${ADMIN_LISTEN##*:}
 ADMIN_URL=http://127.0.0.1:$ADMIN_PORT
-: "${IMAGE:?IMAGE is not set in quay-virtual-repos.env}" "${LISTEN_PORT:?}" "${ADMIN_LISTEN:?}" "${HOST_FQDN:?}"
+: "${IMAGE:?IMAGE is not set in quay-virtual-repos.env}" "${LISTEN_PORT:?}" "${ADMIN_LISTEN:?}" "${HOST_FQDN:?}" "${INSTANCE_NAME:?INSTANCE_NAME is not set in quay-virtual-repos.env}"
 [[ $IMAGE != *:latest && $IMAGE == *[:@]* ]] || die "IMAGE must name an exact tag or digest, never latest: $IMAGE"
 
 say "Checking the certificate and key belong together"
@@ -87,7 +87,7 @@ install -m 0640 -o root -g 0 "$TLS_CERT" "$ETC/tls.crt"
 install -m 0640 -o root -g 0 "$TLS_KEY" "$ETC/tls.key"
 install -m 0644 -o root -g root quay-virtual-repos.service "$UNIT"
 cat > "$ETC/README" <<'TXT'
-quay-virtual-repos backup instance.
+quay-virtual-repos, a virtual repository proxy in front of Quay.
   config.json   virtual repo map; edit and save, picked up within 10 seconds, no restart
   tls.crt/.key  copy of the host certificate; after a renewal run install.sh again
                 (or copy the new files here; they are picked up within a minute)
