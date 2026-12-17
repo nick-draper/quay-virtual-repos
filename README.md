@@ -157,8 +157,9 @@ Treat the parts marked "not yet run" as untested and go step by step.
 
 ## Things to know before you deploy
 
-- `podman login` against the proxy accepts any username and password. Prove a
-  login against the registry behind it first.
+- `podman login` against the proxy is checked by Quay, so a wrong password
+  fails. A login that succeeds still says nothing about which orgs the
+  account can read.
 - The login nodes use must be able to read every org in `config.json`. Quay
   answers "not found" for an org a login cannot read, so a missing permission
   looks like a missing image.

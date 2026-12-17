@@ -2,6 +2,7 @@ package oci
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -38,9 +39,23 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 
 	if path == "/v2" || path == "/v2/" {
 		record(r.Context()).kind = "ping"
-		if _, ok := p.clientAuthz(r, cfg); !ok {
+		authz, ok := p.clientAuthz(r, cfg)
+		if !ok {
 			p.challenge(w)
 			return
+		}
+		// A client that sent a login gets it checked by Quay, so that
+		// `podman login` against the proxy fails for a wrong password
+		// instead of reporting success.
+		if r.Header.Get("Authorization") != "" {
+			if err := p.tokens.login(r.Context(), cfg.UpstreamURL(), authz); errors.Is(err, errAuth) {
+				p.challenge(w)
+				return
+			} else if err != nil {
+				record(r.Context()).err = err.Error()
+				p.fail(w, "ping", http.StatusBadGateway, "UNAVAILABLE", "cannot check the login: the registry did not answer")
+				return
+			}
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte("{}"))

@@ -51,6 +51,17 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Behaviour change:** the `/v2/` ping now checks a login with Quay.
+  `podman login` against the proxy used to report success for any username
+  and password; it now answers 401 for a login Quay refuses and 502 when
+  Quay cannot be reached. A ping without a login is unchanged (401 with a
+  Basic challenge), so pulls from nodes behave as before.
+- Config and TLS certificate changes are detected by file content instead of
+  modification time and size, so an edit of the same size is never missed.
+- `--tls-cert` without `--tls-key` exits 1 (was 2).
+- Code layout: `internal/oci/proxy.go` is split by concern, the listener
+  wiring moved from `main.go` to a tested `internal/server` package, and the
+  lookup rule is separate from HTTP response writing.
 - `deploy/tools` is now `deploy/smoke-test`, which is what its pod is for.
 
 - `deploy/mirror-registry` is now `deploy/podman-host`, which is what it

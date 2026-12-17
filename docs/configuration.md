@@ -93,9 +93,10 @@ answers now.
 - The proxy answers the `/v2/` ping with a Basic challenge, so the client
   sends its login on every request. The proxy exchanges that login at the
   registry's token endpoint for a pull token scoped to one repository.
-- **The ping accepts any username and password.** `podman login` against the
-  proxy therefore always says "Login Succeeded". Prove a login against the
-  registry behind the proxy first.
+- **The ping checks the login with Quay.** `podman login` against the proxy
+  asks Quay's token endpoint and fails for a wrong username or password. It
+  does not check permissions: an account that Quay knows logs in even if it
+  cannot read a single org.
 - A pull secret is matched on host and port, so the proxy and the registry
   behind it need separate entries even on the same host.
 - The login must be able to read **every** org listed in `config.json`. Quay

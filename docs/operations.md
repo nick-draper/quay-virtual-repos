@@ -39,10 +39,10 @@ A file that fails validation is ignored, logged once and counted in
 
 ## Things to know
 
-- **`podman login` to the proxy accepts any username and password.** The proxy
-  only checks that a login was sent; Quay checks it on the first real pull.
-  Prove a login against the registry behind the proxy first, then use the same
-  one for the proxy host in the pull secret.
+- **`podman login` to the proxy is checked by Quay.** A wrong username or
+  password fails. A login that succeeds shows that Quay knows the account,
+  not that the account can read the orgs. Use the same login for the proxy
+  host in the pull secret.
 - A pull secret is matched on host and port, so the proxy and the registry
   behind it are separate entries even on the same host.
 - The login a node uses must be able to read every org listed in
@@ -70,7 +70,8 @@ Start with the `request` log lines (see [monitoring](monitoring.md#call-log)):
 |---|---|---|
 | `manifest unknown` / 404, but the image is in Quay | the login cannot read that org (Quay reports "not found", not "forbidden") | pull the same image straight from the registry with the same login; add the account to the org's read team |
 | 404 for everything under a virtual repo | the org is not in `config.json`, or the path after the virtual name does not match the repository path in the org | `--check-config` output; the `tried` field in the log line |
-| `podman login` works on the proxy but pulls fail with 401 | the ping accepts any login; the real login is wrong | `podman login` against the registry behind the proxy |
+| `podman login` works on the proxy but images are "not found" | the account is valid but cannot read the org | pull the same image straight from the registry with the same login |
+| `podman login` on the proxy answers 502 | the proxy could not reach Quay to check the login | `/readyz` on the admin port; the registry itself |
 | 401 on every pull from nodes | no pull secret entry for the proxy's host and port | the global pull secret needs an entry for exactly the host:port in the IDMS |
 | 502 | the registry is unreachable or erroring | `/readyz` on the admin port; the registry itself |
 | 503 with `Retry-After` | in-flight limit reached | `quay_virtual_repos_in_flight_requests`; raise `--max-in-flight` or add pods |

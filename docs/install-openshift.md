@@ -52,8 +52,9 @@ QUAY=https://quay.apps.example.com TOKEN='an OAuth token' \
   deploy/quay-setup/quay-all-orgs-setup.sh READ_USER
 ```
 
-Now **prove the read login against the registry itself**, not the proxy (the
-proxy's login check accepts anything):
+Now **prove the read login can read an image in the registry itself**. A
+login that succeeds only shows that Quay knows the account, so inspect a real
+image:
 
 ```bash
 podman login quay.apps.example.com -u READ_USER

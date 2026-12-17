@@ -143,6 +143,20 @@ func (t *tokenSource) invalidate(upstream *url.URL, authz, repo string) {
 // token returns a pull token for repo, using the client's Authorization header
 // (Basic credentials) or empty for anonymous.
 func (t *tokenSource) token(ctx context.Context, upstream *url.URL, authz, repo string) (string, error) {
+	return t.tokenFor(ctx, upstream, authz, "repository:"+repo+":pull")
+}
+
+// login checks a credential the way `podman login` does: it asks the token
+// endpoint for a token with no scope. Quay answers that with a token for any
+// account it knows and 401 for one it does not. The answer is cached like any
+// other token, so repeated logins do not reach Quay each time. It returns
+// errAuth when Quay refuses the credential.
+func (t *tokenSource) login(ctx context.Context, upstream *url.URL, authz string) error {
+	_, err := t.tokenFor(ctx, upstream, authz, "")
+	return err
+}
+
+func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, scope string) (string, error) {
 	c, err := t.discover(ctx, upstream)
 	if err != nil {
 		return "", err
@@ -150,7 +164,6 @@ func (t *tokenSource) token(ctx context.Context, upstream *url.URL, authz, repo 
 	if c.realm == "" {
 		return "", nil
 	}
-	scope := "repository:" + repo + ":pull"
 	key := cacheKey(upstream.String(), authz, scope)
 
 	now := time.Now()
@@ -196,7 +209,9 @@ func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key
 	if c.service != "" {
 		q.Set("service", c.service)
 	}
-	q.Set("scope", scope)
+	if scope != "" {
+		q.Set("scope", scope)
+	}
 	u.RawQuery = q.Encode()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)

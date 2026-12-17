@@ -100,8 +100,8 @@ the organisations that failed if any call was refused.
 
 ## Check the result
 
-Prove the read login against Quay itself, not through the proxy (the proxy's
-login check accepts anything):
+Prove the read login against Quay itself first, so that a failure points at
+Quay and not at the proxy:
 
 ```bash
 skopeo list-tags --creds 'READ_USER:PASSWORD' \

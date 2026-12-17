@@ -360,3 +360,50 @@ func (s *syncBuffer) String() string {
 	defer s.mu.Unlock()
 	return s.b.String()
 }
+
+// The ping checks a login with Quay, so `podman login` against the proxy
+// fails for a wrong password instead of always reporting success.
+func TestPingChecksTheLoginWithQuay(t *testing.T) {
+	h := setup(t, "")
+	if resp, _ := h.get(t, "GET", "/v2/", "cluster", "wrong"); resp.StatusCode != 401 ||
+		!strings.HasPrefix(resp.Header.Get("WWW-Authenticate"), "Basic ") {
+		t.Fatalf("wrong password: want 401 with a Basic challenge, got %d", resp.StatusCode)
+	}
+	if resp, _ := h.get(t, "GET", "/v2/", "nobody", "s3cret"); resp.StatusCode != 401 {
+		t.Fatalf("unknown user: want 401, got %d", resp.StatusCode)
+	}
+	if resp, _ := h.get(t, "GET", "/v2/", "cluster", "s3cret"); resp.StatusCode != 200 {
+		t.Fatalf("good login: want 200, got %d", resp.StatusCode)
+	}
+	// The answer is cached: more pings do not reach Quay's token endpoint.
+	before := h.q.authHits.Load()
+	for i := 0; i < 5; i++ {
+		h.get(t, "GET", "/v2/", "cluster", "s3cret")
+	}
+	if got := h.q.authHits.Load() - before; got != 0 {
+		t.Fatalf("5 repeated pings made %d token requests, want 0", got)
+	}
+}
+
+func TestPingWithLoginWhileQuayIsDown(t *testing.T) {
+	h := setup(t, "")
+	h.q.down.Store(true)
+	if resp, _ := h.get(t, "GET", "/v2/", "cluster", "s3cret"); resp.StatusCode != 502 {
+		t.Fatalf("Quay down: want 502, got %d", resp.StatusCode)
+	}
+	// A ping without a login is only a challenge and needs nothing from Quay.
+	if resp, _ := h.get(t, "GET", "/v2/", "", ""); resp.StatusCode != 401 {
+		t.Fatalf("ping without login while Quay is down: want 401, got %d", resp.StatusCode)
+	}
+	h.q.down.Store(false)
+	if resp, _ := h.get(t, "GET", "/v2/", "cluster", "s3cret"); resp.StatusCode != 200 {
+		t.Fatalf("after Quay recovers: want 200, got %d", resp.StatusCode)
+	}
+}
+
+func TestAnonymousPingNeedsNoLogin(t *testing.T) {
+	h := setup(t, `,"allowAnonymous":true`)
+	if resp, _ := h.get(t, "GET", "/v2/", "", ""); resp.StatusCode != 200 {
+		t.Fatalf("anonymous ping with allowAnonymous: want 200, got %d", resp.StatusCode)
+	}
+}
