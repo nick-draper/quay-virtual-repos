@@ -27,6 +27,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Removed
 
+- The Quay team setup script no longer creates a `writers` team. That team
+  was for the sync job; the proxy only needs the read team. Usage is now
+  `quay-all-orgs-setup.sh READ_USER [orgs]`.
 - **The main and backup instance design is no longer part of this project.**
   The docs, diagrams and manifests now describe one instance in front of one
   registry, on OpenShift or on a podman host. Running a second instance is

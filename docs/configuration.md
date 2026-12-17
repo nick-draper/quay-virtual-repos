@@ -102,8 +102,8 @@ answers now.
   answers "not found" for an org the login cannot read, so a missing
   permission looks exactly like a missing image.
   [`deploy/quay-setup/quay-all-orgs-setup.sh`](../deploy/quay-setup/quay-all-orgs-setup.sh)
-  creates a `readers` and a `writers` team with default permissions in every
-  org through the Quay API.
+  creates a `readers` team with a default read permission in every org
+  through the Quay API.
 - `allowAnonymous: true` lets clients pull with no login; the proxy then uses
   its own account (`QUAY_VREPOS_QUAY_USERNAME`, `QUAY_VREPOS_QUAY_PASSWORD`).
   Anyone who can reach the proxy can then pull everything that account can

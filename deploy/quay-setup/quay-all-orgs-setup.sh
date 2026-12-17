@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Set up Quay organizations for the registry proxy: teams, members, default
-# permissions and permissions on existing repositories. One file, no other
+# Set up Quay organizations for the proxy: a read team, its member, a default
+# permission and the permission on existing repositories. One file, no other
 # script needed. Needs bash, curl, grep, sed. Safe to run again.
 #
 #   export QUAY=https://mirror.example.com:8443 TOKEN=...
-#   ./quay-all-orgs-setup.sh READ_USER WRITE_USER                 # every org the token's user belongs to
-#   ./quay-all-orgs-setup.sh READ_USER WRITE_USER org1 org2 ...   # only these orgs
-#   ./quay-all-orgs-setup.sh READ_USER WRITE_USER -f orgs.txt     # one org per line
+#   ./quay-all-orgs-setup.sh READ_USER                 # every org the token's user belongs to
+#   ./quay-all-orgs-setup.sh READ_USER org1 org2 ...   # only these orgs
+#   ./quay-all-orgs-setup.sh READ_USER -f orgs.txt     # one org per line
 #
-# WRITE_USER may be "" (two quotes) to set up the read team only.
+# READ_USER is the login nodes pull with. It is added to a `readers` team.
 # SKIP="org-a org-b" leaves those orgs out. YES=1 skips the confirmation.
 set -uo pipefail
 : "${QUAY:?set QUAY to the registry URL}" "${TOKEN:?set TOKEN to an OAuth access token}"
-READ_USER=${1:?read user}; WRITE_USER=${2-}; shift; shift || true
+READ_USER=${1:?read user}; shift
 OUT=$(mktemp); trap 'rm -f "$OUT" "$OUT.r"' EXIT
 
 get() { curl -sS -H "Authorization: Bearer $TOKEN" "$QUAY/api/v1$1"; }
@@ -47,18 +47,12 @@ setup_team() { # org team teamrole user reporole description
 setup_org() {
   local org=$1 page="" repo n=0 rc=0
   setup_team "$org" readers member "$READ_USER" read "Pull access for cluster nodes" || return 1
-  if [[ -n $WRITE_USER ]]; then
-    setup_team "$org" writers creator "$WRITE_USER" write "Push access for the registry sync job" || return 1
-  fi
   # Default permissions only cover repositories created from now on, so set
-  # the teams on the repositories that already exist.
+  # the team on the repositories that already exist.
   while :; do
     get "/repository?namespace=$org${page:+&next_page=$page}" > "$OUT.r"
     for repo in $(names < "$OUT.r"); do
       QUIET=1 api PUT "/repository/$org/$repo/permissions/team/readers" '{"role":"read"}' || rc=1
-      if [[ -n $WRITE_USER ]]; then
-        QUIET=1 api PUT "/repository/$org/$repo/permissions/team/writers" '{"role":"write"}' || rc=1
-      fi
       n=$((n+1))
     done
     page=$(grep -o '"next_page": *"[^"]*"' "$OUT.r" | sed 's/.*: *"//; s/"$//')
@@ -90,7 +84,6 @@ done
 [[ -n $LIST ]] || { echo "no organizations to set up" >&2; exit 1; }
 
 echo "Read user : $READ_USER"
-echo "Write user: ${WRITE_USER:-(none)}"
 echo "Orgs      :"; for o in $LIST; do echo "  $o"; done
 if [[ ${YES-} != 1 ]]; then
   read -r -p "Apply to these organizations? [y/N] " a; [[ $a == y || $a == Y ]] || exit 1
