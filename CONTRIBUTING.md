@@ -22,9 +22,11 @@ These are checked by CI, so a change that breaks one will not merge.
    version or major version. `make manifests` rejects a `latest` tag.
 3. **Read-only.** The proxy never writes to a registry. The sync job only adds;
    it never deletes and never replaces a tag unless explicitly told to.
-4. **Manifest file rules.** Each YAML file holds one object, starts with `---`,
-   ends with `...`, and is named `<metadata.name>-<kind>.yaml`
-   (for example `quay-virtual-repos-network-policy.yaml`).
+4. **Manifest file rules.** Each YAML file holds one object, starts with `---`
+   and ends with `...`. Under `deploy/cluster` (Kustomize) a file sits at
+   `<root>/<section>/<group>/<kind>/<kind>-<name>.yaml`, for example
+   `base/resources/network/route/route-quay-virtual-repos.yaml`. Elsewhere a
+   file is named `<metadata.name>-<kind>.yaml`.
 5. **No site details.** No real host names, org names, accounts or
    credentials. Use `example.com` names like the rest of the repository.
 6. **A bug fix comes with a test** that fails without the fix.

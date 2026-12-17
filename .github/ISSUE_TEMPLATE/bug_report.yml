@@ -22,7 +22,7 @@ body:
       options:
         - OpenShift (deploy/cluster)
         - podman + systemd host (deploy/mirror-registry)
-        - Sync job (deploy/sync)
+        - Sync job (deploy/cluster/components/sync)
         - Other
     validations:
       required: true

@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quay-virtual-repos-service
+spec:
+  selector:
+    app.kubernetes.io/component: proxy
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+    # Metrics and health are on their own port and are not on the Route.
+    - name: metrics
+      port: 8081
+      targetPort: metrics
+...

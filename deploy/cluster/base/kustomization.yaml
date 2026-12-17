@@ -1,0 +1,45 @@
+---
+# Base of the main instance: the proxy on the cluster, in front of the cluster
+# registry (Quay operator). It holds example values and renders by itself, but
+# you normally apply an overlay: deploy/cluster/overlays/main (or your copy).
+# The backup instance is deploy/mirror-registry (podman on RHEL 8).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: quay-virtual-repos
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: quay-virtual-repos
+      app.kubernetes.io/part-of: quay-virtual-repos
+    includeSelectors: true
+
+resources:
+  - resources/cluster/namespace/namespace-quay-virtual-repos.yaml
+  - resources/security/service-account/service-account-quay-virtual-repos.yaml
+  - resources/workload/config-map/config-map-trusted-ca.yaml
+  - resources/workload/deployment/deployment-quay-virtual-repos.yaml
+  - resources/network/service/service-quay-virtual-repos.yaml
+  - resources/network/route/route-quay-virtual-repos.yaml
+  - resources/workload/pod-disruption-budget/pod-disruption-budget-quay-virtual-repos.yaml
+  - resources/workload/horizontal-pod-autoscaler/horizontal-pod-autoscaler-quay-virtual-repos.yaml
+  - resources/network/network-policy/network-policy-quay-virtual-repos.yaml
+
+# The virtual repo map. No name hash: the proxy hot-reloads the file within
+# ~1-2 minutes of a change (kubelet ConfigMap refresh + 10s poll), so adding
+# or retiring a version never restarts the pods.
+configMapGenerator:
+  - name: quay-virtual-repos-config
+    files:
+      - generators/workload/config-map/config.json
+    options:
+      disableNameSuffixHash: true
+
+# The proxy image is pulled from the mirror registry on purpose: it must not
+# depend on the cluster registry it fronts. Pin the exact tag (never latest);
+# add `digest: sha256:...` in place of newTag to pin the digest as well.
+images:
+  - name: quay-virtual-repos
+    newName: mirror.example.com:8443/platform/quay-virtual-repos
+    newTag: "1.0.0"
+...

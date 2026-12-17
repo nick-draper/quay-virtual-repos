@@ -2,7 +2,11 @@
 # Checks the repository's rules for Kubernetes manifests:
 #   - the file starts with "---" and ends with "..."
 #   - one object per file
-#   - the file is named <metadata.name>-<kind in kebab case>.yaml
+#   - under deploy/cluster (Kustomize base, overlays, components) the file is
+#     <section>/<group>/<kind>/<kind>-<name>.yaml, where <name> is
+#     metadata.name without a trailing -<kind>, and a resource's name ends
+#     with its kind unless the kind creates pods or is a Namespace
+#   - elsewhere the file is named <metadata.name>-<kind in kebab case>.yaml
 #   - no image uses the "latest" tag
 # kustomization.yaml files are only checked for the header, footer and tag.
 # Needs: bash, grep, sed, awk. Run from the repository root: make manifests
@@ -29,8 +33,19 @@ while IFS= read -r f; do
     err "$f" "could not read kind and metadata.name"
     continue
   fi
-  want="$name-$(kebab "$kind").yaml"
-  [[ $(basename "$f") == "$want" ]] || err "$f" "expected file name $want"
+  k=$(kebab "$kind")
+  if [[ $f == deploy/cluster/* ]]; then
+    want="$k-${name%-"$k"}.yaml"
+    [[ $(basename "$f") == "$want" ]] || err "$f" "expected file name $want"
+    [[ $(basename "$(dirname "$f")") == "$k" ]] || err "$f" "expected to sit in a folder named $k"
+    case $kind in
+      Namespace|Deployment|CronJob|Job|StatefulSet|DaemonSet|Pod) ;;
+      *) [[ $name == *-"$k" ]] || err "$f" "$kind name must end with -$k" ;;
+    esac
+  else
+    want="$name-$k.yaml"
+    [[ $(basename "$f") == "$want" ]] || err "$f" "expected file name $want"
+  fi
 done < <(find deploy examples test -name '*.yaml' | sort)
 
 [[ $fail == 0 ]] && echo "manifests ok"

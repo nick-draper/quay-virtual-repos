@@ -1,0 +1,35 @@
+---
+# Small overlay for a test cluster: the proxy alone, two pods, no sync job and
+# no monitoring. Shows how to change values with patches and no edits to base.
+#
+#   oc apply -k deploy/cluster/overlays/dev
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: quay-virtual-repos
+
+resources:
+  - ../../base
+
+# Yours: the virtual repo map. Replaces the example in base.
+configMapGenerator:
+  - name: quay-virtual-repos-config
+    behavior: replace
+    files:
+      - generators/workload/config-map/config.json
+    options:
+      disableNameSuffixHash: true
+
+# Yours: where the proxy image is pulled from, pinned to an exact tag.
+images:
+  - name: quay-virtual-repos
+    newName: mirror.example.com:8443/platform/quay-virtual-repos
+    newTag: "1.0.0"
+
+patches:
+  # Yours: the host name nodes pull from.
+  - path: patches/network/route/route-quay-virtual-repos.yaml
+  # Two pods, and the autoscaler floor to match.
+  - path: patches/workload/deployment/deployment-quay-virtual-repos.yaml
+  - path: patches/workload/horizontal-pod-autoscaler/horizontal-pod-autoscaler-quay-virtual-repos.yaml
+...

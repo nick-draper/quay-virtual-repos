@@ -53,14 +53,16 @@ Every series carries `proxy="<instance name>"`.
 | `quay_virtual_repos_config_reload_failures_total`, `..._last_reload_success_timestamp_seconds` | config health |
 | `quay_virtual_repos_build_info{version}` | running version |
 
-Scraping needs user workload monitoring on the cluster. Apply
-`deploy/monitoring/` for the main instance. To see the backup instance on the
+Scraping needs user workload monitoring on the cluster. The ServiceMonitor
+and alert rules for the main instance are the Kustomize component
+`deploy/cluster/components/monitoring/`, which `deploy/cluster/overlays/main`
+includes. To see the backup instance on the
 same dashboard, apply `deploy/monitoring/backup/` after putting the mirror
 registry host's IP address into the Endpoints file.
 
 ## Alerts
 
-`deploy/monitoring/quay-virtual-repos-prometheus-rule.yaml`:
+The PrometheusRule in `deploy/cluster/components/monitoring/`:
 
 | Alert | Fires when |
 |---|---|

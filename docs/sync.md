@@ -12,7 +12,7 @@ flowchart LR
 Compares two registries and copies what the destination is missing, with
 `skopeo copy --all --preserve-digests`, so digests are identical on both and a
 node can pull the same image from either. It is in the tools image and runs as
-the `quay-virtual-repos-sync` CronJob (`deploy/sync/`).
+the `quay-virtual-repos-sync` CronJob (`deploy/cluster/components/sync/`).
 
 - **Scope**: every org named in the proxy's `config.json` (`--vrepo-config`),
   plus `--namespaces`. Add a version to the proxy config and the next run
@@ -48,7 +48,8 @@ every synced org; the destination user needs write and repository-create.
 
 ## Running it on the cluster
 
-The CronJob is in `deploy/sync/` and runs weekly. Run it by hand after each
+The CronJob is the Kustomize component `deploy/cluster/components/sync/`,
+which `deploy/cluster/overlays/main` includes. It runs weekly. Run it by hand after each
 mirroring session rather than waiting for the schedule:
 
 ```bash

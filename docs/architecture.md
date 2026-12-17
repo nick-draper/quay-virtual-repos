@@ -82,10 +82,10 @@ flowchart TB
 | | Main | Backup |
 |---|---|---|
 | Runs on | OpenShift, namespace `quay-virtual-repos` | mirror registry host, systemd + podman |
-| Deploy files | `deploy/cluster/` | `deploy/mirror-registry/` |
+| Deploy files | `deploy/cluster/` (Kustomize base, overlays, components) | `deploy/mirror-registry/` |
 | Upstream | cluster registry (Quay operator) | mirror registry |
 | TLS | Route (edge) | the proxy itself, with the host certificate |
-| Config change | edit `config.json`, `oc apply -k` | edit `/etc/quay-virtual-repos/config.json` |
+| Config change | edit the overlay's `config.json`, `oc apply -k` | edit `/etc/quay-virtual-repos/config.json` |
 
 A node tries the main instance first. If it answers with an error (cluster
 registry down, proxy pods not ready, image not there), the node tries the

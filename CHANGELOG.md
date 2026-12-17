@@ -17,8 +17,7 @@ All notable changes to this project are recorded here. The format follows
   container registry, signs them with cosign, attaches an SBOM and build
   provenance, and creates a GitHub release with static binaries.
 - `test/e2e/e2e.sh`: end-to-end test of the proxy and the sync job.
-- `examples/`: a minimal config, a multi-version config, and a Kustomize
-  overlay that reuses `deploy/cluster`.
+- `examples/`: a minimal config, a multi-version config and a minimal IDMS.
 - `docs/`: architecture with diagrams, configuration, installation on
   OpenShift and on a podman host, sync, monitoring, operations, development
   and release guides.
@@ -26,6 +25,22 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **`deploy/cluster` now follows the base and overlays layout.** The proxy is
+  `deploy/cluster/base`; the sync CronJob and the ServiceMonitor and alert
+  rules are opt-in components under `deploy/cluster/components/`;
+  `deploy/cluster/overlays/main` (proxy, sync, monitoring) and
+  `deploy/cluster/overlays/dev` (proxy only, two pods) hold the site values.
+  Inside each root, files sit at `<section>/<group>/<kind>/<kind>-<name>.yaml`.
+  `deploy/sync` is gone: apply an overlay instead of `oc apply -k deploy/sync`.
+- **Nine objects were renamed so each name ends with its kind**:
+  ServiceAccount `quay-virtual-repos-service-account`, ConfigMap
+  `trusted-ca-config-map`, Service `quay-virtual-repos-service`, Route
+  `quay-virtual-repos-route`, and the PodDisruptionBudget,
+  HorizontalPodAutoscaler, NetworkPolicy, ServiceMonitor and PrometheusRule
+  with their kind as suffix. The Namespace, Deployment and CronJob keep
+  their names. The optional Secret for anonymous pulls is now
+  `quay-virtual-repos-quay-login-secret`. Nothing else in the rendered
+  objects changed. An existing deployment must delete the old objects.
 - The README is now a short overview that links to `docs/`.
 - `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
   so it follows the manifest file rules.

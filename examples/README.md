@@ -4,7 +4,6 @@
 |---|---|
 | [`config/minimal.json`](config/minimal.json) | The smallest config: one virtual repo backed by one Quay org |
 | [`config/multi-version.json`](config/multi-version.json) | Two versions behind one virtual repo (newest first), a longer prefix that overrides it for one product, and a second virtual repo |
-| [`kustomize-overlay/`](kustomize-overlay/) | Your site's settings on top of `deploy/cluster` without editing it: config, image location, Route host and replica count |
 | [`idms/`](idms/) | The smallest mirror list that sends a source through the main instance, then the backup |
 
 Check a config file before you use it:
@@ -13,10 +12,12 @@ Check a config file before you use it:
 quay-virtual-repos --check-config --config examples/config/multi-version.json
 ```
 
-Render the overlay to see exactly what would be applied:
+The Kustomize overlays are in [`deploy/cluster/overlays/`](../deploy/cluster/overlays/):
+`main` (proxy, sync job, monitoring) and `dev` (proxy only, two pods). Render
+one to see exactly what would be applied:
 
 ```bash
-kubectl kustomize examples/kustomize-overlay
+kubectl kustomize deploy/cluster/overlays/dev
 ```
 
 ## Try it on a laptop

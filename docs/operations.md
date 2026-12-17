@@ -38,7 +38,7 @@ sum by (org) (increase(quay_virtual_repos_upstream_total{virtual="redhat-operato
 
 | Instance | How | Takes effect |
 |---|---|---|
-| Main | edit `config.json`, then `oc apply -k deploy/cluster` (or your overlay) | within about two minutes (kubelet refresh plus the 10 second poll); pods do not restart |
+| Main | edit the overlay's `config.json` (`deploy/cluster/overlays/main/generators/workload/config-map/config.json`), then `oc apply -k deploy/cluster/overlays/main` | within about two minutes (kubelet refresh plus the 10 second poll); pods do not restart |
 | Backup | edit `/etc/quay-virtual-repos/config.json` on the host | within 10 seconds; no restart |
 
 Check the file first: `quay-virtual-repos --check-config --config config.json`.
@@ -82,7 +82,7 @@ Start with the `request` log lines (see [monitoring](monitoring.md#call-log)):
 | 401 on every pull from nodes | no pull secret entry for the proxy's host and port | the global pull secret needs an entry for exactly the host:port in the IDMS |
 | 502 | the registry is unreachable or erroring | `/readyz` on the admin port; the registry itself |
 | 503 with `Retry-After` | in-flight limit reached | `quay_virtual_repos_in_flight_requests`; raise `--max-in-flight` or add pods |
-| x509 errors in the proxy log | the proxy does not trust the registry's CA | `--ca-file`, or on the cluster the `trusted-ca` ConfigMap |
+| x509 errors in the proxy log | the proxy does not trust the registry's CA | `--ca-file`, or on the cluster the `trusted-ca-config-map` ConfigMap |
 | Nodes report x509 errors for the proxy | the nodes do not trust the Route or host certificate | the certificate must chain to a CA the nodes trust for image pulls |
 | Layers fail, manifests work | nodes or proxy cannot reach object storage | keep `streamBlobs: true` so only the proxy needs to reach storage |
 | PodSecurity warning about `Unconfined` seccomp | a pod created directly by a cluster admin picked up an SCC default | all shipped workloads set the pod-level `securityContext`; do the same for your own test pods |
@@ -108,7 +108,7 @@ oc rsh -n quay-virtual-repos quay-virtual-repos-tools     # then run: vrepo-smok
 
 1. Build or pull the new image version and copy it to the registry the
    instances pull from.
-2. Main: change `newTag` in the kustomization and apply. The rollout is one
+2. Main: change `newTag` in the overlay's `kustomization.yaml` and apply. The rollout is one
    pod at a time (`maxUnavailable: 0`), and each pod waits for running
    downloads before it stops.
 3. Backup: change `IMAGE` in `/etc/sysconfig/quay-virtual-repos`, pull the

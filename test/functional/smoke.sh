@@ -15,7 +15,7 @@
 #   TAG        a tag that exists in BOTH orgs (checks lookup order)
 # Optional:
 #   METRICS    admin base URL for the metrics checks, e.g.
-#              http://quay-virtual-repos.quay-virtual-repos.svc:8081 (cluster)
+#              http://quay-virtual-repos-service.quay-virtual-repos.svc:8081 (cluster)
 #              or http://127.0.0.1:8445 (mirror registry host)
 #   VREPO may include a port, e.g. mirror.example.com:8444
 set -uo pipefail

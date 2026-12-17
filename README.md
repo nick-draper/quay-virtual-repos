@@ -92,11 +92,11 @@ skopeo inspect --tls-verify=false --creds 'USER:PASSWORD' \
 
 | Where | Guide | Files |
 |---|---|---|
-| OpenShift (main instance) | [docs/install-openshift.md](docs/install-openshift.md) | [`deploy/cluster/`](deploy/cluster/) (Kustomize), or an overlay like [`examples/kustomize-overlay/`](examples/kustomize-overlay/) |
+| OpenShift (main instance) | [docs/install-openshift.md](docs/install-openshift.md) | [`deploy/cluster/`](deploy/cluster/): Kustomize `base/`, `overlays/main` and `overlays/dev`, `components/` |
 | RHEL host with podman (backup instance) | [docs/install-podman-host.md](docs/install-podman-host.md) | [`deploy/mirror-registry/`](deploy/mirror-registry/) |
-| Sync job | [docs/sync.md](docs/sync.md) | [`deploy/sync/`](deploy/sync/) |
+| Sync job | [docs/sync.md](docs/sync.md) | [`deploy/cluster/components/sync/`](deploy/cluster/components/sync/) |
 | Mirror list | [docs/install-openshift.md, step 6](docs/install-openshift.md#6-idms) | [`deploy/idms/`](deploy/idms/) |
-| Monitoring | [docs/monitoring.md](docs/monitoring.md) | [`deploy/monitoring/`](deploy/monitoring/) |
+| Monitoring | [docs/monitoring.md](docs/monitoring.md) | [`deploy/cluster/components/monitoring/`](deploy/cluster/components/monitoring/), [`deploy/monitoring/`](deploy/monitoring/) |
 
 Images are published to the GitHub container registry with each release,
 signed, with an SBOM and build provenance
@@ -123,15 +123,15 @@ nothing uses `latest`.
 | [Operations](docs/operations.md) | Add or retire a version, upgrade, troubleshooting |
 | [Development](docs/development.md) | Layout, build, tests |
 | [Releasing](docs/releasing.md) | Cutting and verifying a release |
-| [Examples](examples/) | Sample configs, Kustomize overlay, minimal IDMS |
+| [Examples](examples/) | Sample configs, minimal IDMS |
 
 ## Repository layout
 
 ```
 cmd/            the proxy and the sync job (entry points)
 internal/       config, registry handler, sync logic, metrics
-deploy/         manifests: cluster, mirror-registry host, sync, idms, monitoring, tools
-examples/       sample configs, a Kustomize overlay, a minimal IDMS
+deploy/         cluster (Kustomize base, overlays, components), mirror-registry host, idms, monitoring, tools
+examples/       sample configs, a minimal IDMS
 docs/           guides with diagrams
 scripts/        base image tag check, manifest check, Quay team setup through the API
 test/           end-to-end, functional smoke, load and pull-storm tests

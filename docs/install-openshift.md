@@ -1,7 +1,7 @@
 # Install the main instance on OpenShift
 
 This installs the proxy on the cluster, in front of the cluster's own Quay,
-with `deploy/cluster/` (Kustomize). Written for OpenShift 4.20.
+with the Kustomize layout in `deploy/cluster/`. Written for OpenShift 4.20.
 
 > **Status.** These manifests render with Kustomize and pass the checks in CI,
 > and the same image has run as the backup instance against Quay 3.12 with
@@ -12,7 +12,7 @@ with `deploy/cluster/` (Kustomize). Written for OpenShift 4.20.
 ```mermaid
 flowchart LR
     s1["1 Images"] --> s2["2 Quay orgs<br/>and logins"] --> s3["3 Deploy"] --> s4["4 Verify"]
-    s4 --> s5["5 Pull secret"] --> s6["6 IDMS"] --> s7["7 Sync job"] --> s8["8 Monitoring"]
+    s4 --> s5["5 Pull secret"] --> s6["6 IDMS"] --> s7["7 First sync"] --> s8["8 Monitoring"]
 ```
 
 ## Before you start
@@ -65,34 +65,59 @@ skopeo inspect docker://quay.apps.example.com/redhat-operators-4.20/SOME/REPO@sh
 
 ## 3. Deploy
 
-Set your values. Either edit the three files below, or leave `deploy/` alone
-and use an overlay like [`examples/kustomize-overlay`](../examples/kustomize-overlay/).
+`deploy/cluster` is a Kustomize layout:
 
-| File | Set |
+```
+deploy/cluster/
+  base/                  the proxy, with example values
+  components/sync/       the sync CronJob (opt-in)
+  components/monitoring/ ServiceMonitor and alert rules (opt-in)
+  overlays/main/         proxy + sync + monitoring: your values go here
+  overlays/dev/          proxy only, two pods
+```
+
+You never edit `base`. Put your values in an overlay: either edit
+`overlays/main` in place, or copy that folder into your own repository and
+point its `resources:` at a release tag of this one.
+
+| In `deploy/cluster/overlays/main/` | Set |
 |---|---|
-| `deploy/cluster/config.json` | `upstream` (your Quay URL) and the `virtualRepos` map |
-| `deploy/cluster/quay-virtual-repos-route.yaml` | `spec.host` |
-| `deploy/cluster/kustomization.yaml` | `images:` to where you put the proxy image, exact tag |
+| `generators/workload/config-map/config.json` | `upstream` (your Quay URL) and the `virtualRepos` map |
+| `patches/network/route/route-quay-virtual-repos.yaml` | `spec.host` |
+| `patches/workload/cron-job/cron-job-quay-virtual-repos-sync.yaml` | `SYNC_SOURCE` and `SYNC_DEST` |
+| `kustomization.yaml` | `images:` to where you put the two images, exact tags; remove a line under `components:` to leave the sync job or monitoring out |
 
-Check the config, create the namespace and the pull secret for the proxy's
-own image, then apply:
+Without a backup registry, remove `../../components/sync` and the CronJob
+patch line. Without user workload monitoring, remove
+`../../components/monitoring`.
+
+Check the config, create the namespace and the two secrets, then apply:
 
 ```bash
-quay-virtual-repos --check-config --config deploy/cluster/config.json   # or run it from the image
+OVERLAY=deploy/cluster/overlays/main
+quay-virtual-repos --check-config --config $OVERLAY/generators/workload/config-map/config.json   # or run it from the image
 
-oc apply -f deploy/cluster/quay-virtual-repos-namespace.yaml
+oc apply -f deploy/cluster/base/resources/cluster/namespace/namespace-quay-virtual-repos.yaml
+
+# pull secret for the proxy's own image
 oc create secret docker-registry mirror-registry-pull -n quay-virtual-repos \
   --docker-server=mirror.example.com:8443 \
   --docker-username='REPLACE' --docker-password='REPLACE'
 
-oc kustomize deploy/cluster | less          # read what will be applied
-oc apply -k deploy/cluster
+# only with the sync component: a read login for the source, a write login for the destination
+oc create secret generic quay-virtual-repos-sync-credentials -n quay-virtual-repos \
+  --from-literal=source-username='REPLACE' --from-literal=source-password='REPLACE' \
+  --from-literal=dest-username='REPLACE'   --from-literal=dest-password='REPLACE'
+
+oc kustomize $OVERLAY | less          # read what will be applied
+oc apply -k $OVERLAY
 oc rollout status -n quay-virtual-repos deployment/quay-virtual-repos
 ```
 
 What gets created: Namespace, ServiceAccount, ConfigMap (config and trusted
 CA bundle), Deployment (3 pods on 3 different nodes), Service, Route,
-PodDisruptionBudget, HorizontalPodAutoscaler (3 to 6) and NetworkPolicy.
+PodDisruptionBudget, HorizontalPodAutoscaler (3 to 6) and NetworkPolicy, plus
+the CronJob, ServiceMonitor and PrometheusRule from the two components.
 
 ## 4. Verify
 
@@ -167,16 +192,10 @@ one, and look for the `request` line in the proxy log.
 
 ## 7. Sync job (only with a backup registry)
 
-```bash
-oc create secret generic quay-virtual-repos-sync-credentials -n quay-virtual-repos \
-  --from-literal=source-username='REPLACE' --from-literal=source-password='REPLACE' \
-  --from-literal=dest-username='REPLACE'   --from-literal=dest-password='REPLACE'
-```
-
-Set `SYNC_SOURCE`, `SYNC_DEST` and the image location in `deploy/sync/`, then:
+The CronJob was created in step 3 by the sync component. Run it once by hand
+rather than waiting for the weekly schedule:
 
 ```bash
-oc apply -k deploy/sync
 oc create job -n quay-virtual-repos --from=cronjob/quay-virtual-repos-sync sync-first
 oc logs -n quay-virtual-repos -f job/sync-first
 ```
@@ -185,21 +204,15 @@ Details and exit codes: [sync](sync.md).
 
 ## 8. Monitoring
 
-Needs user workload monitoring.
-
-```bash
-oc apply -f deploy/monitoring/quay-virtual-repos-service-monitor.yaml
-oc apply -f deploy/monitoring/quay-virtual-repos-prometheus-rule.yaml
-```
-
-Backup instance scrape and the Perses dashboard are optional; see
+The ServiceMonitor and alert rules were created in step 3 by the monitoring
+component. They need user workload monitoring. Scraping the backup instance
+and the Perses dashboard are optional and applied separately; see
 [monitoring](monitoring.md).
 
 ## Remove
 
 ```bash
-oc delete -k deploy/sync
-oc delete -k deploy/cluster
+oc delete -k deploy/cluster/overlays/main
 ```
 
 Leave the IDMS in place unless you plan a node drain: deleting it, or removing

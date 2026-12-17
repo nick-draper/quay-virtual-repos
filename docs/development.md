@@ -9,11 +9,11 @@ internal/config/           config file parsing, validation and hot reload
 internal/oci/              registry (v2) handler: lookup order, token exchange, streaming
 internal/regsync/          registry compare and copy planning; skopeo runner
 internal/metrics/          Prometheus text exporter (stdlib only)
-deploy/cluster/            MAIN instance: Kustomize (Deployment, Service, Route, PDB, HPA, NetworkPolicy)
+deploy/cluster/base/       MAIN instance: Deployment, Service, Route, PDB, HPA, NetworkPolicy
+deploy/cluster/components/ opt-in parts: sync (CronJob), monitoring (ServiceMonitor, alert rules)
+deploy/cluster/overlays/   main (proxy + sync + monitoring) and dev (proxy only, two pods): your values go here
 deploy/mirror-registry/    BACKUP instance: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
-deploy/sync/               quay-virtual-repos-sync CronJob
 deploy/idms/               IDMS listing both instances by version-free paths
-deploy/monitoring/         ServiceMonitor and alert rules (needs user workload monitoring)
 deploy/monitoring/backup/  scrape the backup instance from the cluster (Service + Endpoints + ServiceMonitor)
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
 deploy/tools/              throwaway tools pod
@@ -58,9 +58,23 @@ end-to-end test and an image build on every pull request.
 
 ## Rules
 
-Manifests use a `---` header, a `...` footer and are named
-`<metadata.name>-<kind>.yaml`.
+Manifests hold one object per file, with a `---` header and a `...` footer.
 
+Under `deploy/cluster`, every file sits at one predictable path:
+
+```
+<root>/<section>/<group>/<kind>/<kind>-<name>.yaml
+
+root      base/, overlays/<env>/ or components/<name>/, each with a kustomization.yaml
+section   the kustomization field that lists the file: resources, patches, generators
+group     cluster, workload, network, security, observability ...
+kind      the kind in kebab case: deployment, network-policy, cron-job
+```
+
+For example `base/resources/workload/deployment/deployment-quay-virtual-repos.yaml`
+and `overlays/main/patches/network/route/route-quay-virtual-repos.yaml`.
+Manifests outside `deploy/cluster` (applied one by one with `oc apply -f`) are
+named `<metadata.name>-<kind>.yaml`. `make manifests` checks all of this.
 
 The Go code imports only the standard library (`make deps-check`). Images,
 tools and actions are pinned; nothing uses `latest`.
@@ -76,7 +90,7 @@ Every image and toolchain is pinned to a specific version; nothing uses `latest`
 | Runtime image | `ubi9/ubi-minimal:9.9-1797315903` | `ARG UBI_MINIMAL_TAG` in `Containerfile` |
 | Tools image base | `ubi9/skopeo:9.9-1797341472` | `ARG SKOPEO_TAG` in `Containerfile` |
 | Go toolchain | `go1.27.4` (`GOTOOLCHAIN=local`, never downloads) | `toolchain` line in `go.mod` |
-| Release version | `1.0.0` | `ARG APP_VERSION` in `Containerfile`; `images:` in the two `kustomization.yaml`; `IMAGE` in `deploy/mirror-registry/quay-virtual-repos.env` |
+| Release version | `1.0.0` | `ARG APP_VERSION` in `Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/mirror-registry/quay-virtual-repos.env` |
 
 | Image | Build target | Contents | Use |
 |---|---|---|---|
