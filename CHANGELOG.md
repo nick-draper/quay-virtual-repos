@@ -21,7 +21,8 @@ All notable changes to this project are recorded here. The format follows
   `deploy/idms/`.
 - `docs/`: architecture with diagrams, configuration, installation on
   OpenShift and on a podman host, sync, monitoring, operations, development
-  and release guides.
+  and release guides. Ten SVG diagrams in `docs/diagrams/`, drawn by
+  `docs/diagrams/diagrams.py` (`make diagrams`).
 - `test/check-manifests.sh`: checks the manifest file rules.
 
 ### Changed

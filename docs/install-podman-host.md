@@ -6,18 +6,7 @@ the host's certificate and does not depend on the cluster in any way.
 
 Proven on RHEL 8.6 with podman 4.0.2 against Quay 3.12.
 
-```mermaid
-flowchart LR
-    nodes["Cluster nodes"] -- ":8444 HTTPS" --> proxy
-    subgraph host [Mirror registry host]
-        proxy["quay-virtual-repos.service<br/>podman, host network, user 1001"]
-        files["/etc/quay-virtual-repos/<br/>config.json, tls.crt, tls.key, ca-bundle.pem"]
-        reg[("Mirror registry :8443")]
-        proxy --> reg
-        files -.-> proxy
-    end
-    prom["Cluster monitoring"] -. ":8445 metrics" .-> proxy
-```
+![The backup instance as a systemd service beside the mirror registry](diagrams/podman-host.svg)
 
 There are two ways to install it. They produce the same result.
 

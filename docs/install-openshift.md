@@ -9,11 +9,7 @@ with the Kustomize layout in `deploy/cluster/`. Written for OpenShift 4.20.
 > CronJob and the monitoring objects have not yet been run on a live cluster.
 > Go step by step and check each result.
 
-```mermaid
-flowchart LR
-    s1["1 Images"] --> s2["2 Quay orgs<br/>and logins"] --> s3["3 Deploy"] --> s4["4 Verify"]
-    s4 --> s5["5 Pull secret"] --> s6["6 IDMS"] --> s7["7 First sync"] --> s8["8 Monitoring"]
-```
+![Eight install steps](diagrams/install-openshift.svg)
 
 ## Before you start
 

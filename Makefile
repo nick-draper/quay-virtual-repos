@@ -9,7 +9,7 @@ LDFLAGS      := -s -w -X main.version=$(VERSION)
 DIST_PLATFORMS := linux/amd64 linux/arm64
 
 .DEFAULT_GOAL := help
-.PHONY: help build test cover fmt fmt-check vet lint deps-check shellcheck manifests e2e image image-tools dist clean check
+.PHONY: diagrams help build test cover fmt fmt-check vet lint deps-check shellcheck manifests e2e image image-tools dist clean check
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -73,6 +73,9 @@ dist: ## Static release binaries and checksums into ./dist
 	  done; \
 	done
 	@cd dist && sha256sum quay-virtual-repos-* > SHA256SUMS && cat SHA256SUMS
+
+diagrams: ## Redraw the SVG diagrams in docs/diagrams (needs python3)
+	python3 docs/diagrams/diagrams.py
 
 clean: ## Remove build output
 	rm -rf bin dist coverage.out coverage.html

@@ -12,16 +12,7 @@ ImageDigestMirrorSet never has to change when you mirror a new operator
 version. It also ships a job that keeps a main and a backup registry holding
 the same images.
 
-```mermaid
-flowchart LR
-    node["OpenShift node<br/>IDMS: registry.redhat.io/rhel9<br/>mirrors to .../redhat-operators/rhel9"]
-    proxy["quay-virtual-repos<br/>redhat-operators =<br/>[ops-4.21, ops-4.20]"]
-    a[("Quay org<br/>ops-4.21")]
-    b[("Quay org<br/>ops-4.20")]
-    node -- "pull, with its own login" --> proxy
-    proxy -- "1st" --> a
-    proxy -- "2nd" --> b
-```
+![One virtual path in front of several Quay organisations](docs/diagrams/overview.svg)
 
 ## Why
 

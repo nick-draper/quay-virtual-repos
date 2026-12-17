@@ -1,13 +1,6 @@
 # Registry sync (`quay-virtual-repos-sync`)
 
-```mermaid
-flowchart LR
-    cfg["proxy config.json<br/>(list of orgs)"] --> job
-    job["quay-virtual-repos-sync<br/>compare, then skopeo copy"]
-    main[("Main registry<br/>the authority")] -- "read" --> job
-    job -- "adds missing tags<br/>same digests" --> backup[("Backup registry")]
-    job --> rep["report.json, exit code,<br/>RegistrySyncFailed alert"]
-```
+![The sync job reads the main registry and adds missing tags to the backup registry](diagrams/sync.svg)
 
 Compares two registries and copies what the destination is missing, with
 `skopeo copy --all --preserve-digests`, so digests are identical on both and a

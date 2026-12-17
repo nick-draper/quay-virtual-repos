@@ -25,20 +25,7 @@ Other registries solve this with a *virtual repository*: one stable name that
 resolves against an ordered list of real repositories. Quay has no such
 feature. This proxy adds it in front of Quay:
 
-```mermaid
-flowchart LR
-    subgraph before [Without the proxy]
-        direction LR
-        N1[Node] -- "IDMS names<br/>pipelines-1-19" --> Q1[(Quay org<br/>pipelines-1-19)]
-        N1 -. "new version =<br/>IDMS change" .-> Q2[(Quay org<br/>pipelines-1-20)]
-    end
-    subgraph after [With the proxy]
-        direction LR
-        N2[Node] -- "IDMS names<br/>redhat-operators<br/>(never changes)" --> P[quay-virtual-repos]
-        P -- "1st" --> O2[(pipelines-1-20)]
-        P -- "2nd" --> O1[(pipelines-1-19)]
-    end
-```
+![Without the proxy every version changes the IDMS; with it the IDMS never changes](diagrams/problem.svg)
 
 So:
 
@@ -52,32 +39,7 @@ One instance fronts exactly one registry. Production runs two instances of
 the same image and the IDMS lists both. An existing registry can stay as an
 optional third mirror while you migrate.
 
-```mermaid
-flowchart TB
-    subgraph cluster [OpenShift cluster]
-        nodes["CRI-O on every node<br/>IDMS with version-free paths"]
-        subgraph ns [namespace quay-virtual-repos]
-            route["Route<br/>registry.apps.example.com"]
-            main["MAIN instance<br/>Deployment, 3 pods, HPA, PDB"]
-            sync["quay-virtual-repos-sync<br/>CronJob, weekly + by hand"]
-        end
-        quay[("Cluster registry<br/>Quay operator")]
-        prom["Monitoring<br/>Prometheus, Perses dashboard"]
-    end
-    subgraph host [Mirror registry host: RHEL, podman, systemd]
-        backup["BACKUP instance<br/>:8444 TLS, admin :8445"]
-        mirror[("Mirror registry<br/>Quay, :8443")]
-    end
-    legacy[("Optional third mirror<br/>existing registry")]
-
-    nodes -- "1st mirror" --> route --> main --> quay
-    nodes -- "2nd mirror" --> backup --> mirror
-    nodes -. "3rd mirror" .-> legacy
-    sync -- "reads" --> quay
-    sync -- "copies what is missing" --> mirror
-    prom -. "scrapes :8081" .-> main
-    prom -. "scrapes :8445" .-> backup
-```
+![Production layout: main instance on the cluster, backup instance on the mirror registry host, sync job between the registries](diagrams/layout.svg)
 
 | | Main | Backup |
 |---|---|---|
@@ -101,33 +63,7 @@ instance and the sync job are there for resilience.
 
 ## How a pull is served
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant N as Node (CRI-O)
-    participant P as quay-virtual-repos
-    participant Q as Quay
-    participant S as Object storage
-
-    N->>P: GET /v2/
-    P-->>N: 401, WWW-Authenticate: Basic
-    N->>P: GET /v2/redhat-operators/app/manifests/sha256:abc (Basic login)
-    Note over P: redhat-operators = [org-new, org-old]
-    P->>Q: GET /v2/auth, scope org-new/app:pull (the node's login)
-    Q-->>P: token
-    P->>Q: GET /v2/org-new/app/manifests/sha256:abc
-    Q-->>P: 404
-    P->>Q: token for org-old/app, then GET the manifest
-    Q-->>P: 200 manifest
-    P-->>N: 200 manifest (unchanged)
-    Note over P: remembers that sha256:abc lives in org-old
-    N->>P: GET /v2/redhat-operators/app/blobs/sha256:layer
-    P->>Q: GET /v2/org-old/app/blobs/sha256:layer
-    Q-->>P: 302 to storage
-    P->>S: GET layer (no Quay token sent)
-    S-->>P: bytes
-    P-->>N: bytes, streamed
-```
+![Sequence of requests for one image pull](diagrams/pull-sequence.svg)
 
 1. Clients ping `/v2/` and get a **Basic** challenge, so CRI-O sends its pull
    secret credentials on every request.
@@ -151,16 +87,7 @@ sequenceDiagram
 
 Every failure answer is chosen so that the node moves on to its next mirror.
 
-```mermaid
-flowchart TD
-    A[Node needs an image by digest] --> B{Main instance answers 200?}
-    B -- yes --> Z[Pulled through main]
-    B -- "404, 502, 503<br/>or no answer" --> C{Backup instance answers 200?}
-    C -- yes --> Y[Pulled through backup]
-    C -- no --> D{Third mirror listed<br/>and has it?}
-    D -- yes --> X[Pulled from the third mirror]
-    D -- no --> E[Source registry, or the pull fails]
-```
+![A node moves to the next mirror on any error](diagrams/failover.svg)
 
 | Situation | Answer |
 |---|---|
@@ -178,17 +105,7 @@ backup without waiting for timeouts.
 
 ## Inside the process
 
-```mermaid
-flowchart LR
-    client([client]) --> reg["registry port :8080<br/>internal/oci"]
-    reg --> cfg["config store<br/>internal/config<br/>hot reload every 10s"]
-    reg --> tok["token source<br/>shared requests, short cache,<br/>10s negative cache"]
-    reg --> loc["digest location cache"]
-    reg --> up([upstream registry])
-    reg --> met["metrics<br/>internal/metrics"]
-    admin["admin port :8081<br/>/metrics /healthz /readyz"] --> met
-    admin --> up
-```
+![Components inside the proxy process](diagrams/internals.svg)
 
 | Package | Role |
 |---|---|

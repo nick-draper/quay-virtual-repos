@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 348" width="1040" height="348" role="img" aria-labelledby="t d">
+<title id="t">Add a version, then retire the old one</title>
+<desc id="d">Seven steps, none of which touches the IDMS or drains a node.</desc>
+<defs>
+<style>.s{font-family:Inter, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}.m{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}.h{font-family:'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif}</style>
+<clipPath id="frame"><rect width="1040" height="348" rx="14"/></clipPath>
+<marker id="a-grey" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5" fill="none" stroke="#8A93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect width="1040" height="348" rx="14" fill="#FAF8F4"/>
+<g clip-path="url(#frame)"><rect width="644.8" height="6" fill="#0E7C7B"/><rect x="644.8" width="270.4" height="6" fill="#6B4FBB"/><rect x="915.2" width="124.8" height="6" fill="#1C2230"/></g>
+<rect x=".5" y=".5" width="1039" height="347" rx="14" fill="none" stroke="#CFC8BA"/>
+<rect x="40" y="29" width="54" height="20" rx="4" fill="#1C2230"/>
+<text class="m" x="67" y="43" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">FIG 08</text>
+<text class="s" x="104" y="43" font-size="10" font-weight="700" letter-spacing="1.8" fill="#0B6E6D">OPERATIONS</text>
+<text class="h" x="40" y="80" font-size="25" font-weight="700" fill="#1C2230">Add a version, then retire the old one</text>
+<text class="s" x="40" y="103" font-size="13" fill="#566072">Seven steps, none of which touches the IDMS or drains a node.</text>
+<rect x="974" y="30" width="26" height="4" rx="2" fill="#0E7C7B"/>
+<rect x="980" y="37" width="20" height="4" rx="2" fill="#6B4FBB"/>
+<rect x="986" y="44" width="14" height="4" rx="2" fill="#AEB5C0"/>
+<text class="m" x="964" y="43" font-size="9.5" fill="#8A93A3" text-anchor="end">quay-virtual-repos</text>
+<rect x="40" y="150" width="123.429" height="118" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
+<circle cx="60" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="60" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">1</text>
+<text class="s" x="77" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Mirror</text>
+<text class="s" x="54" y="198" font-size="11" fill="#566072">New org on both</text>
+<text class="s" x="54" y="213" font-size="11" fill="#566072">registries, then</text>
+<text class="s" x="54" y="228" font-size="11" fill="#566072">mirror into the</text>
+<text class="s" x="54" y="243" font-size="11" fill="#566072">main one.</text>
+<path d="M166.429,209 L176.429,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="179.429" y="150" width="123.429" height="118" rx="8" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.6"/>
+<circle cx="199.429" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="199.429" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">2</text>
+<text class="s" x="216.429" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Publish</text>
+<text class="s" x="193.429" y="198" font-size="11" fill="#566072">Add the org to the</text>
+<text class="s" x="193.429" y="213" font-size="11" fill="#566072">front of both config</text>
+<text class="s" x="193.429" y="228" font-size="11" fill="#566072">files.</text>
+<path d="M305.857,209 L315.857,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="318.857" y="150" width="123.429" height="118" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
+<circle cx="338.857" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="338.857" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">3</text>
+<text class="s" x="355.857" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Sync</text>
+<text class="s" x="332.857" y="198" font-size="11" fill="#566072">Run the sync job</text>
+<text class="s" x="332.857" y="213" font-size="11" fill="#566072">by hand.</text>
+<path d="M445.286,209 L455.286,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="458.286" y="150" width="123.429" height="118" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
+<circle cx="478.286" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="478.286" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">4</text>
+<text class="s" x="495.286" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Upgrade</text>
+<text class="s" x="472.286" y="198" font-size="11" fill="#566072">Point the operator</text>
+<text class="s" x="472.286" y="213" font-size="11" fill="#566072">at the new</text>
+<text class="s" x="472.286" y="228" font-size="11" fill="#566072">catalog.</text>
+<path d="M584.714,209 L594.714,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="597.714" y="150" width="123.429" height="118" rx="8" fill="#E6F3F1" stroke="#0E7C7B" stroke-width="1.6"/>
+<circle cx="617.714" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="617.714" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">5</text>
+<text class="s" x="634.714" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Retire</text>
+<text class="s" x="611.714" y="198" font-size="11" fill="#566072">Remove the old</text>
+<text class="s" x="611.714" y="213" font-size="11" fill="#566072">org from both</text>
+<text class="s" x="611.714" y="228" font-size="11" fill="#566072">config files.</text>
+<path d="M724.143,209 L734.143,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="737.143" y="150" width="123.429" height="118" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
+<circle cx="757.143" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="757.143" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">6</text>
+<text class="s" x="774.143" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Soak</text>
+<text class="s" x="751.143" y="198" font-size="11" fill="#566072">Watch hits by org</text>
+<text class="s" x="751.143" y="213" font-size="11" fill="#566072">for a week.</text>
+<path d="M863.571,209 L873.571,209" fill="none" stroke="#8A93A3" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-grey)"/>
+<rect x="876.571" y="150" width="123.429" height="118" rx="8" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.2"/>
+<circle cx="896.571" cy="172" r="10" fill="#0E7C7B"/>
+<text class="s" x="896.571" y="176.2" font-size="12" fill="#FFFFFF" text-anchor="middle" font-weight="700">7</text>
+<text class="s" x="913.571" y="176.5" font-size="13" fill="#1C2230" font-weight="600">Delete</text>
+<text class="s" x="890.571" y="198" font-size="11" fill="#566072">Delete the old org</text>
+<text class="s" x="890.571" y="213" font-size="11" fill="#566072">on both registries.</text>
+<rect x="40" y="284" width="900" height="1" fill="#CFC8BA"/>
+<rect x="40" y="283" width="28" height="3" fill="#0E7C7B"/>
+<text class="s" x="40" y="304" font-size="9.5" fill="#0B6E6D" font-weight="700" letter-spacing="1.6">CONFIG ONLY</text>
+<text class="s" x="40" y="323" font-size="12" fill="#566072">Steps 2 and 5 are the only changes to the proxy, and both are a one-line edit that is reversible.</text>
+</svg>

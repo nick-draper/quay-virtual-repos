@@ -8,15 +8,7 @@
 
 ## Version lifecycle (example: Pipelines 1.19 → 1.20)
 
-```mermaid
-flowchart LR
-    A["1. Mirror<br/>new org on both registries"] --> B["2. Publish<br/>add org to the front<br/>of both configs"]
-    B --> C["3. Sync<br/>run the job by hand"]
-    C --> D["4. Upgrade<br/>the operator"]
-    D --> E["5. Retire<br/>remove old org<br/>from both configs"]
-    E --> F["6. Soak<br/>watch the metric"]
-    F --> G["7. Delete<br/>the old org"]
-```
+![Seven steps to add a version and retire the old one](diagrams/version-lifecycle.svg)
 
 | Step | Action | Nodes touched? |
 |---|---|---|

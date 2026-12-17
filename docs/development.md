@@ -37,7 +37,15 @@ make e2e          # real registries + skopeo through the proxy, and the sync job
 make check        # lint + test + e2e: what CI runs, minus the image build
 make image        # proxy image;  make image-tools  for the tools image
 make dist         # static release binaries and SHA256SUMS into ./dist
+make diagrams     # redraw docs/diagrams/*.svg from docs/diagrams/diagrams.py
 ```
+
+## Diagrams
+
+The diagrams are SVG files in `docs/diagrams/`, drawn by one standard-library
+Python script so they share a single look. To change a diagram, edit its
+function in `docs/diagrams/diagrams.py`, run `make diagrams`, and commit the
+script and the SVG together.
 
 ## Testing
 
