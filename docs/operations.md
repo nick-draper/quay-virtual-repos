@@ -53,6 +53,16 @@ A file that fails validation is ignored, logged once and counted in
   `deploy/quay-setup/quay-all-orgs-setup.sh` creates a `readers` team
   with a default read permission in each org through the Quay API
   ([guide](quay-setup.md)).
+- A tag list proves the login and the lookup, and nothing more. Layers take
+  another path through Quay, to its object storage. Test a new deployment
+  with `skopeo inspect` or a whole pull, which fetch blobs, before you call
+  it working.
+- An application token is a good login for the pull secret: it keeps working
+  when the account's password changes and can be revoked by itself. Its user
+  name is the literal `$app`. On a Quay that signs users in through OIDC it
+  is the only choice besides a robot account, and an org's robot account can
+  read that org only. [Which Quay secret goes where](quay-setup.md#which-quay-secret-goes-where)
+  lists the kinds.
 - All workloads set both the pod-level and the container-level
   `securityContext` (`runAsNonRoot`, `seccompProfile: RuntimeDefault`). On
   OpenShift a pod created directly by a cluster admin can be matched to an SCC
@@ -79,6 +89,9 @@ Start with the `request` log lines (see [monitoring](monitoring.md#call-log)):
 | x509 errors in the proxy log | the proxy does not trust the registry's CA | `--ca-file`, or on the cluster the `trusted-ca-config-map` ConfigMap |
 | Nodes report x509 errors for the proxy | the nodes do not trust the Route or host certificate | the certificate must chain to a CA the nodes trust for image pulls |
 | Layers fail, manifests work | nodes or proxy cannot reach object storage | keep `streamBlobs: true` so only the proxy needs to reach storage |
+| Every layer answers 502, also when pulled straight from Quay, while tag lists and pushes work. The proxy logs `status 502 following redirect` | Quay serves storage through its own nginx (`FEATURE_PROXY_STORAGE: true`) and that nginx cannot resolve the storage host name. nginx does not use the pod's DNS search domains, so a short service name such as `s3.openshift-storage.svc` fails | the Quay app pod log shows `could not be resolved`; set the storage `hostname` in Quay's config to the full name (`s3.openshift-storage.svc.cluster.local`), after checking that the storage certificate covers it |
+| 502 on a tag list or a pull, and the proxy logs `token request: unexpected status 429` | most often the password sent is wrong. After a failed login with an account name and password, a Quay that keeps its own passwords (`AUTHENTICATION_TYPE: Database`) answers 429 to every login for that account for a short time: half a second after one failure, about doubling with each further failure in a row. The proxy asks for one token per org, so the first org answers 401 and the others 429, and version 1.0.0 reports that as 502 instead of a login error. Seen once on a live system, where the times in the log and Quay's source pointed to a wrong password on that request; the 429 answer itself was not read. The other cause is `FEATURE_RATE_LIMITS`: with it on, Quay limits how fast one login may ask for tokens | check the login straight at the registry first: `podman login quay.apps.example.com -u USER`. A good password login clears the block. Logins with an application token (`$app`) or a robot token are not counted and not blocked, so use one of those in pull secrets and for service accounts. To see which 429 it is: `curl -si -u USER 'https://quay.apps.example.com/v2/auth?service=quay.apps.example.com'`. By Quay's source (3.12) the block answers with the text `Too many login attempts` and a `Retry-After` header, and the rate limit with an nginx error page |
+| `container has runAsNonRoot and image will run as root` on your own test pod | the image runs as root and the SCC that matched the pod assigns no user ID | set `runAsUser` to a non-zero ID in the pod-level `securityContext` |
 | PodSecurity warning about `Unconfined` seccomp | a pod created directly by a cluster admin picked up an SCC default | all shipped workloads set the pod-level `securityContext`; do the same for your own test pods |
 | A config change did nothing | the new file failed validation | `quay_virtual_repos_config_reload_failures_total` and the WARN line in the log |
 
@@ -93,9 +106,21 @@ oc exec -n quay-virtual-repos deploy/quay-virtual-repos -- \
 skopeo inspect --creds 'USER:PASSWORD' \
   docker://registry.apps.example.com/redhat-operators/REPO@sha256:DIGEST
 
-# full functional test of a deployed instance against its real registry
+# pull on a node, with the node's own pull secret (the first line must print 1 or more)
+NODE=$(oc get nodes -l node-role.kubernetes.io/worker -o name | head -1)
+IMG=registry.apps.example.com/redhat-operators/SOME/REPO:TAG
+oc debug $NODE -q -- chroot /host bash -c \
+  "grep -c registry.apps.example.com /var/lib/kubelet/config.json; \
+   podman pull --authfile /var/lib/kubelet/config.json $IMG && echo NODE PULL OK; podman rmi $IMG >/dev/null"
+```
+
+The full functional test of a deployed instance against its real registry
+runs in the tools pod. The `oc rsh` line opens a shell there, so it ends the
+block. Run `vrepo-smoke` in that shell, then `exit`:
+
+```bash
 oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
-oc rsh -n quay-virtual-repos quay-virtual-repos-tools     # then run: vrepo-smoke
+oc rsh -n quay-virtual-repos quay-virtual-repos-tools
 ```
 
 ## Upgrade the proxy

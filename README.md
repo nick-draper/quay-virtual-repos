@@ -148,18 +148,21 @@ Version 1.0.0.
 | Part | State |
 |---|---|
 | Proxy | Unit tests with the race detector and an end-to-end test against real registries run in CI |
-| Podman host deployment (systemd + podman) | Has run on RHEL 8.6 with podman 4.0.2 against Quay 3.12, with cluster nodes pulling through it |
-| Cluster deployment | Renders with Kustomize and passes the manifest checks; not yet run on a live cluster |
+| Podman host deployment (systemd + podman) | Has run on RHEL 8.6 with podman 4.0.2 against Quay 3.12, with cluster nodes pulling through it. Version 1.0.0 runs there, and its login check has been seen refusing a wrong password |
+| Cluster deployment | Version 1.0.0 has run on OpenShift 4.20 in front of a Red Hat Quay: three pods behind the Route, and a worker node pulled a 2.8 GB image through it with the global pull secret. Not yet seen: nodes pulling through an IDMS entry, an alert firing, the autoscaler adding pods |
 | Perses dashboard | Syntax-checked only; not yet run on a live cluster |
 
-For the two parts not yet run on a live cluster, apply one step at a time and
+For anything not yet seen on a live cluster, apply one step at a time and
 check each result.
 
 ## Before you deploy
 
 Read [Things to know](docs/operations.md#things-to-know) first. It covers the
 two mistakes that cost the most time: a login that cannot read every org, and
-an IDMS line that has to be changed later.
+an IDMS line that has to be changed later. Quay also has several kinds of
+secret that are not interchangeable;
+[Which Quay secret goes where](docs/quay-setup.md#which-quay-secret-goes-where)
+saves a round of login errors.
 
 ## Contributing and security
 

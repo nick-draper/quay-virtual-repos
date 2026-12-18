@@ -98,6 +98,18 @@ All notable changes to this project are recorded here. The format follows
 - The README is now a short overview that links to `docs/`.
 - `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
   so it follows the manifest file rules.
+- Docs, after the first deployment on a live OpenShift 4.20 cluster in front
+  of a Red Hat Quay. The install guide has the pull secret checks and the
+  node pull test that were run, and a tested overlay for sites that prefix
+  every object name. The Quay setup guide lists which kind of Quay secret
+  works where (application tokens and `$app`, OAuth tokens for the API only),
+  creates orgs through the API, and explains `insufficient_scope` and
+  `authentication required`. Troubleshooting gained the 502 on every layer
+  when Quay's own storage proxy cannot resolve a short storage host name, and
+  the 502 that version 1.0.0 gives for a wrong password, because Quay answers
+  429 for a moment after a failed login. In every guide a command that asks a
+  question now ends its block, so a pasted block cannot feed the next line to
+  a waiting prompt. The status tables say what has now run on a live cluster.
 
 ### Fixed
 
