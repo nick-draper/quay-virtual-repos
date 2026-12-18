@@ -233,9 +233,10 @@ host and port, so the Route host needs its own entry:
 
 ```bash
 # 5.1 Fetch the current pull secret and keep a copy
+#     (\cp: as root on RHEL, plain cp asks before it overwrites a file)
 oc get secret/pull-secret -n openshift-config \
   --template='{{index .data ".dockerconfigjson" | base64decode}}' > pull-secret.json
-cp pull-secret.json pull-secret.backup.json
+\cp pull-secret.json pull-secret.backup.json
 
 # 5.2 Add the entry (with an application token: --auth-basic="\$app:$TOKEN")
 oc registry login --registry=registry.apps.example.com \
