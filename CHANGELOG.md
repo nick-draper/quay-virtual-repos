@@ -8,6 +8,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- The proxy waits and asks again when the registry answers 429 Too Many
+  Requests (up to four more attempts over about four seconds, honouring
+  `Retry-After` up to three seconds). A Quay with rate limits on could refuse
+  some of the token requests of a virtual repository with several orgs, and
+  the pull or tag listing then failed with 502. Counted in
+  `quay_virtual_repos_events_total{event="rate_limit_retry"}`.
 - `docs/quay-setup.md`: why the read login needs a team in every org, what
   the setup script does and how to run it, with a diagram.
 - Apache 2.0 licence, security policy, contributing guide and code of conduct.

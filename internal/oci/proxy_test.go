@@ -55,6 +55,7 @@ type fakeQuay struct {
 	signForGetOnly bool            // pre-signed URLs valid for GET only (real S3)
 	stallStorage   chan struct{}   // if set, storage sends half then blocks on it
 	authDelay      time.Duration
+	limitAuth      atomic.Int32 // this many token requests answer 429 first
 }
 
 func newFakeQuay(t *testing.T) *fakeQuay {
@@ -124,6 +125,10 @@ func (q *fakeQuay) serveQuay(w http.ResponseWriter, r *http.Request) {
 	case r.URL.Path == "/v2/auth":
 		q.authHits.Add(1)
 		time.Sleep(q.authDelay)
+		if q.limitAuth.Add(-1) >= 0 {
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
 		user := "anonymous"
 		if h := r.Header.Get("Authorization"); h != "" {
 			raw, _ := base64.StdEncoding.DecodeString(strings.TrimPrefix(h, "Basic "))
