@@ -9,10 +9,13 @@ All notable changes to this project are recorded here. The format follows
 ### Added
 
 - The proxy waits and asks again when the registry answers 429 Too Many
-  Requests (up to four more attempts over about four seconds, honouring
-  `Retry-After` up to three seconds). A Quay with rate limits on could refuse
-  some of the token requests of a virtual repository with several orgs, and
-  the pull or tag listing then failed with 502. Counted in
+  Requests: up to four more attempts over about four seconds. A
+  `Retry-After` of up to three seconds is honoured; a longer one is not
+  waited for, and the refusal goes back at once so the client can move to
+  its next mirror. Quay answers 429 when it limits how fast one login may
+  ask for tokens (`FEATURE_RATE_LIMITS`), and to every password login for an
+  account for a moment after a failed login. Either could fail a pull or a
+  tag listing with 502. Counted in
   `quay_virtual_repos_events_total{event="rate_limit_retry"}`.
 - `docs/quay-setup.md`: why the read login needs a team in every org, what
   the setup script does and how to run it, with a diagram.
@@ -113,6 +116,14 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- A wrong password for an account that exists came back as 502, not 401, on
+  a virtual repository with more than one org. Quay answers 401 for the
+  first org and then, while it blocks the account for a moment after the
+  failed login, 429 for the others. The proxy also sent the refused password
+  once per org, and Quay counts each as one more failed login. A login that
+  Quay refuses is now remembered for 10 seconds for every org, so a wrong
+  password costs one request to Quay and comes back as 401, and a request
+  that meets the block for a login already refused is not sent again.
 - Shell scripts that piped into `grep -q` under `pipefail` could report a
   false failure when the output was large (the smoke test's metrics checks,
   the Quay team setup scripts, `install.sh`). Found by shellcheck.

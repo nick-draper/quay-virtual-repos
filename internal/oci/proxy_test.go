@@ -56,6 +56,24 @@ type fakeQuay struct {
 	stallStorage   chan struct{}   // if set, storage sends half then blocks on it
 	authDelay      time.Duration
 	limitAuth      atomic.Int32 // this many token requests answer 429 first
+
+	// Quay's block after a failed login. With lockout set, a wrong password
+	// for an account that exists answers 401 and counts as a failed login,
+	// and the next lockout logins with that account name answer 429, the
+	// right password included. Refusals inside the block are not counted.
+	// Real Quay measures the block in time (half a second after one
+	// failure, about doubling with each further one); counting logins
+	// instead keeps the tests independent of the clock.
+	lockout      int
+	blockLeft    map[string]int // user -> logins still to refuse with 429
+	failedLogins map[string]int // user -> failed logins Quay counted
+}
+
+// failed reports how many failed logins the fake Quay counted for user.
+func (q *fakeQuay) failed(user string) int {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.failedLogins[user]
 }
 
 func newFakeQuay(t *testing.T) *fakeQuay {
@@ -68,6 +86,9 @@ func newFakeQuay(t *testing.T) *fakeQuay {
 
 		rejectToken: map[string]bool{},
 		hits:        map[string]int{},
+
+		blockLeft:    map[string]int{},
+		failedLogins: map[string]int{},
 	}
 	q.storage = httptest.NewServer(http.HandlerFunc(q.serveStorage))
 	q.srv = httptest.NewServer(http.HandlerFunc(q.serveQuay))
@@ -133,6 +154,24 @@ func (q *fakeQuay) serveQuay(w http.ResponseWriter, r *http.Request) {
 		if h := r.Header.Get("Authorization"); h != "" {
 			raw, _ := base64.StdEncoding.DecodeString(strings.TrimPrefix(h, "Basic "))
 			u, p, _ := strings.Cut(string(raw), ":")
+			if q.lockout > 0 && q.users[u] != "" {
+				q.mu.Lock()
+				blocked := q.blockLeft[u] > 0
+				switch {
+				case blocked:
+					q.blockLeft[u]--
+				case q.users[u] != p:
+					q.failedLogins[u]++
+					q.blockLeft[u] = q.lockout
+				}
+				q.mu.Unlock()
+				if blocked {
+					w.Header().Set("Retry-After", "0")
+					w.WriteHeader(http.StatusTooManyRequests)
+					io.WriteString(w, "Too many login attempts.")
+					return
+				}
+			}
 			if q.users[u] != p || q.users[u] == "" {
 				w.WriteHeader(http.StatusUnauthorized)
 				return

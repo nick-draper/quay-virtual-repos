@@ -66,8 +66,12 @@ own `--instance-name` so logs and metrics tell them apart.
    at Quay's `/v2/auth` for a pull token scoped to that repo. Quay stays the
    authority on who can pull what. Tokens are cached briefly, keyed by a hash
    of the credentials and scope. Concurrent requests for the same token share
-   one request to Quay. A refused login is remembered for 10 seconds, so a
-   node with a bad pull secret cannot hammer Quay.
+   one request to Quay. A login that Quay refuses is remembered for 10
+   seconds for everything it asks for: a wrong password costs one request to
+   Quay, comes back as 401, and a node with a bad pull secret cannot hammer
+   Quay's login. When Quay answers 429, the proxy waits and asks again, up to
+   four times, unless the login is known to be refused or Quay asks for a
+   wait of more than three seconds.
 3. **Manifests and referrers**: candidates are tried in order and the first
    hit is returned as-is. A tag that exists in several orgs resolves to the
    first org listed, so list newest first.

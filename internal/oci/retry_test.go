@@ -3,6 +3,7 @@ package oci
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -75,7 +76,7 @@ func TestRetryTransportGivesUp(t *testing.T) {
 }
 
 func TestRetryTransportHonoursRetryAfter(t *testing.T) {
-	for header, want := range map[string]time.Duration{"1": time.Second, "600": maxRetryAfter} {
+	for header, want := range map[string]time.Duration{"1": time.Second, "3": maxRetryAfter} {
 		srv, _ := limited(1, header)
 		var waits []time.Duration
 		var retries int
@@ -86,8 +87,94 @@ func TestRetryTransportHonoursRetryAfter(t *testing.T) {
 		}
 		resp.Body.Close()
 		srv.Close()
-		if len(waits) != 1 || waits[0] != want {
-			t.Errorf("Retry-After %q gave waits %v; want one of %v", header, waits, want)
+		if resp.StatusCode != http.StatusOK || len(waits) != 1 || waits[0] != want {
+			t.Errorf("Retry-After %q gave status %d and waits %v; want 200 after one wait of %v", header, resp.StatusCode, waits, want)
+		}
+	}
+}
+
+// Quay sends Retry-After in whole seconds, rounded down. 0 means "under a
+// second": the ordinary delays apply.
+func TestRetryTransportTreatsRetryAfterZeroAsNoHint(t *testing.T) {
+	srv, calls := limited(1, "0")
+	defer srv.Close()
+	var waits []time.Duration
+	var retries int
+	client := &http.Client{Transport: testRetry(&waits, &retries)}
+	resp, err := client.Get(srv.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || calls.Load() != 2 || len(waits) != 1 || waits[0] < retryDelays[0] {
+		t.Fatalf("status %d after %d calls and waits %v; want 200 after 2 calls and one wait of at least %v",
+			resp.StatusCode, calls.Load(), waits, retryDelays[0])
+	}
+}
+
+// An upstream that asks for a longer wait than a pull can afford is not
+// waited for: the refusal goes back at once, with its body.
+func TestRetryTransportDoesNotWaitForALongRetryAfter(t *testing.T) {
+	for _, header := range []string{"4", "600", "9223372036854775807"} {
+		var calls atomic.Int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			w.Header().Set("Retry-After", header)
+			w.WriteHeader(http.StatusTooManyRequests)
+			w.Write([]byte("slow down"))
+		}))
+		var waits []time.Duration
+		var retries int
+		client := &http.Client{Transport: testRetry(&waits, &retries)}
+		resp, err := client.Get(srv.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		srv.Close()
+		if resp.StatusCode != http.StatusTooManyRequests || string(body) != "slow down" ||
+			calls.Load() != 1 || len(waits) != 0 || retries != 0 {
+			t.Errorf("Retry-After %q: status %d, body %q, %d calls, waits %v, %d retries; want the 429 as it is after 1 call",
+				header, resp.StatusCode, body, calls.Load(), waits, retries)
+		}
+	}
+}
+
+// The sender of a request can close a gate to stop further attempts. Closed
+// from the start, nothing is sent twice. Closed during the wait, the 429
+// that was already read is handed back whole.
+func TestRetryGateStopsFurtherAttempts(t *testing.T) {
+	for _, closeDuringWait := range []bool{false, true} {
+		var calls atomic.Int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(http.StatusTooManyRequests)
+			w.Write([]byte("Too many login attempts."))
+		}))
+		var open atomic.Bool
+		open.Store(closeDuringWait)
+		var retries, sleeps int
+		rt := newRetryTransport(nil, func() { retries++ })
+		rt.sleep = func(context.Context, time.Duration) error { sleeps++; open.Store(false); return nil }
+
+		req, _ := http.NewRequestWithContext(withRetryGate(context.Background(), open.Load), http.MethodGet, srv.URL, nil)
+		resp, err := (&http.Client{Transport: rt}).Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		srv.Close()
+		wantSleeps := 0
+		if closeDuringWait {
+			wantSleeps = 1
+		}
+		if resp.StatusCode != http.StatusTooManyRequests || string(body) != "Too many login attempts." ||
+			calls.Load() != 1 || sleeps != wantSleeps || retries != 0 {
+			t.Errorf("gate closed during the wait=%v: status %d, body %q, %d calls, %d waits, %d retries; want the 429 whole after 1 call and %d waits",
+				closeDuringWait, resp.StatusCode, body, calls.Load(), sleeps, retries, wantSleeps)
 		}
 	}
 }
