@@ -234,6 +234,16 @@ skopeo copy --src-creds "READ_USER:$PW" \
 journalctl -u quay-virtual-repos -n 5 --no-pager
 ```
 
+If the read login is an application token, write `\$app` in place of `READ_USER` in the three skopeo commands of 9.4 and give the token as the password. Inside the double quotes the backslash stops the shell from expanding `$app`.
+
+```bash
+# 9.6 The proxy checks a login with the registry: the first must fail, the second succeed
+podman login mirror.example.com:8444 -u READ_USER -p 'definitely-wrong'
+podman login mirror.example.com:8444 -u READ_USER
+```
+
+Run 9.6 last. Quay locks an account out for a moment after failed logins and then answers 429, which the proxy passes on as 502. A test that follows a wrong password too closely can fail for that reason alone; repeat it.
+
 How 9.4 tests the virtual repo: the first two skopeo commands go straight to the registry on 8443 with the real org name, only to find the digest of an image that exists. The `skopeo copy` then asks the proxy on 8444 for `redhat-operators/...@sha256:...`. No org called `redhat-operators` exists, so the copy can only succeed if the proxy resolved the virtual name to the real org. It pulls by digest because that is how cluster nodes pull through an IDMS.
 
 ## Later changes

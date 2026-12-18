@@ -77,6 +77,12 @@ Operator with Perses enabled. Apply the dashboard variant that matches
 `oc api-resources --api-group=perses.dev`. These manifests have not been run on
 a cluster yet.
 
+A dashboard of the same shape has loaded on Cluster Observability Operator
+1.5.1, which serves `perses.dev/v1alpha2`. If you change the layout, write
+each panel reference as `#/spec/panels/NAME`, as these files do, also in the
+v1alpha2 variant where the panels sit under `spec.config`. A reference written
+`#/spec/config/panels/NAME` is refused with `is pointing to the void`.
+
 ## Useful queries
 
 Which org served pulls in the last week (is an old version still in use?):

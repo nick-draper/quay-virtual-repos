@@ -7,6 +7,8 @@ done by hand in the Quay web console.
 - [Why it is needed](#why-it-is-needed)
 - [What it does](#what-it-does)
 - [Before you run it](#before-you-run-it)
+- [Which Quay secret goes where](#which-quay-secret-goes-where)
+- [Create the orgs through the API](#create-the-orgs-through-the-api)
 - [Run it](#run-it)
 - [Check the result](#check-the-result)
 - [When to run it again](#when-to-run-it-again)
@@ -51,8 +53,8 @@ permission, and it grants read access only.
 | You need | Notes |
 |---|---|
 | `bash`, `curl`, `grep`, `sed` | Nothing else. No Python and no `jq` |
-| The orgs | Create them first, in the Quay console or with `oc-mirror` |
-| The read login | An existing Quay user or robot account. Its name is the first argument |
+| The orgs | Create them first, in the Quay console or [through the API](#create-the-orgs-through-the-api). Quay does not create an org on a push unless `CREATE_NAMESPACE_ON_PUSH` is set: the push fails with `authentication required` |
+| The read login | An existing Quay user or robot account. Its name is the first argument. On a Quay that signs users in through OIDC, the user must have signed in once before it exists in Quay |
 | An OAuth access token | See below. A password, an encrypted password or an application token does not work with the API |
 
 Create the token in the Quay console. It can only be created there:
@@ -61,13 +63,63 @@ Create the token in the Quay console. It can only be created there:
 2. Create an application (any name), open it, then **Generate Token**.
 3. Tick **Administer Organization** and **Administer Repositories**. Also tick
    **Read User Information** if you want the script to find your
-   orgs by itself.
+   orgs by itself, and **Administer User** if the same token should create
+   orgs through the API.
 4. **Generate Access Token**, authorise it, and copy the token. It is shown
    once.
 
 The token acts as the user who generated it, across every org that
 user administers, not only the one the application was created in. Treat it
 like a password and delete the application when you are done.
+
+The scopes of a token are fixed when it is generated. If one is missing,
+generate a new token from the same application with all the boxes ticked.
+Check a token before you use it. The answer must show your user name, and
+the call itself needs the **Read User Information** scope:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" $QUAY/api/v1/user/ | grep -o '"username": *"[^"]*"'
+```
+
+## Which Quay secret goes where
+
+Quay has several kinds of secret, and they are not interchangeable. Most of
+the errors in [troubleshooting](#troubleshooting) come from using one where
+another is needed.
+
+| Kind | Made where | User name to give | Works for |
+|---|---|---|---|
+| Account password | The account itself. An account that signs in through OIDC has none | the account name | The web console. Push and pull too, unless Quay requires encrypted passwords |
+| Encrypted password | Account Settings, **Generate Encrypted Password**. Needs an account password | the account name | Push and pull |
+| Application token | Account Settings, **Create Application Token** | the literal `$app` | Push and pull, as that account, in every org it can reach. Survives a password change and can be revoked by itself |
+| Robot account token | An org's **Robot Accounts** tab | `ORG+NAME` | Push and pull, in the repositories of that org |
+| OAuth access token | An org's **Applications** tab, as above | none: sent as `Authorization: Bearer` | The API under `/api/v1`. It is the only kind the API accepts |
+
+For the pull secret entry of the proxy, which has to read every org of every
+virtual repo with one login, use an application token of the read account.
+Keep `$app` in single quotes, or write `"\$app:$TOKEN"` inside double quotes,
+so the shell does not expand it.
+
+## Create the orgs through the API
+
+Any signed-in user may create an org and becomes its owner, unless Quay
+restricts that to superusers. With an OAuth access token that has the
+**Administer User** scope, this creates every org listed in `orgs.txt` that
+does not exist yet:
+
+```bash
+for ORG in $(grep -v '^#' orgs.txt); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$QUAY/api/v1/organization/$ORG")
+  if [ "$code" = 200 ]; then echo "exists $ORG"; continue; fi
+  code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
+    -H 'Content-Type: application/json' -d "{\"name\":\"$ORG\"}" "$QUAY/api/v1/organization/")
+  echo "create $ORG -> $code"
+done
+```
+
+`201` means created. Add `"email"` to the body if your Quay has mailing
+turned on. To take the list from the proxy config:
+`jq -r '.virtualRepos[][]' config.json | sort -u > orgs.txt`.
 
 ## Run it
 
@@ -128,6 +180,10 @@ repository through the proxy by its virtual name.
 | `401` or `invalid_token` on every call | `TOKEN` is not an OAuth access token, or it was copied with a line break |
 | `403` on the team or prototypes calls | The token's user is not an owner of that org, or **Administer Organization** was not ticked |
 | `403` on the repository permission calls | **Administer Repositories** was not ticked |
+| `403` with `insufficient_scope` for some orgs only | Those orgs do not exist. Quay answers this for an org it does not know. Create them and run the script again |
+| `insufficient_scope` when creating an org | The token has no **Administer User** scope |
 | `404` on the member call | The read login does not exist in Quay. A robot account is named `ORG+NAME` |
 | A message about a CSRF token | A password or application token was used where the OAuth access token is needed |
+| `authentication required` on a push into a new org | The org does not exist. Quay does not create an org on a push |
+| `unauthorized` on the first push to a new repository, now and then, when many images are copied at once | Parallel layer uploads each ask for a token while Quay is still creating the repository, and some get a token without push. Copy again, or ask for one push token for the repository before copying into it: `curl -s -u USER "$QUAY/v2/auth?service=HOST&scope=repository:ORG/REPO:pull,push" >/dev/null` |
 | Pulls still answer "not found" afterwards | Check `config.json` names the org exactly, then run the check above against that org |
