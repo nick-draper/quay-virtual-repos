@@ -60,8 +60,17 @@ image:
 
 ```bash
 podman login quay.apps.example.com -u READ_USER
+```
+
+Type the password at the prompt. Then:
+
+```bash
 skopeo inspect docker://quay.apps.example.com/redhat-operators-4.20/SOME/REPO@sha256:DIGEST
 ```
+
+A command that asks a question is the last line of its block in these
+guides. Some terminals hand a pasted block to the shell one line at a time,
+and a waiting prompt then takes the next pasted line as its answer.
 
 With an application token the user name is the literal `$app`: write
 `-u '$app'` in single quotes, or `"\$app:$TOKEN"` inside double quotes. On a
@@ -207,7 +216,13 @@ For a fuller test, run the functional smoke test from the tools pod:
 
 ```bash
 oc apply -n quay-virtual-repos -f deploy/smoke-test/quay-virtual-repos-tools-pod.yaml
-oc rsh -n quay-virtual-repos quay-virtual-repos-tools      # then: vrepo-smoke (see test/functional/smoke.sh)
+oc rsh -n quay-virtual-repos quay-virtual-repos-tools
+```
+
+In the shell that opens, run `vrepo-smoke` (see `test/functional/smoke.sh`)
+and then `exit`. Afterwards remove the pod:
+
+```bash
 oc delete pod -n quay-virtual-repos quay-virtual-repos-tools
 ```
 

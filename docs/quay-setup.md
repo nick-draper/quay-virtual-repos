@@ -100,6 +100,20 @@ virtual repo with one login, use an application token of the read account.
 Keep `$app` in single quotes, or write `"\$app:$TOKEN"` inside double quotes,
 so the shell does not expand it.
 
+There is a second reason to prefer a token. On a Quay that keeps its own
+passwords (`AUTHENTICATION_TYPE: Database`), after a failed login with an
+account name and a password (plain or encrypted), Quay refuses every login
+with that account name and a password for a short time, the right password
+included. It answers `429` with the text `Too many login attempts`. The time
+is half a second after one failure and about doubles with each further
+failure in a row: 1.5, 3.5, 7.5, 15.5 seconds and so on. A good password
+login or a password change clears the count. So one client that keeps
+sending an old password can keep the account closed to everything else that
+uses its password. A login with an application token or a robot token is
+not counted and not refused in this way. This was read in the Quay 3.12
+source (`data/model/user.py`, `util/backoff.py`); check it on your version
+before you rely on it.
+
 ## Create the orgs through the API
 
 Any signed-in user may create an org and becomes its owner, unless Quay
