@@ -112,7 +112,9 @@ All notable changes to this project are recorded here. The format follows
   the 502 that version 1.0.0 gives for a wrong password, because Quay answers
   429 for a moment after a failed login. In every guide a command that asks a
   question now ends its block, so a pasted block cannot feed the next line to
-  a waiting prompt. The status tables say what has now run on a live cluster.
+  a waiting prompt, and the copy of the pull secret is written `\cp`, because
+  root's `cp` on RHEL asks before it overwrites. The status tables say what
+  has now run on a live cluster.
 
 ### Fixed
 
