@@ -16,6 +16,7 @@
 | `virtualRepos` | Virtual namespace → ordered list of Quay orgs. Longest prefix wins. |
 | `streamBlobs` | `true`: proxy streams layers. `false`: relay redirects to external object storage. |
 | `allowAnonymous` | Let clients pull without credentials; the proxy then uses `QUAY_VREPOS_QUAY_USERNAME`/`_PASSWORD`. |
+| `passThrough` | `true`: a name that matches no virtual repo is fetched from the same path in the registry, so one host name serves virtual repos and plain orgs. Default `false`: such names get 404. See [Plain orgs through the same host](#plain-orgs-through-the-same-host). |
 
 The proxy polls the file every 10 seconds and reloads it when it changes. A
 broken file is logged once,
@@ -60,13 +61,36 @@ With this config:
 |---|---|
 | `redhat-operators/rhel9/postgresql-15` | `redhat-operators-4.21/rhel9/postgresql-15`, `redhat-operators-4.20/rhel9/postgresql-15` |
 | `redhat-operators/openshift-pipelines/controller-rhel9` | `pipelines-1-20/controller-rhel9`, `pipelines-1-19/controller-rhel9` |
-| `something-else/app` | 404: no virtual repo matches |
+| `something-else/app` | 404: no virtual repo matches (with `passThrough: true`: `something-else/app`) |
 
 - **Digests**: the first org that has the digest serves it. The location is
   remembered, so the layers that follow go straight to that org.
 - **Tags**: the first org that has the tag wins. List the newest version
   first.
 - **Tag list**: merged across all orgs.
+
+### Plain orgs through the same host
+
+With `"passThrough": true`, a name under no virtual repo is looked up at the
+same path in the registry, so clients use one host name for everything:
+
+| Pulled through the proxy | Looked up in Quay |
+|---|---|
+| `redhat-operators/rhel9/postgresql-15` | the virtual repo's orgs, as above |
+| `team-ai/models/server` | `team-ai/models/server` |
+
+- Virtual repos always come first. A real org with the same name as a
+  virtual repo key is only reachable through that virtual repo.
+- The caller's own login is passed on, exactly as for virtual repos, so
+  nothing becomes readable that the caller could not already pull from
+  Quay. With `allowAnonymous: true` as well, anyone who can reach the proxy
+  can pull every org the proxy's own account can read.
+- Logs and metrics show these requests with an empty `virtual` label
+  (`virtual=""`), and the Quay org in `org`.
+- A sync tool that takes its orgs from this file (such as quay-registry-sync)
+  does not see plain orgs. Add them to its own org list if they must also be
+  copied to a second registry, or a backup proxy in front of that registry
+  will answer 404 for them.
 
 ## Flags and environment variables
 

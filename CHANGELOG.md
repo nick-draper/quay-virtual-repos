@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `passThrough` config setting (default `false`): a name that matches no
+  virtual repo is fetched from the same path in the registry, so one host
+  name serves virtual repos and plain orgs. Metrics and logs show these
+  requests with `virtual=""`.
 - The proxy waits and asks again when the registry answers 429 Too Many
   Requests: up to four more attempts over about four seconds. A
   `Retry-After` of up to three seconds is honoured; a longer one is not

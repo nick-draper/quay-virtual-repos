@@ -157,7 +157,11 @@ func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config
 		if l.kind == "blob" {
 			code = "BLOB_UNKNOWN"
 		}
-		p.fail(w, l.kind, http.StatusNotFound, code, "not found in any namespace of virtual repository "+res.virtual)
+		msg := "not found in any namespace of virtual repository " + res.virtual
+		if res.virtual == "" {
+			msg = "not found: " + l.name
+		}
+		p.fail(w, l.kind, http.StatusNotFound, code, msg)
 	}
 }
 
