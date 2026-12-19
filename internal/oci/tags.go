@@ -62,7 +62,11 @@ func (p *Proxy) tags(w http.ResponseWriter, r *http.Request, cfg *config.Config,
 			p.challenge(w)
 			return
 		}
-		p.fail(w, "tags", http.StatusNotFound, "NAME_UNKNOWN", "repository not found in virtual repository "+key)
+		msg := "repository not found in virtual repository " + key
+		if key == "" {
+			msg = "repository not found: " + name
+		}
+		p.fail(w, "tags", http.StatusNotFound, "NAME_UNKNOWN", msg)
 		return
 	}
 	out := make([]string, 0, len(set))

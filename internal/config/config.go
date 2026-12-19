@@ -45,6 +45,13 @@ type Config struct {
 	// Useful to avoid editing the cluster global pull secret.
 	AllowAnonymous bool `json:"allowAnonymous"`
 
+	// PassThrough serves names that match no virtual repo key from the same
+	// path in Quay, so one host name serves virtual repos and plain orgs:
+	// dslab-ai/app is fetched from dslab-ai/app. Off by default: such names
+	// then get 404 NAME_UNKNOWN. The caller's own login is passed on as for
+	// virtual repos, so nothing becomes readable that was not before.
+	PassThrough bool `json:"passThrough"`
+
 	upstreamURL *url.URL
 	keys        []string // virtual repo keys, longest first
 }
@@ -102,7 +109,8 @@ func Parse(data []byte) (*Config, error) {
 func (c *Config) UpstreamURL() *url.URL { return c.upstreamURL }
 
 // Resolve maps a requested repository name to the virtual repo key, and the
-// ordered list of real Quay repository names to try.
+// ordered list of real Quay repository names to try. With PassThrough, a name
+// under no key resolves to itself with an empty key.
 func (c *Config) Resolve(name string) (key string, candidates []string, ok bool) {
 	for _, k := range c.keys {
 		if name == k || strings.HasPrefix(name, k+"/") {
@@ -112,6 +120,9 @@ func (c *Config) Resolve(name string) (key string, candidates []string, ok bool)
 			}
 			return k, candidates, true
 		}
+	}
+	if c.PassThrough {
+		return "", []string{name}, true
 	}
 	return "", nil, false
 }

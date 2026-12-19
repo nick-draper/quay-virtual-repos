@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- `passThrough` config setting (default `false`): a name that matches no
+  virtual repo is fetched from the same path in the registry, so one host
+  name serves virtual repos and plain orgs. Metrics and logs show these
+  requests with `virtual=""`.
+
 - `docs/quay-setup.md`: why the read login needs a team in every org, what
   the setup script does and how to run it, with a diagram.
 - Apache 2.0 licence, security policy, contributing guide and code of conduct.
