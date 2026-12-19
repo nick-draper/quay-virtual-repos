@@ -45,7 +45,7 @@ Every series carries `proxy="<instance name>"`.
 | `quay_virtual_repos_request_duration_seconds{kind}` | histogram, including streamed layers |
 | `quay_virtual_repos_in_flight_requests`, `quay_virtual_repos_response_bytes_total` | load |
 | `quay_virtual_repos_aborted_total{kind}` | responses cut off mid-body |
-| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry` |
+| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry`, `rate_limit_retry` (the registry answered 429 and the proxy asked again) |
 | `quay_virtual_repos_config_reload_failures_total`, `..._last_reload_success_timestamp_seconds` | config health |
 | `quay_virtual_repos_build_info{version}` | running version |
 
