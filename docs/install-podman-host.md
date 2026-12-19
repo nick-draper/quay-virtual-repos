@@ -5,7 +5,9 @@ registry, for example). The proxy runs beside it as a systemd service that
 runs one podman container, and serves HTTPS itself with the host's
 certificate.
 
-Proven on RHEL 8.6 with podman 4.0.2 against Quay 3.12.
+Proven on RHEL 8.6 with podman 4.0.2 against Quay 3.12. Version 1.0.0 runs
+there: the login check refuses a wrong password and accepts the right one,
+and tag lists through a virtual repo with five orgs work.
 
 ![The proxy as a systemd service beside Quay on the same host](diagrams/podman-host.svg)
 
@@ -46,3 +48,10 @@ and 8445. Choose the port once: it is part of the name in the IDMS.
 - Day-to-day: `systemctl status quay-virtual-repos`,
   `journalctl -u quay-virtual-repos -f`,
   `curl -s http://127.0.0.1:8445/readyz`.
+- If this proxy stands in front of a backup registry and should serve the
+  same virtual repos as a first proxy, the list does not have to be copied by
+  hand. [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync)
+  can push the first proxy's config to the backup registry after each clean
+  sync (`--publish-proxy-config`), and a timer on this host can read it back
+  and write its `virtualRepos` into `config.json`. That project's reference
+  has the commands; the timer itself is yours to write.
