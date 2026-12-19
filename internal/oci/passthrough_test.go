@@ -10,14 +10,14 @@ import (
 
 // A plain org with no virtual repo in front of it.
 func addLocalOrg(h *harness) {
-	h.q.repos["dslab-ai/models/server"] = &fakeRepo{
+	h.q.repos["team-ai/models/server"] = &fakeRepo{
 		manifests: map[string]string{d119: `{"local":true}`, "v1": `{"local":"v1"}`},
 		blobs:     map[string]string{dBlob: "layer119"},
 		tags:      []string{"v1", "v2"},
 	}
 }
 
-const localPath = "/v2/dslab-ai/models/server"
+const localPath = "/v2/team-ai/models/server"
 
 func TestPassThroughOffByDefault(t *testing.T) {
 	h := setup(t, "")
@@ -26,7 +26,7 @@ func TestPassThroughOffByDefault(t *testing.T) {
 	if resp.StatusCode != 404 || !strings.Contains(body, "not a virtual repository") {
 		t.Fatalf("without passThrough a plain org must be 404 NAME_UNKNOWN, got %d %s", resp.StatusCode, body)
 	}
-	if n := h.q.hits["dslab-ai/models/server"]; n != 0 {
+	if n := h.q.hits["team-ai/models/server"]; n != 0 {
 		t.Fatalf("without passThrough Quay must not be asked, saw %d requests", n)
 	}
 }
@@ -53,7 +53,7 @@ func TestPassThroughManifestBlobAndTags(t *testing.T) {
 		Tags []string `json:"tags"`
 	}
 	json.Unmarshal([]byte(body), &out)
-	if resp.StatusCode != 200 || out.Name != "dslab-ai/models/server" || strings.Join(out.Tags, ",") != "v1,v2" {
+	if resp.StatusCode != 200 || out.Name != "team-ai/models/server" || strings.Join(out.Tags, ",") != "v1,v2" {
 		t.Fatalf("tags: got %d %s", resp.StatusCode, body)
 	}
 }
@@ -74,16 +74,16 @@ func TestPassThroughKeepsVirtualReposFirst(t *testing.T) {
 func TestPassThroughNotFoundAndPermissions(t *testing.T) {
 	h := setup(t, `,"passThrough":true`)
 	addLocalOrg(h)
-	resp, body := h.get(t, "GET", "/v2/dslab-ai/missing/manifests/v1", "cluster", "s3cret")
-	if resp.StatusCode != 404 || !strings.Contains(body, "not found: dslab-ai/missing") {
+	resp, body := h.get(t, "GET", "/v2/team-ai/missing/manifests/v1", "cluster", "s3cret")
+	if resp.StatusCode != 404 || !strings.Contains(body, "not found: team-ai/missing") {
 		t.Fatalf("missing repo: got %d %s", resp.StatusCode, body)
 	}
-	resp, body = h.get(t, "GET", "/v2/dslab-ai/missing/tags/list", "cluster", "s3cret")
-	if resp.StatusCode != 404 || !strings.Contains(body, "repository not found: dslab-ai/missing") {
+	resp, body = h.get(t, "GET", "/v2/team-ai/missing/tags/list", "cluster", "s3cret")
+	if resp.StatusCode != 404 || !strings.Contains(body, "repository not found: team-ai/missing") {
 		t.Fatalf("missing repo tags: got %d %s", resp.StatusCode, body)
 	}
 	// The caller's own Quay permissions still apply.
-	h.q.denied["cluster|dslab-ai/models/server"] = true
+	h.q.denied["cluster|team-ai/models/server"] = true
 	resp, _ = h.get(t, "GET", localPath+"/manifests/v1", "cluster", "s3cret")
 	if resp.StatusCode == 200 {
 		t.Fatal("a user Quay refuses must not get the manifest through pass-through")
@@ -105,7 +105,7 @@ func TestPassThroughMetricsHaveEmptyVirtual(t *testing.T) {
 	}
 	b, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	want := `quay_virtual_repos_upstream_total{virtual="",org="dslab-ai",kind="manifest",result="hit"} 1`
+	want := `quay_virtual_repos_upstream_total{virtual="",org="team-ai",kind="manifest",result="hit"} 1`
 	if !strings.Contains(string(b), want) {
 		t.Fatalf("metrics missing %s\n%s", want, b)
 	}

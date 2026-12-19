@@ -47,7 +47,7 @@ type Config struct {
 
 	// PassThrough serves names that match no virtual repo key from the same
 	// path in Quay, so one host name serves virtual repos and plain orgs:
-	// dslab-ai/app is fetched from dslab-ai/app. Off by default: such names
+	// team-ai/app is fetched from team-ai/app. Off by default: such names
 	// then get 404 NAME_UNKNOWN. The caller's own login is passed on as for
 	// virtual repos, so nothing becomes readable that was not before.
 	PassThrough bool `json:"passThrough"`
