@@ -4,6 +4,8 @@ These are the same actions `deploy/podman-host/install.sh` performs, written out
 
 Where a step has output to check, it says what you should see. On a rebuild, stop at the first one that does not match.
 
+Paste one block at a time. A command that asks a question (a password, a login) is the last line of its block: answer it before you paste the next block. Many server terminals hand a pasted block to the shell one line at a time, and a waiting prompt then takes the next pasted line as its answer, without showing it when the prompt is a hidden one.
+
 ## 1. Settings
 
 Set these once in the root shell. Every later step uses them, so if you open a new shell, run this block again.
@@ -45,6 +47,11 @@ ss -ltnp "sport = :$ADMIN_PORT"
 
 ```bash
 podman login mirror.example.com:8443      # a user that can read platform
+```
+
+Answer the prompts. Then:
+
+```bash
 podman pull $IMAGE
 podman run --rm --pull never $IMAGE --version          # must print 1.0.0
 ```
@@ -222,6 +229,11 @@ MIRROR=mirror.example.com:8443
 ORG=redhat-operators-4.20
 REPO=quay/quay-rhel9
 read -s -p 'Password for READ_USER: ' PW; echo
+```
+
+Type the password at the prompt and press Enter before you paste anything else. Then:
+
+```bash
 TAG=$(skopeo list-tags --creds "READ_USER:$PW" docker://$MIRROR/$ORG/$REPO \
       | sed -n '/"Tags"/,$p' | grep -o '"[^"]*"' | sed -n 2p | tr -d '"')
 echo "tag: $TAG"                      # must show a tag
@@ -233,6 +245,16 @@ skopeo copy --src-creds "READ_USER:$PW" \
 # 9.5 One "request" line per call, with "proxy":"main" and "result":"hit"
 journalctl -u quay-virtual-repos -n 5 --no-pager
 ```
+
+If the read login is an application token, write `\$app` in place of `READ_USER` in the three skopeo commands of 9.4 and give the token as the password. Inside the double quotes the backslash stops the shell from expanding `$app`.
+
+```bash
+# 9.6 The proxy checks a login with the registry: the first must fail, the second succeed
+podman login mirror.example.com:8444 -u READ_USER -p 'definitely-wrong'
+podman login mirror.example.com:8444 -u READ_USER
+```
+
+A wrong password does not always look like one through the proxy. After a failed login with an account name and password, Quay answers 429 to every login for that account for a short time (half a second after one failure). The proxy asks for one token per org, so the first org answers 401 and the others 429, and on a virtual repo with more than one org version 1.0.0 reports that as `502 Bad Gateway`, with `token request: unexpected status 429` in the journal. Later versions answer 401. On that 502, check the password first, straight at the registry. The first two commands of 9.4 do so, and `podman login` in 9.6 asks for one token only, so both show a wrong password plainly. The second login of 9.6, with the right password, also clears Quay's count of failed logins.
 
 How 9.4 tests the virtual repo: the first two skopeo commands go straight to the registry on 8443 with the real org name, only to find the digest of an image that exists. The `skopeo copy` then asks the proxy on 8444 for `redhat-operators/...@sha256:...`. No org called `redhat-operators` exists, so the copy can only succeed if the proxy resolved the virtual name to the real org. It pulls by digest because that is how cluster nodes pull through an IDMS.
 

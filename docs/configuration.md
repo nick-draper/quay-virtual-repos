@@ -123,6 +123,12 @@ answers now.
   asks Quay's token endpoint and fails for a wrong username or password. It
   does not check permissions: an account that Quay knows logs in even if it
   cannot read a single org.
+- A wrong password is answered with 401 after one request to Quay, and the
+  refusal is remembered for 10 seconds. Quay counts failed password logins
+  per account and refuses every password login for that account for a time
+  that grows with each failure, so an application token or a robot token is
+  the better login for a pull secret
+  ([the kinds of Quay secret](quay-setup.md#which-quay-secret-goes-where)).
 - A pull secret is matched on host and port, so the proxy and the registry
   behind it need separate entries even on the same host.
 - The login must be able to read every org listed in `config.json`.

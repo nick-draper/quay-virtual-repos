@@ -12,7 +12,15 @@ All notable changes to this project are recorded here. The format follows
   virtual repo is fetched from the same path in the registry, so one host
   name serves virtual repos and plain orgs. Metrics and logs show these
   requests with `virtual=""`.
-
+- The proxy waits and asks again when the registry answers 429 Too Many
+  Requests: up to four more attempts over about four seconds. A
+  `Retry-After` of up to three seconds is honoured; a longer one is not
+  waited for, and the refusal goes back at once so the client can move to
+  its next mirror. Quay answers 429 when it limits how fast one login may
+  ask for tokens (`FEATURE_RATE_LIMITS`), and to every password login for an
+  account for a moment after a failed login. Either could fail a pull or a
+  tag listing with 502. Counted in
+  `quay_virtual_repos_events_total{event="rate_limit_retry"}`.
 - `docs/quay-setup.md`: why the read login needs a team in every org, what
   the setup script does and how to run it, with a diagram.
 - Apache 2.0 licence, security policy, contributing guide and code of conduct.
@@ -97,9 +105,31 @@ All notable changes to this project are recorded here. The format follows
 - The README is now a short overview that links to `docs/`.
 - `test/load/pull-storm-job.yaml` is now `test/load/vrepo-pull-storm-job.yaml`
   so it follows the manifest file rules.
+- Docs, after the first deployment on a live OpenShift 4.20 cluster in front
+  of a Red Hat Quay. The install guide has the pull secret checks and the
+  node pull test that were run, and a tested overlay for sites that prefix
+  every object name. The Quay setup guide lists which kind of Quay secret
+  works where (application tokens and `$app`, OAuth tokens for the API only),
+  creates orgs through the API, and explains `insufficient_scope` and
+  `authentication required`. Troubleshooting gained the 502 on every layer
+  when Quay's own storage proxy cannot resolve a short storage host name, and
+  the 502 that version 1.0.0 gives for a wrong password, because Quay answers
+  429 for a moment after a failed login. In every guide a command that asks a
+  question now ends its block, so a pasted block cannot feed the next line to
+  a waiting prompt, and the copy of the pull secret is written `\cp`, because
+  root's `cp` on RHEL asks before it overwrites. The status tables say what
+  has now run on a live cluster.
 
 ### Fixed
 
+- A wrong password for an account that exists came back as 502, not 401, on
+  a virtual repository with more than one org. Quay answers 401 for the
+  first org and then, while it blocks the account for a moment after the
+  failed login, 429 for the others. The proxy also sent the refused password
+  once per org, and Quay counts each as one more failed login. A login that
+  Quay refuses is now remembered for 10 seconds for every org, so a wrong
+  password costs one request to Quay and comes back as 401, and a request
+  that meets the block for a login already refused is not sent again.
 - Shell scripts that piped into `grep -q` under `pipefail` could report a
   false failure when the output was large (the smoke test's metrics checks,
   the Quay team setup scripts, `install.sh`). Found by shellcheck.

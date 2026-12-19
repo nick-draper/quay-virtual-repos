@@ -45,7 +45,7 @@ Every series carries `proxy="<instance name>"`.
 | `quay_virtual_repos_request_duration_seconds{kind}` | histogram, including streamed layers |
 | `quay_virtual_repos_in_flight_requests`, `quay_virtual_repos_response_bytes_total` | load |
 | `quay_virtual_repos_aborted_total{kind}` | responses cut off mid-body |
-| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry` |
+| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry`, `rate_limit_retry` (the registry answered 429 and the proxy asked again) |
 | `quay_virtual_repos_config_reload_failures_total`, `..._last_reload_success_timestamp_seconds` | config health |
 | `quay_virtual_repos_build_info{version}` | running version |
 
@@ -76,6 +76,12 @@ manifest and layer p50/p95, throughput, in-flight, errors, hits by org. It needs
 Operator with Perses enabled. Apply the dashboard variant that matches
 `oc api-resources --api-group=perses.dev`. These manifests have not been run on
 a cluster yet.
+
+A dashboard of the same shape has loaded on Cluster Observability Operator
+1.5.1, which serves `perses.dev/v1alpha2`. If you change the layout, write
+each panel reference as `#/spec/panels/NAME`, as these files do, also in the
+v1alpha2 variant where the panels sit under `spec.config`. A reference written
+`#/spec/config/panels/NAME` is refused with `is pointing to the void`.
 
 ## Useful queries
 
