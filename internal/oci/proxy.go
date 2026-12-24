@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package oci implements the read-only OCI distribution (registry v2)
 // virtual repository handler.
 package oci
@@ -82,6 +85,9 @@ func NewProxy(store *config.Store, client *http.Client, log *slog.Logger, m *met
 	}
 	noRedirect := *client
 	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	// A registry that limits request rates answers 429; wait and ask again
+	// instead of failing the pull.
+	noRedirect.Transport = newRetryTransport(client.Transport, func() { m.Event("rate_limit_retry") })
 	p := &Proxy{
 		store:  store,
 		tokens: newTokenSource(&noRedirect),

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Show the newest specific tags for the base images, next to the tags pinned
 # in the Containerfile. Run on a connected host with skopeo installed.
 # Floating tags (latest, 9.9, 1.26, *-source) are ignored on purpose.

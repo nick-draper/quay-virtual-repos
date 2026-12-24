@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # End-to-end test: real registries, the real proxy binary and real skopeo.
 #
 # Starts a throwaway registry (CNCF Distribution), pushes two small generated

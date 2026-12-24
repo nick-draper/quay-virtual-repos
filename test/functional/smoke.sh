@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Functional smoke test against a running quay-virtual-repos and real Quay.
 # Needs: bash, curl, skopeo. Run from any host that trusts the Route cert,
 # or from the tools image: vrepo-smoke
@@ -17,6 +20,11 @@
 #   METRICS    admin base URL for the metrics checks, e.g.
 #              http://quay-virtual-repos-service.quay-virtual-repos.svc:8081 (cluster)
 #              or http://127.0.0.1:8445 (podman host)
+#   PASSTHROUGH 1 when the proxy runs with "passThrough": true, so a real org
+#              path is expected to be served and not refused.
+#   INSECURE   1 turns certificate checking off for the curl calls. The login
+#              is sent on those calls, so use it only on a network you trust.
+#              Better: make the host trust the Route's certificate.
 #   VREPO may include a port, e.g. mirror.example.com:8444
 set -uo pipefail
 
@@ -27,14 +35,16 @@ REST=${VIRTUAL#*/}                      # path after the virtual namespace
 PASS=0 FAIL=0
 ok()   { echo "PASS  $1"; PASS=$((PASS+1)); }
 bad()  { echo "FAIL  $1"; FAIL=$((FAIL+1)); }
-code() { curl -sk -o /dev/null -w '%{http_code}' "$@"; }
+CURL=(curl -s)
+[[ ${INSECURE:-0} == 1 ]] && CURL+=(-k)
+code() { "${CURL[@]}" -o /dev/null -w '%{http_code}' "$@"; }
 digest_of() { skopeo inspect --creds "$CREDS" --format '{{.Digest}}' "docker://$1" 2>/dev/null; }
 
 ACCEPT='application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.list.v2+json,application/vnd.docker.distribution.manifest.v2+json'
 
 echo "== Protocol and auth"
 [[ $(code "https://$VREPO/v2/") == 401 ]] && ok "ping without credentials is 401" || bad "ping without credentials"
-curl -skI "https://$VREPO/v2/" | grep -i '^www-authenticate: basic' >/dev/null && ok "challenge is Basic" || bad "challenge is not Basic"
+"${CURL[@]}" -I "https://$VREPO/v2/" | grep -i '^www-authenticate: basic' >/dev/null && ok "challenge is Basic" || bad "challenge is not Basic"
 [[ $(code -u "$CREDS" "https://$VREPO/v2/") == 200 ]] && ok "ping with credentials is 200" || bad "ping with credentials"
 [[ $(code -u "baduser:badpass" -H "Accept: $ACCEPT" "https://$VREPO/v2/$VIRTUAL/manifests/$OLD_DIGEST") == 401 ]] \
   && ok "bad credentials are 401" || bad "bad credentials not rejected"
@@ -72,8 +82,13 @@ echo "== Read-only"
   && ok "manifest push rejected (405)" || bad "manifest push not rejected"
 [[ $(code -u "$CREDS" -X POST "https://$VREPO/v2/$VIRTUAL/blobs/uploads/") == 405 ]] \
   && ok "blob upload rejected (405)" || bad "blob upload not rejected"
-[[ $(code -u "$CREDS" -H "Accept: $ACCEPT" "https://$VREPO/v2/$OLD_ORG/$REST/manifests/$OLD_DIGEST") == 404 ]] \
-  && ok "real org path not reachable through proxy" || bad "real org path reachable"
+if [[ ${PASSTHROUGH:-0} == 1 ]]; then
+  [[ $(code -u "$CREDS" -H "Accept: $ACCEPT" "https://$VREPO/v2/$OLD_ORG/$REST/manifests/$OLD_DIGEST") == 200 ]] \
+    && ok "real org path is served (passThrough)" || bad "real org path not served with passThrough"
+else
+  [[ $(code -u "$CREDS" -H "Accept: $ACCEPT" "https://$VREPO/v2/$OLD_ORG/$REST/manifests/$OLD_DIGEST") == 404 ]] \
+    && ok "real org path not reachable through proxy" || bad "real org path reachable"
+fi
 
 echo "== Metrics and admin endpoints"
 [[ $(code "https://$VREPO/metrics") == 404 ]] \

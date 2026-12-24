@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Checks the repository's rules for Kubernetes manifests:
 #   - the file starts with "---" and ends with "..."
 #   - one object per file

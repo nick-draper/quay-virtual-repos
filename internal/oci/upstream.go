@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package oci
 
 import (
@@ -6,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,7 +27,7 @@ func (p *Proxy) handleRedirect(r *http.Request, cfg *config.Config, kind, tok st
 	if err != nil || resp.Header.Get("Location") == "" {
 		return nil, upstreamFailed, fmt.Errorf("bad redirect location %q", resp.Header.Get("Location"))
 	}
-	sameHost := strings.EqualFold(loc.Host, cfg.UpstreamURL().Host)
+	sameHost := sameOrigin(loc, cfg.UpstreamURL())
 	// Only relay GETs: pre-signed URLs are signed for one method, so a HEAD
 	// sent to a GET-signed URL would fail at the storage endpoint.
 	if kind == "blob" && !sameHost && !cfg.StreamBlobs && r.Method == http.MethodGet {
@@ -68,6 +72,10 @@ func (p *Proxy) handleRedirect(r *http.Request, cfg *config.Config, kind, tok st
 	switch {
 	case next.StatusCode == http.StatusOK || next.StatusCode == http.StatusPartialContent:
 		return next, 0, nil
+	case next.StatusCode == http.StatusNotModified || next.StatusCode == http.StatusRequestedRangeNotSatisfiable:
+		// The client's own Range and If-None-Match headers went to storage,
+		// so these are answers to the client, not failures.
+		return next, 0, nil
 	case isRedirect(next.StatusCode):
 		return p.handleRedirect(r, cfg, kind, tok, next, hops+1)
 	default:
@@ -89,7 +97,35 @@ func (p *Proxy) do(ctx context.Context, method, target, bearer string, in http.H
 	if bearer != "" {
 		req.Header.Set("Authorization", "Bearer "+bearer)
 	}
-	return p.client.Do(req)
+	resp, err := p.client.Do(req)
+	if err != nil {
+		return nil, redactURL(err)
+	}
+	return resp, nil
+}
+
+// sameOrigin reports whether loc is the upstream registry itself: the same
+// host, and not a step down from https to http. The Quay token is only ever
+// sent to such an address.
+func sameOrigin(loc, upstream *url.URL) bool {
+	return strings.EqualFold(loc.Host, upstream.Host) &&
+		(loc.Scheme == upstream.Scheme || loc.Scheme == "https")
+}
+
+// redactURL removes the query from the URL in a request error. A storage
+// redirect is a pre-signed URL: its query is a credential for that layer for
+// a few minutes, and the error text ends up in the log.
+func redactURL(err error) error {
+	var ue *url.Error
+	if !errors.As(err, &ue) {
+		return err
+	}
+	u, perr := url.Parse(ue.URL)
+	if perr != nil {
+		return &url.Error{Op: ue.Op, URL: "(unreadable URL)", Err: ue.Err}
+	}
+	u.RawQuery, u.Fragment, u.User = "", "", nil
+	return &url.Error{Op: ue.Op, URL: u.String(), Err: ue.Err}
 }
 
 // serve writes the upstream response to the client. It returns the body bytes

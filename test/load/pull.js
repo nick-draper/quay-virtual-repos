@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // k6 load test for quay-virtual-repos. Pinned tool version: k6 v2.4.0.
 //
 // Simulates what CRI-O does on an image pull: HEAD/GET the manifest, then GET

@@ -21,7 +21,7 @@ on a podman host):
 | Field | Meaning |
 |---|---|
 | `proxy` | the name of the instance that wrote the line, set with `--instance-name` (default `main`). It only matters when you run more than one |
-| `kind` | `manifest`, `blob`, `tags`, `ping`, `other` |
+| `kind` | `manifest`, `blob`, `tags`, `referrers`, `ping`, `other` |
 | `result` | `hit`, `not_found`, `auth`, `upstream_error`, `shed`, `read_only`, `bad_request`, `aborted` |
 | `org` | the Quay org that served a hit |
 | `tried` | how many orgs were asked |
@@ -45,7 +45,7 @@ Every series carries `proxy="<instance name>"`.
 | `quay_virtual_repos_request_duration_seconds{kind}` | histogram, including streamed layers |
 | `quay_virtual_repos_in_flight_requests`, `quay_virtual_repos_response_bytes_total` | load |
 | `quay_virtual_repos_aborted_total{kind}` | responses cut off mid-body |
-| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry` |
+| `quay_virtual_repos_events_total{event}` | `shed`, `token_retry`, `rate_limit_retry` (the registry answered 429 and the proxy asked again) |
 | `quay_virtual_repos_config_reload_failures_total`, `..._last_reload_success_timestamp_seconds` | config health |
 | `quay_virtual_repos_build_info{version}` | running version |
 
@@ -53,7 +53,8 @@ Scraping needs user workload monitoring on the cluster. The ServiceMonitor
 and alert rules are the Kustomize component
 `deploy/cluster/components/monitoring/`, which `deploy/cluster/overlays/main`
 includes. On a podman host the same metrics are on the admin port (8445 by
-default) for whatever Prometheus you run.
+default), which listens on the host itself only. Set `ADMIN_LISTEN=:8445` to
+let a Prometheus on another host scrape it.
 
 ## Alerts
 
@@ -61,12 +62,12 @@ The PrometheusRule in `deploy/cluster/components/monitoring/`:
 
 | Alert | Fires when |
 |---|---|
-| `RegistryProxyNoReadyPods` | no proxy pod is ready |
-| `RegistryProxyDegraded` | fewer than two proxy pods are ready |
-| `RegistryProxyUpstreamErrors` | the cluster registry is returning errors to the proxy |
-| `RegistryProxyServerErrors` | more than 5% of responses are 5xx |
-| `RegistryProxySheddingLoad` | the in-flight limit was hit and pulls were refused |
-| `RegistryProxyConfigRejected` | a config change was rejected (the last good one is still serving) |
+| `QuayVirtualReposNoReadyPods` | no proxy pod is ready |
+| `QuayVirtualReposDegraded` | fewer than two proxy pods are ready |
+| `QuayVirtualReposUpstreamErrors` | the cluster registry is returning errors to the proxy |
+| `QuayVirtualReposServerErrors` | more than 5% of responses are 5xx |
+| `QuayVirtualReposSheddingLoad` | the in-flight limit was hit and pulls were refused |
+| `QuayVirtualReposConfigRejected` | a config change was rejected (the last good one is still serving) |
 
 ## Dashboard (Perses)
 
@@ -76,6 +77,12 @@ manifest and layer p50/p95, throughput, in-flight, errors, hits by org. It needs
 Operator with Perses enabled. Apply the dashboard variant that matches
 `oc api-resources --api-group=perses.dev`. These manifests have not been run on
 a cluster yet.
+
+A dashboard of the same shape has loaded on a Cluster Observability Operator
+that serves `perses.dev/v1alpha2`. If you change the layout, write
+each panel reference as `#/spec/panels/NAME`, as these files do, also in the
+v1alpha2 variant where the panels sit under `spec.config`. A reference written
+`#/spec/config/panels/NAME` is refused with `is pointing to the void`.
 
 ## Useful queries
 

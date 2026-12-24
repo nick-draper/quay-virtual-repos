@@ -8,5 +8,5 @@ metadata:
       quay-virtual-repos read-only OCI proxy. Serves virtual
       repositories (for example redhat-operators) by resolving pulls against
       an ordered list of Quay organizations.
-    openshift.io/display-name: Registry Proxy
+    openshift.io/display-name: Quay Virtual Repositories
 ...

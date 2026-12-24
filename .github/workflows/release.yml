@@ -1,48 +1,79 @@
 # Publishes a release when a version tag is pushed:
-#   git tag v1.0.0 && git push origin v1.0.0
+#   git tag v1.1.0 && git push origin v1.1.0
 #
-# It checks that the tag matches the version in the Containerfile, runs the
-# tests, pushes both images to the GitHub container registry (exact version
-# tag only, never "latest"), signs them with cosign (keyless), attaches an
-# SBOM and build provenance, and creates the GitHub release with static
-# binaries and the matching CHANGELOG section. See docs/releasing.md.
+# It checks that the tag matches the version everywhere the version is
+# carried, runs the tests and the vulnerability check, pushes both images to
+# the GitHub container registry and, when Docker Hub is set up, to Docker Hub
+# (exact version tag only, never "latest"), signs them with cosign (keyless),
+# attaches an SBOM and build provenance, and creates the GitHub release with
+# static binaries and the matching CHANGELOG section. See docs/releasing.md.
+#
+# On a pull request that touches this file or the build it runs as a dry run:
+# every step that does not publish, so a broken release is found before the
+# tag and not by it.
 name: Release
 
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - build/**
+      - Makefile
 
 permissions:
   contents: read
 
 jobs:
   release:
-    name: Release
+    name: ${{ github.event_name == 'push' && 'Release' || 'Release dry run' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     permissions:
       contents: write      # create the GitHub release
       packages: write      # push to ghcr.io
       id-token: write      # keyless cosign signature
     env:
+      PUBLISH: ${{ github.event_name == 'push' }}
       IMAGE: ghcr.io/${{ github.repository }}
       TOOLS_IMAGE: ghcr.io/${{ github.repository }}-tools
+      # Docker Hub is optional. Set the repository variable DOCKERHUB_USERNAME
+      # and the secret DOCKERHUB_TOKEN to publish there too.
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Version from the tag
+      - name: Version
         id: v
         run: |
-          version=${GITHUB_REF_NAME#v}
-          echo "version=$version" >> "$GITHUB_OUTPUT"
           in_file=$(awk -F= '/^ARG APP_VERSION=/ {print $2}' build/Containerfile)
-          if [[ $in_file != "$version" ]]; then
-            echo "tag says $version but the Containerfile says $in_file"; exit 1
+          if [[ $PUBLISH == true ]]; then
+            version=${GITHUB_REF_NAME#v}
+            if [[ $in_file != "$version" ]]; then
+              echo "tag says $version but the Containerfile says $in_file"; exit 1
+            fi
+          else
+            version=$in_file
           fi
-          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
-            echo "CHANGELOG.md has no section for $version"; exit 1
-          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          fail=0
+          want() { # file, pattern that must be present
+            grep -Eq -- "$2" "$1" || { echo "$1 does not carry version $version (looked for: $2)"; fail=1; }
+          }
+          v=${version//./\\.}
+          want Makefile "^VERSION +\?= $v\$"
+          for k in deploy/cluster/base deploy/cluster/overlays/main deploy/cluster/overlays/dev; do
+            want "$k/kustomization.yaml" "newTag: \"$v\""
+          done
+          want deploy/podman-host/quay-virtual-repos.env "^IMAGE=.*:$v\$"
+          want deploy/smoke-test/quay-virtual-repos-tools-pod.yaml "image: .*:$v\$"
+          want README.md "quay-virtual-repos:$v "
+          want docs/install-openshift.md "^VERSION=$v\$"
+          want CHANGELOG.md "^## \[$v\]"
+          exit $fail
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: false
@@ -50,29 +81,58 @@ jobs:
       - name: Tests
         run: make vet test
 
+      - name: Known vulnerabilities
+        run: make vulncheck
+
       - name: Static binaries
         run: make dist VERSION=${{ steps.v.outputs.version }}
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/login-action@v4
+      - name: Log in to the GitHub container registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Log in to Docker Hub
+        if: env.PUBLISH == 'true' && env.DOCKERHUB_USERNAME != ''
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image names
+        id: names
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          proxy=("$IMAGE") tools=("$TOOLS_IMAGE")
+          if [[ -n $DOCKERHUB_USERNAME ]]; then
+            proxy+=("docker.io/$DOCKERHUB_USERNAME/quay-virtual-repos")
+            tools+=("docker.io/$DOCKERHUB_USERNAME/quay-virtual-repos-tools")
+          fi
+          {
+            echo "proxy_repos=${proxy[*]}"
+            echo "tools_repos=${tools[*]}"
+            echo "proxy_tags<<EOF"; printf '%s\n' "${proxy[@]/%/:$VERSION}"; echo EOF
+            echo "tools_tags<<EOF"; printf '%s\n' "${tools[@]/%/:$VERSION}"; echo EOF
+          } >> "$GITHUB_OUTPUT"
+
       - name: Proxy image
         id: proxy
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: build/Containerfile
           platforms: linux/amd64
-          push: true
-          sbom: true
-          provenance: mode=max
+          push: ${{ env.PUBLISH == 'true' }}
+          sbom: ${{ env.PUBLISH == 'true' }}
+          provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
           build-args: APP_VERSION=${{ steps.v.outputs.version }}
-          tags: ${{ env.IMAGE }}:${{ steps.v.outputs.version }}
+          tags: ${{ steps.names.outputs.proxy_tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -81,46 +141,61 @@ jobs:
 
       - name: Tools image
         id: tools
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: build/Containerfile
           target: tools
           platforms: linux/amd64
-          push: true
-          sbom: true
-          provenance: mode=max
+          push: ${{ env.PUBLISH == 'true' }}
+          sbom: ${{ env.PUBLISH == 'true' }}
+          provenance: ${{ env.PUBLISH == 'true' && 'mode=max' || 'false' }}
           build-args: APP_VERSION=${{ steps.v.outputs.version }}
-          tags: ${{ env.TOOLS_IMAGE }}:${{ steps.v.outputs.version }}
+          tags: ${{ steps.names.outputs.tools_tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.v.outputs.version }}
             org.opencontainers.image.licenses=Apache-2.0
 
-      - uses: sigstore/cosign-installer@v4
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      - name: Sign both images
-        run: |
-          cosign sign --yes "$IMAGE@${{ steps.proxy.outputs.digest }}"
-          cosign sign --yes "$TOOLS_IMAGE@${{ steps.tools.outputs.digest }}"
-
-      - name: GitHub release
+      - name: Sign the images in every registry
+        if: env.PUBLISH == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROXY_REPOS: ${{ steps.names.outputs.proxy_repos }}
+          TOOLS_REPOS: ${{ steps.names.outputs.tools_repos }}
+          PROXY_DIGEST: ${{ steps.proxy.outputs.digest }}
+          TOOLS_DIGEST: ${{ steps.tools.outputs.digest }}
+        run: |
+          for r in $PROXY_REPOS; do cosign sign --yes "$r@$PROXY_DIGEST"; done
+          for r in $TOOLS_REPOS; do cosign sign --yes "$r@$TOOLS_DIGEST"; done
+
+      - name: Release notes
+        env:
           VERSION: ${{ steps.v.outputs.version }}
+          PROXY_REPOS: ${{ steps.names.outputs.proxy_repos }}
+          TOOLS_REPOS: ${{ steps.names.outputs.tools_repos }}
+          PROXY_DIGEST: ${{ steps.proxy.outputs.digest }}
+          TOOLS_DIGEST: ${{ steps.tools.outputs.digest }}
         run: |
           {
-            awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on && /^\[.*\]: / {next} on' CHANGELOG.md
+            awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## / {exit} on && /^\[.*\]: / {next} on' CHANGELOG.md
             echo
             echo "## Images"
             echo
             echo '```'
-            echo "$IMAGE:$VERSION@${{ steps.proxy.outputs.digest }}"
-            echo "$TOOLS_IMAGE:$VERSION@${{ steps.tools.outputs.digest }}"
+            for r in $PROXY_REPOS; do echo "$r:$VERSION@$PROXY_DIGEST"; done
+            for r in $TOOLS_REPOS; do echo "$r:$VERSION@$TOOLS_DIGEST"; done
             echo '```'
             echo
-            echo "Both are signed with cosign and carry an SBOM and build provenance."
+            echo "All are signed with cosign and carry an SBOM and build provenance."
             echo "Verify commands are in docs/releasing.md."
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag dist/*
+          cat notes.md
+
+      - name: GitHub release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag dist/*

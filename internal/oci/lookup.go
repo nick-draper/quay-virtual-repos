@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package oci
 
 import (
@@ -90,7 +93,7 @@ func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l loo
 		res.tried++
 		resp, out, err := p.tryOne(r, cfg, authz, l.kind, repo, l.suffix)
 		if resp != nil {
-			p.m.Upstream(key, org, l.kind, "hit")
+			p.m.Upstream(key, metricOrg(key, org, true), l.kind, "hit")
 			if byDigest && p.loc != nil {
 				p.loc.put(cfg, l.name, ref, repo)
 			}
@@ -100,14 +103,14 @@ func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l loo
 		switch out {
 		case authFailed:
 			authFails++
-			p.m.Upstream(key, org, l.kind, "auth_denied")
+			p.m.Upstream(key, metricOrg(key, org, false), l.kind, "auth_denied")
 		case upstreamFailed:
 			upstreamErrs++
 			res.err = err
-			p.m.Upstream(key, org, l.kind, "error")
+			p.m.Upstream(key, metricOrg(key, org, false), l.kind, "error")
 			p.log.Warn("upstream error", "kind", l.kind, "repo", repo, "err", err)
 		default:
-			p.m.Upstream(key, org, l.kind, "miss")
+			p.m.Upstream(key, metricOrg(key, org, false), l.kind, "miss")
 		}
 		if out == upstreamFailed && !byDigest {
 			break
@@ -123,6 +126,18 @@ func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l loo
 		res.verdict = notFound
 	}
 	return res
+}
+
+// metricOrg is the org label for the upstream metric. Under a virtual repo the
+// org comes from the config file. With passThrough it is the first part of
+// the path the client asked for, so it is only used once Quay has served
+// something from it: otherwise anyone who can reach the proxy could add a
+// metric series, and the memory behind it, with every made-up name.
+func metricOrg(key, org string, hit bool) string {
+	if key == "" && !hit {
+		return ""
+	}
+	return org
 }
 
 // fetch answers a manifest, blob or referrers request: it resolves the lookup
@@ -157,7 +172,11 @@ func (p *Proxy) fetch(w http.ResponseWriter, r *http.Request, cfg *config.Config
 		if l.kind == "blob" {
 			code = "BLOB_UNKNOWN"
 		}
-		p.fail(w, l.kind, http.StatusNotFound, code, "not found in any namespace of virtual repository "+res.virtual)
+		msg := "not found in any namespace of virtual repository " + res.virtual
+		if res.virtual == "" {
+			msg = "not found: " + l.name
+		}
+		p.fail(w, l.kind, http.StatusNotFound, code, msg)
 	}
 }
 
@@ -180,7 +199,7 @@ func (p *Proxy) tryOne(r *http.Request, cfg *config.Config, authz, kind, repo, s
 
 		switch {
 		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent ||
-			resp.StatusCode == http.StatusNotModified:
+			resp.StatusCode == http.StatusNotModified || resp.StatusCode == http.StatusRequestedRangeNotSatisfiable:
 			return resp, 0, nil
 		case isRedirect(resp.StatusCode):
 			return p.handleRedirect(r, cfg, kind, tok, resp, 0)

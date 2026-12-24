@@ -5,7 +5,9 @@ registry, for example). The proxy runs beside it as a systemd service that
 runs one podman container, and serves HTTPS itself with the host's
 certificate.
 
-Proven on a RHEL host with podman in front of a Red Hat Quay.
+Proven on a RHEL host with podman in front of a Red Hat Quay: the login
+check refuses a wrong password and accepts the right one, and tag lists
+through a virtual repo with several orgs work.
 
 ![The proxy as a systemd service beside Quay on the same host](diagrams/podman-host.svg)
 
@@ -31,7 +33,7 @@ Either way below produces the same result.
 | Port | Purpose | Open to |
 |---|---|---|
 | 8444 | registry API over TLS; this host:port goes into the IDMS | cluster nodes |
-| 8445 | metrics and health, plain HTTP, no login | your Prometheus only, or bind it to `127.0.0.1` |
+| 8445 | metrics and health, plain HTTP, no login | this host only by default. Set `ADMIN_LISTEN=:8445` to let your Prometheus scrape it |
 
 This guide assumes the registry already uses 8443, so the proxy takes 8444
 and 8445. Choose the port once: it is part of the name in the IDMS.
@@ -46,3 +48,10 @@ and 8445. Choose the port once: it is part of the name in the IDMS.
 - Day-to-day: `systemctl status quay-virtual-repos`,
   `journalctl -u quay-virtual-repos -f`,
   `curl -s http://127.0.0.1:8445/readyz`.
+- If this proxy stands in front of a backup registry and should serve the
+  same virtual repos as a first proxy, the list does not have to be copied by
+  hand. [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync)
+  can push the first proxy's config to the backup registry after each clean
+  sync (`--publish-proxy-config`), and a timer on this host can read it back
+  and write its `virtualRepos` into `config.json`. That project's reference
+  has the commands; the timer itself is yours to write.

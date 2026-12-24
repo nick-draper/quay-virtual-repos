@@ -54,6 +54,13 @@ The layout of the code is described in
   be tested (for example it needs a live cluster), say so plainly.
 - Update the docs and `CHANGELOG.md` (under "Unreleased") in the same pull
   request.
+- In docs, a command that waits for typed input (a password prompt, a login,
+  `oc rsh`) is the last line of its code block. Many terminals hand a pasted
+  block to the shell one line at a time, and the prompt would take the next
+  line as its answer. By default root's shell on RHEL asks the same way
+  for a plain `cp`, `mv` or `rm`: they are aliases for `cp -i`, `mv -i` and
+  `rm -i` there. In a step that root may run, write `\cp` (`cp -f` still
+  asks), `mv -f` and `rm -f`.
 - Commit messages: a short summary line in the imperative ("Add ...",
   "Fix ..."), then a blank line and the reason.
 

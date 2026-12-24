@@ -11,7 +11,7 @@ spec:
   groups:
     - name: quay-virtual-repos
       rules:
-        - alert: RegistryProxyNoReadyPods
+        - alert: QuayVirtualReposNoReadyPods
           expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} == 0
           for: 2m
           labels:
@@ -22,21 +22,21 @@ spec:
               Pulls through the virtual paths fail, or fall to the next mirror
               if the IDMS lists one. Usual cause: the cluster registry is down
               (the pods report not-ready when it does not answer).
-        - alert: RegistryProxyDegraded
+        - alert: QuayVirtualReposDegraded
           expr: kube_deployment_status_replicas_ready{namespace="quay-virtual-repos",deployment="quay-virtual-repos"} < 2
           for: 10m
           labels:
             severity: warning
           annotations:
             summary: Fewer than two quay-virtual-repos pods are ready.
-        - alert: RegistryProxyUpstreamErrors
+        - alert: QuayVirtualReposUpstreamErrors
           expr: sum(rate(quay_virtual_repos_upstream_total{result="error"}[5m])) > 0.2
           for: 10m
           labels:
             severity: warning
           annotations:
             summary: The cluster registry is returning errors to quay-virtual-repos.
-        - alert: RegistryProxyServerErrors
+        - alert: QuayVirtualReposServerErrors
           expr: >-
             sum(rate(quay_virtual_repos_requests_total{code=~"5.."}[5m]))
             / sum(rate(quay_virtual_repos_requests_total[5m])) > 0.05
@@ -45,13 +45,13 @@ spec:
             severity: warning
           annotations:
             summary: More than 5% of quay-virtual-repos responses are 5xx.
-        - alert: RegistryProxySheddingLoad
+        - alert: QuayVirtualReposSheddingLoad
           expr: sum(increase(quay_virtual_repos_events_total{event="shed"}[10m])) > 0
           labels:
             severity: warning
           annotations:
             summary: quay-virtual-repos hit its concurrent request limit and refused pulls.
-        - alert: RegistryProxyConfigRejected
+        - alert: QuayVirtualReposConfigRejected
           expr: increase(quay_virtual_repos_config_reload_failures_total[15m]) > 0
           labels:
             severity: warning

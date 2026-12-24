@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package oci
 
 import (
@@ -35,15 +38,15 @@ func (p *Proxy) tags(w http.ResponseWriter, r *http.Request, cfg *config.Config,
 		switch {
 		case err != nil:
 			upstreamErrs++
-			p.m.Upstream(key, ns, "tags", "error")
+			p.m.Upstream(key, metricOrg(key, ns, false), "tags", "error")
 			p.log.Warn("upstream error", "kind", "tags", "repo", repo, "err", err)
 			continue
 		case res == authFailed:
 			authFails++
-			p.m.Upstream(key, ns, "tags", "auth_denied")
+			p.m.Upstream(key, metricOrg(key, ns, false), "tags", "auth_denied")
 			continue
 		case tags == nil:
-			p.m.Upstream(key, ns, "tags", "miss")
+			p.m.Upstream(key, metricOrg(key, ns, false), "tags", "miss")
 			continue
 		}
 		p.m.Upstream(key, ns, "tags", "hit")
@@ -62,7 +65,11 @@ func (p *Proxy) tags(w http.ResponseWriter, r *http.Request, cfg *config.Config,
 			p.challenge(w)
 			return
 		}
-		p.fail(w, "tags", http.StatusNotFound, "NAME_UNKNOWN", "repository not found in virtual repository "+key)
+		msg := "repository not found in virtual repository " + key
+		if key == "" {
+			msg = "repository not found: " + name
+		}
+		p.fail(w, "tags", http.StatusNotFound, "NAME_UNKNOWN", msg)
 		return
 	}
 	out := make([]string, 0, len(set))
@@ -132,7 +139,7 @@ func nextLink(base *url.URL, link string) string {
 			continue
 		}
 		u, err := base.Parse(part[s+1 : e])
-		if err == nil && strings.EqualFold(u.Host, base.Host) {
+		if err == nil && sameOrigin(u, base) {
 			return u.String()
 		}
 	}

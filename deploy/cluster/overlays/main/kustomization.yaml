@@ -8,7 +8,7 @@
 # To keep your settings in your own repository, copy this folder there and
 # point at a release tag instead of a relative path:
 #   resources:
-#     - https://github.com/nick-draper/quay-virtual-repos//deploy/cluster/base?ref=v1.0.0
+#     - https://github.com/nick-draper/quay-virtual-repos//deploy/cluster/base?ref=v1.1.0
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
@@ -36,7 +36,7 @@ configMapGenerator:
 images:
   - name: quay-virtual-repos
     newName: mirror.example.com:8443/platform/quay-virtual-repos
-    newTag: "1.0.0"
+    newTag: "1.1.0"
 
 patches:
   # Yours: the host name nodes pull from. It goes into the IDMS, so choose it

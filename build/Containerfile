@@ -1,9 +1,9 @@
 # Base images are pinned to exact tags; never use :latest.
 # Run build/check-base-tags.sh on a connected host before each build to see
 # whether newer tags exist, then bump these ARGs (or pass --build-arg).
-ARG GO_TOOLSET_TAG=1.27.4-1797222830
-ARG UBI_MINIMAL_TAG=9.9-1797315903
-ARG SKOPEO_TAG=9.9-1797341472
+ARG GO_TOOLSET_TAG=1.27.5-1798007849
+ARG UBI_MINIMAL_TAG=9.9-1798010985
+ARG SKOPEO_TAG=9.9-1797957347
 # Where the three base images are pulled from. In a disconnected environment,
 # copy them into your own registry first and pass, for example,
 #   --build-arg BASE_REGISTRY=mirror.example.com:8443/ubi9
@@ -12,7 +12,7 @@ ARG BASE_REGISTRY=registry.access.redhat.com/ubi9
 # and the image labels. Keep in step with the image tag. Named APP_VERSION,
 # not VERSION: the go-toolset base image sets its own VERSION environment
 # variable (the Go version), which would win inside RUN.
-ARG APP_VERSION=1.0.0
+ARG APP_VERSION=1.1.0
 
 # Two images from one Containerfile:
 #   podman build .                  -> production image (last stage, minimal): the proxy
@@ -50,6 +50,7 @@ LABEL name="quay-virtual-repos-tools" \
       base.skopeo="${SKOPEO_TAG}"
 COPY --from=build /opt/app-root/quay-virtual-repos /usr/local/bin/quay-virtual-repos
 COPY --chmod=0755 test/functional/smoke.sh /usr/local/bin/vrepo-smoke
+COPY LICENSE NOTICE LICENSES/ /licenses/
 # skopeo keeps its auth file under $HOME; give the arbitrary OpenShift UID a
 # writable one.
 ENV HOME=/tmp
@@ -70,6 +71,7 @@ LABEL name="quay-virtual-repos" \
       base.go-toolset="${GO_TOOLSET_TAG}" \
       base.ubi-minimal="${UBI_MINIMAL_TAG}"
 COPY --from=build /opt/app-root/quay-virtual-repos /usr/local/bin/quay-virtual-repos
+COPY LICENSE NOTICE LICENSES/ /licenses/
 USER 1001
 EXPOSE 8080 8081
 ENTRYPOINT ["/usr/local/bin/quay-virtual-repos"]

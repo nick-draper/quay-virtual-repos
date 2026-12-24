@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package config
 
 import "testing"
@@ -35,5 +38,39 @@ func TestParseRejectsBadConfig(t *testing.T) {
 		if _, err := Parse([]byte(cfg)); err == nil {
 			t.Errorf("%s: expected an error", name)
 		}
+	}
+}
+
+func TestResolvePassThrough(t *testing.T) {
+	off, err := Parse([]byte(`{"upstream":"https://q","virtualRepos":{"ops":["a"]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if off.PassThrough {
+		t.Fatal("passThrough must be off by default")
+	}
+	if _, _, ok := off.Resolve("local/app"); ok {
+		t.Fatal("without passThrough a name under no key must not resolve")
+	}
+	on, err := Parse([]byte(`{"upstream":"https://q","virtualRepos":{"ops":["a"]},"passThrough":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, cands, ok := on.Resolve("local/app")
+	if !ok || key != "" || len(cands) != 1 || cands[0] != "local/app" {
+		t.Fatalf("pass-through should resolve to itself with an empty key, got %q %v %v", key, cands, ok)
+	}
+	key, cands, _ = on.Resolve("ops/x")
+	if key != "ops" || cands[0] != "a/x" {
+		t.Fatalf("virtual repos must still win, got %q %v", key, cands)
+	}
+}
+
+func TestUpstreamWithAPathIsRejected(t *testing.T) {
+	if _, err := Parse([]byte(`{"upstream":"https://quay.example.com/prefix","virtualRepos":{"a":["b"]}}`)); err == nil {
+		t.Fatal("an upstream with a path must be rejected")
+	}
+	if _, err := Parse([]byte(`{"upstream":"https://quay.example.com/","virtualRepos":{"a":["b"]}}`)); err != nil {
+		t.Fatalf("a trailing slash is still fine: %v", err)
 	}
 }

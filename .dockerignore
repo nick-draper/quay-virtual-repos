@@ -1,0 +1,10 @@
+# Keeps the image build context small. The Containerfile copies only go.mod,
+# cmd/, internal/, test/functional/smoke.sh, LICENSE and NOTICE.
+.git
+.github
+bin
+dist
+docs
+deploy
+coverage.out
+coverage.html

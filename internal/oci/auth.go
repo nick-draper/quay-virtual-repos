@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package oci
 
 import (
@@ -19,6 +22,10 @@ import (
 // errAuth means Quay refused the credentials (or the scope) at the token
 // endpoint. The proxy treats it as "not available in this namespace" and moves
 // on; only if every candidate fails this way does the client get a 401.
+//
+// A login that Quay refused is refused whatever is asked for, so the next
+// candidates are answered from memory (see tokenSource.refused) and a wrong
+// password reaches the client as a 401 after a single request to Quay.
 var errAuth = errors.New("upstream token request unauthorized")
 
 // challenge is the Bearer challenge Quay returns from GET /v2/.
@@ -43,6 +50,22 @@ type tokenSource struct {
 	tokens    map[string]cachedToken
 	inflight  map[string]*tokenCall
 	lastSweep time.Time
+
+	// refused remembers, per login, until when Quay's refusal of that login
+	// is trusted. With a login sent, Quay answers 401 at the token endpoint
+	// only when it refuses the login itself, never because of the scope
+	// (a login without access gets a token that grants nothing). So one 401
+	// settles every scope, and a virtual repository with several orgs must
+	// not send the same refused password once per org: Quay counts each as a
+	// failed login and, while it blocks the account for a moment after a
+	// failure, answers the rest with 429.
+	refused map[string]time.Time
+
+	// accepted remembers, per login, until when Quay's acceptance of that
+	// login is trusted: as long as the token it came with, five minutes at
+	// most. A login check on the ping then needs no request to Quay for a
+	// login that is already pulling.
+	accepted map[string]time.Time
 }
 
 type cachedToken struct {
@@ -63,14 +86,22 @@ type tokenCall struct {
 const (
 	// challengeTTL bounds how long the discovered token endpoint is trusted.
 	challengeTTL = 5 * time.Minute
-	// deniedTTL is how long a refused login is remembered. Short, so a
-	// permission granted in Quay starts working within seconds, but long
-	// enough that a node with a bad pull secret cannot hammer Quay's login.
+	// deniedTTL is how long a refused login or scope is remembered. Short,
+	// so a password put right or a permission granted in Quay starts working
+	// within seconds, but long enough that a node with a bad pull secret
+	// cannot hammer Quay's login: Quay counts every failed login and blocks
+	// the account for longer each time.
 	deniedTTL = 10 * time.Second
 )
 
 func newTokenSource(client *http.Client) *tokenSource {
-	return &tokenSource{client: client, tokens: map[string]cachedToken{}, inflight: map[string]*tokenCall{}}
+	return &tokenSource{
+		client:   client,
+		tokens:   map[string]cachedToken{},
+		refused:  map[string]time.Time{},
+		accepted: map[string]time.Time{},
+		inflight: map[string]*tokenCall{},
+	}
 }
 
 func (t *tokenSource) discover(ctx context.Context, upstream *url.URL) (*challenge, error) {
@@ -120,6 +151,9 @@ func (t *tokenSource) probe(ctx context.Context, upstream *url.URL) (*challenge,
 	case http.StatusUnauthorized:
 		for _, h := range resp.Header.Values("WWW-Authenticate") {
 			if parsed := parseBearerChallenge(h); parsed != nil {
+				if err := checkRealm(upstream, parsed.realm); err != nil {
+					return nil, err
+				}
 				return parsed, nil
 			}
 		}
@@ -129,6 +163,23 @@ func (t *tokenSource) probe(ctx context.Context, upstream *url.URL) (*challenge,
 	default:
 		return nil, fmt.Errorf("discover token endpoint: status %d from upstream /v2/", resp.StatusCode)
 	}
+}
+
+// checkRealm refuses a token endpoint that clients' logins must not be sent
+// to. The realm is whatever address the upstream names, and Quay names its
+// own public host name, which can differ from the address the proxy uses to
+// reach it. So the host is trusted, as every registry client trusts it, but
+// the address must be a plain http(s) URL and must not step down from https
+// to http, which would send logins in clear text.
+func checkRealm(upstream *url.URL, realm string) error {
+	u, err := url.Parse(realm)
+	if err != nil || u.Host == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
+		return fmt.Errorf("discover token endpoint: upstream names an invalid token realm %q", realm)
+	}
+	if upstream.Scheme == "https" && u.Scheme != "https" {
+		return fmt.Errorf("discover token endpoint: upstream is https but its token realm %q is not", realm)
+	}
+	return nil
 }
 
 // invalidate drops a cached token, used when Quay rejects a token the proxy
@@ -156,6 +207,20 @@ func (t *tokenSource) login(ctx context.Context, upstream *url.URL, authz string
 	return err
 }
 
+// loginKnown reports whether login would answer from memory, without a
+// request to Quay: Quay refused the credential a moment ago, or accepted it
+// and that is still trusted.
+func (t *tokenSource) loginKnown(upstream *url.URL, authz string) bool {
+	if authz == "" {
+		return false
+	}
+	now := time.Now()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	login := cacheKey(upstream.String(), authz)
+	return t.refusedLocked(login, now) || now.Before(t.accepted[login])
+}
+
 func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, scope string) (string, error) {
 	c, err := t.discover(ctx, upstream)
 	if err != nil {
@@ -165,9 +230,24 @@ func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, sc
 		return "", nil
 	}
 	key := cacheKey(upstream.String(), authz, scope)
+	// login names the credential itself, whatever it is used for. It stays
+	// empty for a client without a login: Quay answers those per scope.
+	login := ""
+	if authz != "" {
+		login = cacheKey(upstream.String(), authz)
+	}
 
 	now := time.Now()
 	t.mu.Lock()
+	if t.refusedLocked(login, now) {
+		t.mu.Unlock()
+		return "", errAuth
+	}
+	if scope == "" && login != "" && now.Before(t.accepted[login]) {
+		// A login check for a login Quay accepted a moment ago.
+		t.mu.Unlock()
+		return "", nil
+	}
 	if ct, ok := t.tokens[key]; ok && now.Before(ct.expires) {
 		t.mu.Unlock()
 		if ct.denied {
@@ -191,7 +271,7 @@ func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, sc
 
 	// The shared request must not die with the first caller's connection.
 	fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
-	call.token, call.err = t.fetch(fctx, c, authz, scope, key, now)
+	call.token, call.err = t.fetch(fctx, c, authz, scope, key, login, now)
 	cancel()
 	t.mu.Lock()
 	delete(t.inflight, key)
@@ -200,7 +280,7 @@ func (t *tokenSource) tokenFor(ctx context.Context, upstream *url.URL, authz, sc
 	return call.token, call.err
 }
 
-func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key string, now time.Time) (string, error) {
+func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key, login string, now time.Time) (string, error) {
 	u, err := url.Parse(c.realm)
 	if err != nil {
 		return "", fmt.Errorf("bad token realm %q: %w", c.realm, err)
@@ -214,6 +294,13 @@ func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key
 	}
 	u.RawQuery = q.Encode()
 
+	if login != "" {
+		// A 429 here can be Quay's block on an account after a failed login.
+		// Sending the request again sends the password again, so stop as
+		// soon as this login is known to be refused: another request with
+		// it, on its way at the same time, may have been told so meanwhile.
+		ctx = withRetryGate(ctx, func() bool { return !t.isRefused(login) })
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		return "", err
@@ -228,13 +315,30 @@ func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key
 	defer resp.Body.Close()
 	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	switch {
+	case resp.StatusCode == http.StatusUnauthorized && login != "":
+		// Quay refused the login itself. That holds for every scope.
+		t.mu.Lock()
+		t.refused[login] = time.Now().Add(deniedTTL)
+		delete(t.accepted, login)
+		t.mu.Unlock()
+		return "", errAuth
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
 		t.mu.Lock()
 		t.tokens[key] = cachedToken{denied: true, expires: now.Add(deniedTTL)}
 		t.mu.Unlock()
 		return "", errAuth
+	case resp.StatusCode == http.StatusTooManyRequests && t.isRefused(login):
+		// The block that follows the refusal of this same login.
+		return "", errAuth
 	case resp.StatusCode != http.StatusOK:
 		return "", fmt.Errorf("token request: unexpected status %d", resp.StatusCode)
+	}
+	if login != "" {
+		// Quay accepted the login. Whatever was remembered against it is
+		// out of date, for example after the password was put right.
+		t.mu.Lock()
+		delete(t.refused, login)
+		t.mu.Unlock()
 	}
 	var tr struct {
 		Token       string `json:"token"`
@@ -264,6 +368,9 @@ func (t *tokenSource) fetch(ctx context.Context, c *challenge, authz, scope, key
 	if ttl > 0 {
 		t.mu.Lock()
 		t.tokens[key] = cachedToken{token: tok, expires: now.Add(ttl)}
+		if login != "" {
+			t.accepted[login] = now.Add(ttl)
+		}
 		t.mu.Unlock()
 	}
 	return tok, nil
@@ -279,6 +386,31 @@ func (t *tokenSource) sweepLocked(now time.Time) {
 			delete(t.tokens, k)
 		}
 	}
+	for k, until := range t.refused {
+		if now.After(until) {
+			delete(t.refused, k)
+		}
+	}
+	for k, until := range t.accepted {
+		if now.After(until) {
+			delete(t.accepted, k)
+		}
+	}
+}
+
+// isRefused reports whether Quay refused this login a moment ago.
+func (t *tokenSource) isRefused(login string) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.refusedLocked(login, time.Now())
+}
+
+func (t *tokenSource) refusedLocked(login string, now time.Time) bool {
+	if login == "" {
+		return false
+	}
+	until, ok := t.refused[login]
+	return ok && now.Before(until)
 }
 
 // tokenGrantsPull reports whether a registry JWT says it allows pulling repo.

@@ -3,6 +3,15 @@ Copyright 2026 The quay-virtual-repos authors
 
 Licensed under the Apache License, Version 2.0. See the LICENSE file.
 
+The released binaries and images contain the Go runtime and standard
+library, Copyright 2009 The Go Authors, under a BSD 3-Clause licence. Its
+text is in LICENSES/Go-BSD-3-Clause.txt. The project has no other
+dependencies.
+
+The container images are built on Red Hat Universal Base Images, which are
+covered by the Red Hat UBI end user licence agreement. Each image carries
+the licences of its packages.
+
 This is an independent project. It is not affiliated with, endorsed by or
 supported by Red Hat. Red Hat, Red Hat Quay and OpenShift are trademarks of
 Red Hat, Inc.

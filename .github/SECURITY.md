@@ -33,8 +33,9 @@ through. We most want to hear about:
 
 - anything that lets a client read an image its own login could not read
   directly from the registry
-- anything that sends a client's login or a registry token to a host other
-  than the configured upstream
+- anything that sends a client's login to a host other than the configured
+  upstream and the token endpoint that upstream names, or a registry token
+  to a host other than the upstream
 - anything that lets a client write, delete or change content through the proxy
 - anything that lets one client's requests exhaust the proxy for everyone
   (beyond the documented in-flight limit)
@@ -46,6 +47,10 @@ through. We most want to hear about:
   five minutes and a refused one for ten seconds, so a password changed in
   Quay can still pass the ping for a few minutes. The same limits apply to
   pulls.
+- The client's login goes to the token endpoint named in the upstream's
+  `/v2/` challenge, as with every registry client. For Quay that is Quay
+  itself. The proxy refuses a token endpoint that is not http(s) or that
+  steps down from https to http.
 - The admin port (`/metrics`, `/healthz`, `/readyz`) has no login. Keep it off
   any Route and restrict it with a NetworkPolicy or firewall, as the shipped
   manifests do.

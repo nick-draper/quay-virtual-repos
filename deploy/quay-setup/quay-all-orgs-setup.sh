@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Set up Quay organizations for the proxy: a read team, its member, a default
 # permission and the permission on existing repositories. One file, no other
 # script needed. Needs bash, curl, grep, sed. Safe to run again.
@@ -13,13 +16,16 @@
 set -uo pipefail
 : "${QUAY:?set QUAY to the registry URL}" "${TOKEN:?set TOKEN to an OAuth access token}"
 READ_USER=${1:?read user}; shift
-OUT=$(mktemp); trap 'rm -f "$OUT" "$OUT.r"' EXIT
+OUT=$(mktemp); AUTH=$(mktemp); trap 'rm -f "$OUT" "$OUT.r" "$AUTH"' EXIT
+# The token goes to curl in a file only this user can read, so it never shows
+# in the process list. mktemp creates the file with mode 600.
+printf 'Authorization: Bearer %s\n' "$TOKEN" > "$AUTH"
 
-get() { curl -sS -H "Authorization: Bearer $TOKEN" "$QUAY/api/v1$1"; }
+get() { curl -sS -H @"$AUTH" "$QUAY/api/v1$1"; }
 api() { # method path [json]
   local m=$1 p=$2 d=${3:-} code
   code=$(curl -sS -o "$OUT" -w '%{http_code}' -X "$m" \
-    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -H @"$AUTH" -H 'Content-Type: application/json' \
     ${d:+-d "$d"} "$QUAY/api/v1$p")
   case $code in
     2*) [[ ${QUIET-} == 1 ]] || echo "  $m $p -> $code";;

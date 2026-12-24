@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package oci
 
 import (
@@ -39,6 +42,10 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 
 	if path == "/v2" || path == "/v2/" {
 		record(r.Context()).kind = "ping"
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			p.fail(w, "ping", http.StatusMethodNotAllowed, "UNSUPPORTED", "this registry is a read-only virtual repository")
+			return
+		}
 		authz, ok := p.clientAuthz(r, cfg)
 		if !ok {
 			p.challenge(w)
@@ -46,7 +53,17 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 		}
 		// A client that sent a login gets it checked by Quay, so that
 		// `podman login` against the proxy fails for a wrong password
-		// instead of reporting success.
+		// instead of reporting success. A login Quay has already answered
+		// for is served from memory, so a node can always negotiate. One
+		// that needs a request to Quay counts against the in-flight limit
+		// like any other request.
+		if r.Header.Get("Authorization") != "" && !p.tokens.loginKnown(cfg.UpstreamURL(), authz) {
+			release, ok := p.acquire(w)
+			if !ok {
+				return
+			}
+			defer release()
+		}
 		if r.Header.Get("Authorization") != "" {
 			if err := p.tokens.login(r.Context(), cfg.UpstreamURL(), authz); errors.Is(err, errAuth) {
 				p.challenge(w)
@@ -65,19 +82,11 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if p.sem != nil {
-		select {
-		case p.sem <- struct{}{}:
-			defer func() { <-p.sem }()
-		default:
-			p.m.Event("shed")
-			w.Header().Set("Retry-After", "2")
-			p.fail(w, "other", http.StatusServiceUnavailable, "TOOMANYREQUESTS", "proxy is at its concurrent request limit")
-			return
-		}
+	release, ok := p.acquire(w)
+	if !ok {
+		return
 	}
-	p.m.InFlight(1)
-	defer p.m.InFlight(-1)
+	defer release()
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		p.fail(w, "other", http.StatusMethodNotAllowed, "UNSUPPORTED", "this registry is a read-only virtual repository")
 		return
@@ -125,6 +134,28 @@ func (p *Proxy) serveRegistry(w http.ResponseWriter, r *http.Request) {
 	default:
 		p.fail(w, "other", http.StatusNotFound, "NAME_UNKNOWN", "unknown endpoint")
 	}
+}
+
+// acquire takes one slot of the in-flight limit. When none is free it answers
+// 503, which a node treats as "try the next mirror", and reports false.
+func (p *Proxy) acquire(w http.ResponseWriter) (release func(), ok bool) {
+	if p.sem != nil {
+		select {
+		case p.sem <- struct{}{}:
+		default:
+			p.m.Event("shed")
+			w.Header().Set("Retry-After", "2")
+			p.fail(w, "other", http.StatusServiceUnavailable, "TOOMANYREQUESTS", "proxy is at its concurrent request limit")
+			return nil, false
+		}
+	}
+	p.m.InFlight(1)
+	return func() {
+		p.m.InFlight(-1)
+		if p.sem != nil {
+			<-p.sem
+		}
+	}, true
 }
 
 // clientAuthz returns the Authorization header to present to Quay's token

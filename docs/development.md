@@ -12,7 +12,7 @@ deploy/cluster/base/       on OpenShift: Deployment, Service, Route, PDB, HPA, N
 deploy/cluster/components/ opt-in parts: monitoring (ServiceMonitor, alert rules)
 deploy/cluster/overlays/   main (proxy + monitoring) and dev (proxy only, two pods): your values go here
 deploy/podman-host/        on a RHEL host: systemd unit, env file, config, install.sh (RHEL 8, podman 4.0)
-deploy/idms/               IDMS examples with version-free paths
+deploy/idms/               IDMS and ITMS examples with version-free paths
 deploy/monitoring/perses/  Perses datasource and dashboard (v1alpha1 and v1alpha2 variants)
 deploy/smoke-test/         throwaway pod for the smoke test
 build/                     Containerfile (proxy and tools images), check-base-tags.sh
@@ -55,6 +55,7 @@ its card.
 |---|---|---|
 | Unit | Lookup order, token exchange against a fake Quay, redirects, tag merging, read-only, hot reload, the 1.0.0 regression cases, the metrics exporter | `make test` (also run inside every image build) |
 | End to end | The real binary in front of a real registry, pulled with real skopeo; hot reload | `make e2e` ([`test/e2e/e2e.sh`](../test/e2e/e2e.sh)) |
+| Image | Both built images, run read-only with every capability dropped and an arbitrary user id: version, licence files, health, pulls and a refused push through the proxy container, hot reload, clean stop | `make image image-tools image-test` ([`test/image/image-test.sh`](../test/image/image-test.sh)) |
 | Functional | A **deployed** instance against its real Quay, including logins | [`test/functional/smoke.sh`](../test/functional/smoke.sh), or `vrepo-smoke` in the tools pod |
 | Load | Request latency and throughput, proxy compared with direct Quay | `test/load/pull.js` with k6 v2.4.0 |
 | Pull storm | Cold image pulls across nodes through the IDMS | `test/load/vrepo-pull-storm-job.yaml` (set parallelism to your worker count) |
@@ -64,7 +65,9 @@ login is covered by the unit tests and the functional test, not by `make e2e`.
 
 CI (`.github/workflows/ci.yml`) runs lint, unit tests with coverage (the
 total is shown in the job summary and must stay above a floor), the
-end-to-end test and an image build on every pull request.
+end-to-end test, an image build and the image test on every pull request.
+`.github/workflows/vulncheck.yml` runs `make vulncheck` (govulncheck) on every
+pull request and once a week.
 
 ## Rules
 
@@ -94,16 +97,16 @@ tools and actions are pinned; nothing uses `latest`.
 | Component | Pinned to | Where |
 |---|---|---|
 | Base image registry | `registry.access.redhat.com/ubi9` (in a disconnected environment pass `--build-arg BASE_REGISTRY=<your registry>/ubi9`) | `ARG BASE_REGISTRY` in `build/Containerfile` |
-| Builder image | `ubi9/go-toolset:1.27.4-1797222830` | `ARG GO_TOOLSET_TAG` in `build/Containerfile` |
-| Runtime image | `ubi9/ubi-minimal:9.9-1797315903` | `ARG UBI_MINIMAL_TAG` in `build/Containerfile` |
-| Tools image base | `ubi9/skopeo:9.9-1797341472` | `ARG SKOPEO_TAG` in `build/Containerfile` |
-| Go toolchain | `go1.27.4` (`GOTOOLCHAIN=local`, never downloads) | `toolchain` line in `go.mod` |
-| Release version | `1.0.0` | `ARG APP_VERSION` in `build/Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/podman-host/quay-virtual-repos.env` |
+| Builder image | `ubi9/go-toolset:1.27.5-1798007849` | `ARG GO_TOOLSET_TAG` in `build/Containerfile` |
+| Runtime image | `ubi9/ubi-minimal:9.9-1798010985` | `ARG UBI_MINIMAL_TAG` in `build/Containerfile` |
+| Tools image base | `ubi9/skopeo:9.9-1797957347` | `ARG SKOPEO_TAG` in `build/Containerfile` |
+| Go toolchain | `go1.27.5` for the tests and the release binaries. The images use the Go version of the builder image (`GOTOOLCHAIN=local`, never downloads), so keep the two in step | `toolchain` line in `go.mod` |
+| Release version | `1.1.0` | `ARG APP_VERSION` in `build/Containerfile`; `images:` in the `kustomization.yaml` files under `deploy/cluster`; `IMAGE` in `deploy/podman-host/quay-virtual-repos.env` |
 
 | Image | Build target | Contents | Use |
 |---|---|---|---|
-| `quay-virtual-repos:1.0.0` | default (last stage) | proxy on `ubi-minimal` | the proxy |
-| `quay-virtual-repos-tools:1.0.0` | `--target tools` | proxy, `skopeo`, `vrepo-smoke` | tools pod |
+| `quay-virtual-repos:1.1.0` | default (last stage) | proxy on `ubi-minimal` | the proxy |
+| `quay-virtual-repos-tools:1.1.0` | `--target tools` | proxy, `skopeo`, `vrepo-smoke` | tools pod |
 
 Build on the connected build server. `go vet` and all tests run inside the
 build, so a failing test stops it:
@@ -111,10 +114,10 @@ build, so a failing test stops it:
 ```bash
 ./build/check-base-tags.sh          # pinned vs newest tags; bump the ARGs if newer
 podman build --platform linux/amd64 \
-  -t mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 -f build/Containerfile .
+  -t mirror.example.com:8443/platform/quay-virtual-repos:1.1.0 -f build/Containerfile .
 podman build --platform linux/amd64 --target tools \
-  -t mirror.example.com:8443/platform/quay-virtual-repos-tools:1.0.0 -f build/Containerfile .
-podman run --rm mirror.example.com:8443/platform/quay-virtual-repos:1.0.0 --version   # 1.0.0
+  -t mirror.example.com:8443/platform/quay-virtual-repos-tools:1.1.0 -f build/Containerfile .
+podman run --rm mirror.example.com:8443/platform/quay-virtual-repos:1.1.0 --version   # 1.1.0
 ```
 
 For a disconnected environment, export the two images (`podman save --format

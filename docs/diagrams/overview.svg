@@ -61,7 +61,7 @@
 <rect x="266.7" y="245.1" width="4.1" height="4.1" rx="1.1" fill="#C3C3D0"/>
 <text class="s" x="66.4" y="247.2" font-size="9.35" fill="#737383" font-weight="500" letter-spacing="1.1">CLIENT</text>
 <text class="s" x="66.4" y="272.2" font-size="15.40" fill="#F5F5FA" font-weight="600">OpenShift node</text>
-<text class="s" x="66.4" y="294.2" font-size="12.65" fill="#A9A9B8">CRI-O follows the IDMS and</text>
+<text class="s" x="66.4" y="294.2" font-size="12.65" fill="#A9A9B8">CRI-O follows the mirror set and</text>
 <text class="s" x="66.4" y="312.2" font-size="12.65" fill="#A9A9B8">sends its own pull secret login.</text>
 <text class="m" x="66.4" y="332.2" font-size="11.55" fill="#8EE3F2" font-weight="500">registry.redhat.io/rhel9</text>
 <text class="m" x="66.4" y="349.2" font-size="11.55" fill="#8EE3F2" font-weight="500">→ …/redhat-operators/rhel9</text>
@@ -75,11 +75,11 @@
 <rect x="730.7" y="219.9" width="4.1" height="4.1" rx="1.1" fill="#7C55E8"/>
 <text class="s" x="478.2" y="222.0" font-size="9.35" fill="#DCCBFF" font-weight="500" letter-spacing="1.1">VIRTUAL REPOSITORY PROXY</text>
 <text class="s" x="478.2" y="247.0" font-size="15.40" fill="#F5F5FA" font-weight="600">quay-virtual-repos</text>
-<text class="s" x="478.2" y="269.0" font-size="12.65" fill="#E6DEF8">Read-only. No cache, no storage.</text>
+<text class="s" x="478.2" y="269.0" font-size="12.65" fill="#E6DEF8">Read-only. No image cache or storage.</text>
 <text class="s" x="478.2" y="287.0" font-size="12.65" fill="#E6DEF8">Passes the node's login through.</text>
 <rect x="476.8" y="332.6" width="264.5" height="75.6" rx="10" fill="#1B1040" stroke="#B197FC" stroke-width="1"/>
 <text class="m" x="491.8" y="356.6" font-size="11.55" fill="#CDBBFF">"redhat-operators": [</text>
-<text class="m" x="505.8" y="374.2" font-size="11.55" fill="#F5F5FA" font-weight="500">"ops-4.21", "ops-4.20"</text>
+<text class="m" x="505.8" y="374.2" font-size="10.34" fill="#F5F5FA" font-weight="500">"pipelines-1-20", "pipelines-1-19"</text>
 <text class="m" x="491.8" y="391.9" font-size="11.55" fill="#CDBBFF">]</text>
 <rect x="926.4" y="190.4" width="223.6" height="128.6" rx="14" fill="#B197FC" opacity=".16" filter="url(#glow)"/>
 <rect x="916.4" y="176.4" width="243.6" height="138.6" rx="14" fill="url(#b-teal)"/>
@@ -91,8 +91,8 @@
 <rect x="942.9" y="211.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
 <rect x="942.9" y="215.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
 <rect x="942.9" y="219.0" width="11" height="2.8" rx="1.4" fill="#0B0B12"/>
-<text class="s" x="970.4" y="221.4" font-size="14.85" fill="#F5F5FA" font-weight="600">Quay org  ops-4.21</text>
-<text class="s" x="936.4" y="248.4" font-size="12.65" fill="#A9A9B8">newest version</text>
+<text class="s" x="970.4" y="221.4" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-20</text>
+<text class="s" x="936.4" y="248.4" font-size="12.65" fill="#A9A9B8">Quay org, newest version</text>
 <rect x="936.4" y="268.4" width="126.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
 <rect x="1116.0" y="268.4" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
 <rect x="936.4" y="282.4" width="89.6" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
@@ -106,8 +106,8 @@
 <rect x="942.9" y="377.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
 <rect x="942.9" y="381.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
 <rect x="942.9" y="385.3" width="11" height="2.8" rx="1.4" fill="#C3C3D0"/>
-<text class="s" x="970.4" y="387.7" font-size="14.85" fill="#F5F5FA" font-weight="600">Quay org  ops-4.20</text>
-<text class="s" x="936.4" y="414.7" font-size="12.65" fill="#A9A9B8">previous version</text>
+<text class="s" x="970.4" y="387.7" font-size="14.85" fill="#F5F5FA" font-weight="600">pipelines-1-19</text>
+<text class="s" x="936.4" y="414.7" font-size="12.65" fill="#A9A9B8">Quay org, previous version</text>
 <rect x="936.4" y="434.7" width="126.2" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
 <rect x="1116.0" y="434.7" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity=".045"/>
 <rect x="936.4" y="448.7" width="89.6" height="5" rx="2.5" fill="#FFFFFF" opacity=".07"/>
@@ -126,8 +126,9 @@
 <text class="s" x="818.0" y="369.4" font-size="11.00" fill="#DADAE4" text-anchor="middle" font-weight="600">2nd</text>
 <line x1="46.4" y1="508.7" x2="382.8" y2="508.7" stroke="#22222C" stroke-width="1"/>
 <circle cx="51.4" cy="527.7" r="4.5" fill="url(#g-teal)"/>
-<text class="s" x="64.4" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">The IDMS is written once</text>
-<text class="s" x="46.4" y="553.7" font-size="12.65" fill="#A9A9B8">It names the virtual path and never a real organisation.</text>
+<text class="s" x="64.4" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">Mirror sets are written once</text>
+<text class="s" x="46.4" y="553.7" font-size="12.65" fill="#A9A9B8">They name the virtual path and never a real</text>
+<text class="s" x="46.4" y="572.7" font-size="12.65" fill="#A9A9B8">organisation.</text>
 <line x1="458.2" y1="508.7" x2="759.8" y2="508.7" stroke="#22222C" stroke-width="1"/>
 <circle cx="463.2" cy="527.7" r="4.5" fill="url(#g-teal)"/>
 <text class="s" x="476.2" y="532.6" font-size="13.75" fill="#F5F5FA" font-weight="600">Versions are a list</text>

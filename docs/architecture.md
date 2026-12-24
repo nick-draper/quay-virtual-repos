@@ -15,9 +15,12 @@ several real Quay organisations look like one repository path.
 
 ## The problem it solves
 
-On a disconnected OpenShift cluster, nodes find mirrored images through an
-ImageDigestMirrorSet (IDMS). If each operator version is mirrored into its own
-Quay org, the IDMS has to name that org, so every new version means an IDMS
+On a disconnected OpenShift cluster, nodes find mirrored images through mirror
+sets: an ImageDigestMirrorSet (IDMS) for pulls by digest and an
+ImageTagMirrorSet (ITMS) for pulls by tag. The proxy serves both. Operator
+images are pulled by digest, so the rest of this guide speaks of the IDMS.
+
+If each operator version is mirrored into its own Quay org, the IDMS has to name that org, so every new version means an IDMS
 change, and removing or changing an IDMS line makes the Machine Config
 Operator drain every node.
 
@@ -31,7 +34,7 @@ With the proxy in front:
 
 - **One Quay org per operator version.** Retiring a version is deleting its
   org.
-- **The IDMS never changes for a new version.** Versions are an ordered list
+- **The mirror sets never change for a new version.** Versions are an ordered list
   in the proxy's config file, which is reloaded without a restart.
 
 ## Where it runs
@@ -50,6 +53,8 @@ One instance fronts exactly one registry. It is the same image either way:
 
 ### More than one instance
 
+![Two instances in front of two registries, as the first and second mirror](diagrams/instances.svg)
+
 Nothing stops you running a second instance in front of a second registry and
 listing both in the IDMS. The instances do not know about each other: the
 node walks its mirror list and tries the next one when the first errors or
@@ -61,13 +66,18 @@ own `--instance-name` so logs and metrics tell them apart.
 ![Sequence of requests for one image pull](diagrams/pull-sequence.svg)
 
 1. Clients ping `/v2/` and get a Basic challenge, so CRI-O sends its pull
-   secret credentials on every request.
+   secret credentials on every request. A ping that carries a login, as
+   `podman login` sends, is checked with Quay.
 2. For each candidate repo, the proxy exchanges the client's own credentials
    at Quay's `/v2/auth` for a pull token scoped to that repo. Quay stays the
    authority on who can pull what. Tokens are cached briefly, keyed by a hash
    of the credentials and scope. Concurrent requests for the same token share
-   one request to Quay. A refused login is remembered for 10 seconds, so a
-   node with a bad pull secret cannot hammer Quay.
+   one request to Quay. A login that Quay refuses is remembered for 10
+   seconds for everything it asks for: a wrong password costs one request to
+   Quay, comes back as 401, and a node with a bad pull secret cannot hammer
+   Quay's login. When Quay answers 429, the proxy waits and asks again, up to
+   four times, unless the login is known to be refused or Quay asks for a
+   wait of more than three seconds.
 3. **Manifests and referrers**: candidates are tried in order and the first
    hit is returned as-is. A tag that exists in several orgs resolves to the
    first org listed, so list newest first.
@@ -117,16 +127,19 @@ to their next mirror without waiting for timeouts.
 | Decision | Why |
 |---|---|
 | Standard library only | `go build` needs no module downloads, so the image builds in a disconnected environment; nothing third-party to track for vulnerabilities |
-| No cache, no storage | Nothing to size, back up or invalidate; Quay stays the only copy of the data. The proxy holds a few megabytes of tokens and digest locations |
+| No image cache, no storage | Nothing to size, back up or invalidate; Quay stays the only copy of the data. The proxy holds a few megabytes of tokens and digest locations |
 | Login pass-through | Quay stays the authority on who can pull what. The proxy has no credentials of its own unless you turn on `allowAnonymous` |
 | Read-only | A node's pull secret can never be used to change registry content through this path |
 | One upstream per instance | The proxy passes the client's login to one registry and holds none of its own. A second registry gets its own instance, and the node's mirror list chooses between them |
 | Tag lookups stop at the first error | Serving an older org's copy of a tag when the newer org is briefly failing would silently run the wrong version |
-| Separate admin port | Metrics and health must never be reachable through the public Route |
+| Separate admin port | `/metrics` and `/readyz` have no login, so they must never be reachable through the public Route. `/healthz` says only that the process is up and is on both ports |
 
 ## Limits
 
 - Read-only. Mirror into the real orgs with oc-mirror.
 - One upstream registry per instance (by design: run one instance per registry).
+- The token endpoint that Quay names in its `/v2/` challenge is trusted with
+  the client's login, as every registry client trusts it. The proxy refuses
+  one that steps down from https to http.
 - `_catalog` isn't supported. Referrers return the first org's answer; they aren't merged.
 - It does not copy images between registries. That is [quay-registry-sync](https://github.com/nick-draper/quay-registry-sync).

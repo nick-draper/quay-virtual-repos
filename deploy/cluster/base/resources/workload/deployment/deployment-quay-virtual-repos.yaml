@@ -4,10 +4,9 @@ kind: Deployment
 metadata:
   name: quay-virtual-repos
 spec:
-  # Sized for a cluster of about a dozen nodes: three pods on three different nodes, so one
-  # can be drained and one can fail with a pod still serving. The autoscaler
-  # owns the replica count after the first apply.
-  replicas: 3
+  # No replicas here: the autoscaler owns the count, so applying this again
+  # never scales the pods back. Its floor is three pods on three different
+  # nodes, so one can be drained and one can fail with a pod still serving.
   revisionHistoryLimit: 3
   strategy:
     type: RollingUpdate

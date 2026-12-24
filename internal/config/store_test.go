@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 package config
 
 import (
@@ -128,5 +131,56 @@ func TestStoreWatchAppliesEditsAndStops(t *testing.T) {
 	case <-done:
 	case <-time.After(5 * time.Second):
 		t.Fatal("watch did not stop")
+	}
+}
+
+// A file that cannot be read is counted and reported once, like a file that
+// cannot be parsed, so the reload-failure alert can fire for it.
+func TestStoreCountsAnUnreadableFileOnce(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	good := []byte(`{"upstream":"https://q","virtualRepos":{"ops":["a"]}}`)
+	if err := os.WriteFile(path, good, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var okN, failN int
+	s, err := NewStore(path, quiet(), func(ok bool) {
+		if ok {
+			okN++
+		} else {
+			failN++
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Reload(false); err == nil {
+		t.Fatal("the first poll after the file went away must report it")
+	}
+	for i := 0; i < 3; i++ {
+		if err := s.Reload(false); err != nil {
+			t.Fatalf("a later poll must stay quiet, got %v", err)
+		}
+	}
+	if failN != 1 {
+		t.Fatalf("want one counted failure, got %d", failN)
+	}
+	if s.Get() == nil || s.Get().Upstream != "https://q" {
+		t.Fatal("the last good config must stay active")
+	}
+	// The same file comes back: nothing to load, and a later loss is
+	// reported again.
+	if err := os.WriteFile(path, good, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Reload(false); err != nil {
+		t.Fatal(err)
+	}
+	os.Remove(path)
+	if err := s.Reload(false); err == nil || failN != 2 {
+		t.Fatalf("a second loss must be reported again: err %v, failures %d", err, failN)
 	}
 }

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 # Install or update quay-virtual-repos on a podman host, beside the Quay it
 # fronts (RHEL 8, podman 4.0). Run as root from this directory:
 #

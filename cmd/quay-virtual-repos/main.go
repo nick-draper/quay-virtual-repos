@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // quay-virtual-repos: a read-only "virtual repository" in front of Red Hat Quay.
 //
 // Quay has no virtual repositories. This service exposes one namespace
@@ -22,7 +25,7 @@ import (
 	"github.com/nick-draper/quay-virtual-repos/internal/server"
 )
 
-// version is set at build time: -ldflags "-X main.version=1.0.0".
+// version is set at build time: -ldflags "-X main.version=1.1.0".
 var version = "dev"
 
 func main() {

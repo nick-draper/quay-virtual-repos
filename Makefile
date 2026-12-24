@@ -1,15 +1,16 @@
 # quay-virtual-repos: common tasks. `make help` lists them.
-VERSION      ?= 1.0.0
+VERSION      ?= 1.1.0
 IMAGE        ?= quay-virtual-repos
 TOOLS_IMAGE  ?= quay-virtual-repos-tools
 ENGINE       ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
 BASE_REGISTRY ?= registry.access.redhat.com/ubi9
 KUSTOMIZE    ?= $(shell command -v kustomize >/dev/null 2>&1 && echo "kustomize build" || echo "kubectl kustomize")
 LDFLAGS      := -s -w -X main.version=$(VERSION)
+GOVULNCHECK  := golang.org/x/vuln/cmd/govulncheck@v1.11.0
 DIST_PLATFORMS := linux/amd64 linux/arm64
 
 .DEFAULT_GOAL := help
-.PHONY: diagrams help build test cover fmt fmt-check vet lint deps-check shellcheck manifests e2e image image-tools dist clean check
+.PHONY: diagrams vulncheck help build test cover fmt fmt-check vet lint deps-check shellcheck manifests e2e image image-tools image-test dist clean check
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -38,8 +39,11 @@ deps-check: ## Fail if anything outside the standard library is imported
 	@out=$$(go list -deps -f '{{if not .Standard}}{{.ImportPath}}{{end}}' ./... | grep -v '^github.com/nick-draper/quay-virtual-repos' || true); \
 	if [ -n "$$out" ]; then echo "non-standard-library imports:"; echo "$$out"; exit 1; fi
 
+vulncheck: ## Known vulnerabilities in the code and the Go version (needs internet access)
+	go run $(GOVULNCHECK) ./...
+
 shellcheck: ## Lint the shell scripts
-	shellcheck -S warning build/*.sh deploy/quay-setup/*.sh test/*.sh test/functional/*.sh test/e2e/*.sh deploy/podman-host/*.sh
+	shellcheck -S warning build/*.sh deploy/quay-setup/*.sh test/*.sh test/functional/*.sh test/e2e/*.sh test/image/*.sh deploy/podman-host/*.sh
 
 manifests: ## Render every kustomization and check the YAML file rules
 	$(KUSTOMIZE) deploy/cluster/base >/dev/null
@@ -62,6 +66,9 @@ image-tools: ## Build the tools image (skopeo, smoke test)
 	$(ENGINE) build --platform linux/amd64 --target tools --build-arg BASE_REGISTRY=$(BASE_REGISTRY) \
 	  --build-arg APP_VERSION=$(VERSION) -t $(TOOLS_IMAGE):$(VERSION) -f build/Containerfile .
 
+image-test: ## Run both built images as hardened containers (see test/image/image-test.sh)
+	ENGINE=$(ENGINE) IMAGE=$(IMAGE):$(VERSION) TOOLS_IMAGE=$(TOOLS_IMAGE):$(VERSION) VERSION=$(VERSION) test/image/image-test.sh
+
 dist: ## Static release binaries and checksums into ./dist
 	@mkdir -p dist
 	@for p in $(DIST_PLATFORMS); do \
@@ -70,6 +77,7 @@ dist: ## Static release binaries and checksums into ./dist
 	  CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" \
 	    -o dist/quay-virtual-repos-$(VERSION)-$$os-$$arch ./cmd/quay-virtual-repos || exit 1; \
 	done
+	@cp LICENSE NOTICE LICENSES/Go-BSD-3-Clause.txt dist/
 	@cd dist && sha256sum quay-virtual-repos-* > SHA256SUMS && cat SHA256SUMS
 
 diagrams: ## Redraw the SVG diagrams in docs/diagrams (needs python3)

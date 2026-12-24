@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright 2026 The quay-virtual-repos authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Draws every diagram in docs/diagrams/ as a standalone SVG.
 
     python3 docs/diagrams/diagrams.py        (or: make diagrams)
@@ -537,20 +540,20 @@ def steps(d, y, items, x0=40, x1=W - 40, h=96, gap=22, tone_of=None):
 def overview():
     d = Doc("overview", "What it does", "One stable path in front of many Quay organisations",
             "The node pulls a virtual path. The proxy resolves it against an ordered list of real organisations.", 470)
-    d.node(40, 170, 215, 150, "OpenShift node", ["CRI-O follows the IDMS and", "sends its own pull secret login."],
+    d.node(40, 170, 215, 150, "OpenShift node", ["CRI-O follows the mirror set and", "sends its own pull secret login."],
            kind="Client", mono=["registry.redhat.io/rhel9", "→ …/redhat-operators/rhel9"])
-    d.node(395, 150, 260, 190, "quay-virtual-repos", ["Read-only. No cache, no storage.", "Passes the node's login through."],
+    d.node(395, 150, 260, 190, "quay-virtual-repos", ["Read-only. No image cache or storage.", "Passes the node's login through."],
            tone="teal", kind="Virtual repository proxy")
     d.rect(411, 264, 228, 60, fill="#1B1040", stroke="#B197FC", rx=10, sw=1)
     d.text(424, 283, '"redhat-operators": [', 10.5, "#CDBBFF", mono=True)
-    d.text(436, 297, '"ops-4.21", "ops-4.20"', 10.5, TEXT, 500, mono=True)
+    d.text(436, 297, '"pipelines-1-20", "pipelines-1-19"', 9.4, TEXT, 500, mono=True)
     d.text(424, 311, "]", 10.5, "#CDBBFF", mono=True)
-    s1 = d.store(790, 140, 210, 110, "Quay org  ops-4.21", ["newest version"], "teal")
-    s2 = d.store(790, 272, 210, 110, "Quay org  ops-4.20", ["previous version"])
+    s1 = d.store(790, 140, 210, 110, "pipelines-1-20", ["Quay org, newest version"], "teal")
+    s2 = d.store(790, 272, 210, 110, "pipelines-1-19", ["Quay org, previous version"])
     d.arrow([(255, 245), (393, 245)], "teal", label="pull by digest")
     d.arrow([(655, 215), (745, 215), (745, s1[2]), (s1[0], s1[2])], "teal", label="1st", sw=1.7)
     d.arrow([(655, 290), (745, 290), (745, s2[2]), (s2[0], s2[2])], "grey", dash=True, label="2nd")
-    d.note(40, 418, "The IDMS is written once", "It names the virtual path and never a real organisation.", 290)
+    d.note(40, 418, "Mirror sets are written once", "They name the virtual path and never a real organisation.", 290)
     d.note(395, 418, "Versions are a list", "Add or retire a version by editing one config file. No restart.", 260)
     d.note(735, 418, "Quay stays in charge", "Every request is authorised by Quay with the client's own login.", 265, "violet")
     return d
@@ -726,7 +729,7 @@ def install_steps():
          ("Deploy", "Set your values in an overlay and apply it."),
          ("Verify", "Pods ready, 401 on the Route, a real pull by digest.")]
     b = [("Pull secret", "Add an entry for the proxy's exact host and port."),
-         ("IDMS", "Version-free paths. Adding mirrors does not drain."),
+         ("Mirror sets", "Version-free paths. Creating an IDMS does not drain nodes. Creating an ITMS does."),
          ("Monitoring", "ServiceMonitor, alerts, optional dashboard.")]
     steps(d, 150, a, h=100)
     y2 = 276
@@ -754,7 +757,7 @@ def podman_host():
     d = Doc("podman-host", "Install on a podman host", "One systemd service beside Quay on the same host",
             "It serves TLS itself with the host certificate, and reloads config and certificates with no restart.", 480)
     d.node(40, 200, 168, 100, "Clients", ["cluster nodes,", "skopeo, podman"], kind="Pulls")
-    d.node(40, 346, 168, 92, "Prometheus", ["optional scrape"], kind="Observability")
+    d.node(40, 346, 168, 92, "Prometheus", ["optional, and only with", "ADMIN_LISTEN=:8445"], kind="Observability")
     d.group(302, 156, 698, 300, "Registry host: RHEL, podman, systemd", "violet")
     d.node(326, 188, 270, 128, "quay-virtual-repos.service", ["One container, host network, runs as", "user 1001. Restarts on failure."],
            tone="violet", kind="systemd unit", mono=["podman run ... --read-only"])
@@ -765,6 +768,26 @@ def podman_host():
     d.arrow([(596, mr[2]), (mr[0], mr[2])], "violet", label="client's login", sw=1.7)
     d.arrow([(208, 392), (256, 392), (256, 284), (324, 284)], "grey", dash=True, label=":8445")
     d.arrow([(461, 346), (461, 318)], "grey")
+    return d
+
+
+def instances():
+    d = Doc("instances", "More than one instance", "Two instances, two registries, one mirror list",
+            "The node tries the mirrors in order. The instances do not know about each other.", 512)
+    d.node(40, 214, 200, 150, "OpenShift node", ["One mirror set lists both", "instances under the same", "virtual path."], kind="Client")
+    d.node(380, 150, 250, 120, "quay-virtual-repos", ["--instance-name=main"], tone="teal", kind="Instance")
+    d.node(380, 308, 250, 120, "quay-virtual-repos", ["--instance-name=second"], kind="Instance")
+    s1 = d.store(790, 150, 210, 120, "Quay", ["first registry"], "teal")
+    s2 = d.store(790, 308, 210, 120, "Quay", ["second registry"])
+    d.arrow([(240, 264), (310, 264), (310, 210), (378, 210)], "teal", sw=1.7)
+    d.arrow([(240, 314), (310, 314), (310, 368), (378, 368)], "grey", dash=True)
+    d.badge(310, 210, 1, "teal")
+    d.badge(310, 368, 2, "plain")
+    d.arrow([(630, s1[2]), (s1[0], s1[2])], "teal", label="client's login", sw=1.7)
+    d.arrow([(630, s2[2]), (s2[0], s2[2])], "grey", label="client's login")
+    d.note(40, 452, "Same virtual names", "Give both instances the same virtual repository names, so one mirror set line works for either.", 290)
+    d.note(380, 452, "The node decides", "It moves to mirror 2 when mirror 1 errors or does not have the image.", 250)
+    d.note(735, 452, "Told apart by name", "Each instance carries its own name in its logs and metrics.", 265, "violet")
     return d
 
 
@@ -788,7 +811,7 @@ def quay_setup():
     return d
 
 
-ALL = [overview, problem, layout, pull_sequence, failover, internals, lifecycle, install_steps, podman_host, quay_setup]
+ALL = [overview, problem, layout, pull_sequence, failover, internals, lifecycle, install_steps, podman_host, quay_setup, instances]
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))

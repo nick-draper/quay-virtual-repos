@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package config loads, validates and hot-reloads the virtual repo map.
 package config
 
@@ -45,6 +48,14 @@ type Config struct {
 	// Useful to avoid editing the cluster global pull secret.
 	AllowAnonymous bool `json:"allowAnonymous"`
 
+	// PassThrough serves names that match no virtual repo key from the same
+	// path in Quay, so one host name serves virtual repos and plain orgs:
+	// team-ai/app is fetched from team-ai/app. Off by default: such names
+	// then get 404 NAME_UNKNOWN. The caller's own login is passed on as for
+	// virtual repos. With AllowAnonymous and a service login, a client
+	// without a login can then read every org that service login can read.
+	PassThrough bool `json:"passThrough"`
+
 	upstreamURL *url.URL
 	keys        []string // virtual repo keys, longest first
 }
@@ -67,7 +78,7 @@ func Parse(data []byte) (*Config, error) {
 	}
 	u, err := url.Parse(strings.TrimRight(c.Upstream, "/"))
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" || u.User != nil ||
-		u.RawQuery != "" || u.Fragment != "" {
+		u.RawQuery != "" || u.Fragment != "" || u.Path != "" {
 		return nil, fmt.Errorf("config: invalid upstream %q (want https://host[:port])", c.Upstream)
 	}
 	c.upstreamURL = u
@@ -102,7 +113,8 @@ func Parse(data []byte) (*Config, error) {
 func (c *Config) UpstreamURL() *url.URL { return c.upstreamURL }
 
 // Resolve maps a requested repository name to the virtual repo key, and the
-// ordered list of real Quay repository names to try.
+// ordered list of real Quay repository names to try. With PassThrough, a name
+// under no key resolves to itself with an empty key.
 func (c *Config) Resolve(name string) (key string, candidates []string, ok bool) {
 	for _, k := range c.keys {
 		if name == k || strings.HasPrefix(name, k+"/") {
@@ -113,6 +125,9 @@ func (c *Config) Resolve(name string) (key string, candidates []string, ok bool)
 			return k, candidates, true
 		}
 	}
+	if c.PassThrough {
+		return "", []string{name}, true
+	}
 	return "", nil, false
 }
 
@@ -122,7 +137,9 @@ type Store struct {
 	mu   sync.RWMutex
 	cfg  *Config
 	sum  [sha256.Size]byte // content of the file last looked at, good or bad
-	log  *slog.Logger
+	// unreadable is set while the file cannot be read, so that is reported once.
+	unreadable bool
+	log        *slog.Logger
 
 	onLoad func(ok bool)
 }
@@ -152,12 +169,25 @@ func (s *Store) Get() *Config {
 func (s *Store) Reload(force bool) error {
 	data, err := os.ReadFile(s.path)
 	if err != nil {
+		// Count and report a file that cannot be read once, like a file
+		// that cannot be parsed, and not again on every poll.
+		s.mu.Lock()
+		seen := s.unreadable
+		s.unreadable = true
+		s.mu.Unlock()
+		if seen && !force {
+			return nil
+		}
+		if s.onLoad != nil {
+			s.onLoad(false)
+		}
 		return err
 	}
 	sum := sha256.Sum256(data)
-	s.mu.RLock()
+	s.mu.Lock()
+	s.unreadable = false
 	unchanged := !force && sum == s.sum
-	s.mu.RUnlock()
+	s.mu.Unlock()
 	if unchanged {
 		return nil
 	}
@@ -177,7 +207,7 @@ func (s *Store) Reload(force bool) error {
 	s.cfg, s.sum = cfg, sum
 	s.mu.Unlock()
 	s.log.Info("config loaded", "path", s.path, "upstream", cfg.Upstream, "virtualRepos", cfg.VirtualRepos,
-		"streamBlobs", cfg.StreamBlobs, "allowAnonymous", cfg.AllowAnonymous)
+		"streamBlobs", cfg.StreamBlobs, "allowAnonymous", cfg.AllowAnonymous, "passThrough", cfg.PassThrough)
 	return nil
 }
 

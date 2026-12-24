@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package metrics is a tiny stdlib-only Prometheus text exporter.
 package metrics
 
@@ -100,7 +103,7 @@ func (m *Metrics) Aborted(kind string) {
 	m.mu.Unlock()
 }
 
-// Event counts a named occurrence (token_retry, location_cache_hit, shed...).
+// Event counts a named occurrence: shed, token_retry or rate_limit_retry.
 func (m *Metrics) Event(name string) {
 	m.mu.Lock()
 	m.events[name]++
@@ -196,7 +199,7 @@ func (m *Metrics) ServeHTTP(w http.ResponseWriter, _ *http.Request) {
 	for _, k := range sortedKeys(m.aborted) {
 		fmt.Fprintf(&b, "quay_virtual_repos_aborted_total{kind=%q} %d\n", k, m.aborted[k])
 	}
-	b.WriteString("# HELP quay_virtual_repos_events_total Internal events (token_retry, location_cache_hit, shed, ...).\n# TYPE quay_virtual_repos_events_total counter\n")
+	b.WriteString("# HELP quay_virtual_repos_events_total Internal events (shed, token_retry, rate_limit_retry).\n# TYPE quay_virtual_repos_events_total counter\n")
 	for _, k := range sortedKeys(m.events) {
 		fmt.Fprintf(&b, "quay_virtual_repos_events_total{event=%q} %d\n", k, m.events[k])
 	}

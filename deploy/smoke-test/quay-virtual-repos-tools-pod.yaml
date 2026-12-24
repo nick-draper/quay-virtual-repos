@@ -28,7 +28,7 @@ spec:
   automountServiceAccountToken: false
   containers:
     - name: tools
-      image: mirror.example.com:8443/platform/quay-virtual-repos-tools:1.0.0
+      image: mirror.example.com:8443/platform/quay-virtual-repos-tools:1.1.0
       command: ["sleep", "14400"]
       resources:
         requests:

@@ -1,0 +1,21 @@
+---
+# The same mirror as example-virtual-repos-image-digest-mirror-set.yaml, for
+# images that are pulled by TAG. An ImageDigestMirrorSet only covers pulls by
+# digest. Leave this out if nothing on the cluster pulls these images by tag.
+#
+# A tag that exists in more than one org resolves to the first org listed for
+# the virtual repo, so list the newest version first.
+#
+# On OpenShift 4.20, creating this object DRAINS every node, and so does any
+# later change to it. Plan it for a maintenance window. The path names the
+# VIRTUAL repo, so a new version needs no change here.
+apiVersion: config.openshift.io/v1
+kind: ImageTagMirrorSet
+metadata:
+  name: example-virtual-repos
+spec:
+  imageTagMirrors:
+    - source: registry.redhat.io/rhel9
+      mirrors:
+        - registry.apps.example.com/redhat-operators/rhel9
+...

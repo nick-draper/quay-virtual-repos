@@ -23,12 +23,11 @@ configMapGenerator:
 images:
   - name: quay-virtual-repos
     newName: mirror.example.com:8443/platform/quay-virtual-repos
-    newTag: "1.0.0"
+    newTag: "1.1.0"
 
 patches:
   # Yours: the host name nodes pull from.
   - path: patches/network/route/route-quay-virtual-repos.yaml
-  # Two pods, and the autoscaler floor to match.
-  - path: patches/workload/deployment/deployment-quay-virtual-repos.yaml
+  # Two pods: the autoscaler floor.
   - path: patches/workload/horizontal-pod-autoscaler/horizontal-pod-autoscaler-quay-virtual-repos.yaml
 ...

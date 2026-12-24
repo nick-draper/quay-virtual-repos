@@ -41,5 +41,5 @@ configMapGenerator:
 images:
   - name: quay-virtual-repos
     newName: mirror.example.com:8443/platform/quay-virtual-repos
-    newTag: "1.0.0"
+    newTag: "1.1.0"
 ...

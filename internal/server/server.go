@@ -1,3 +1,6 @@
+// Copyright 2026 The quay-virtual-repos authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package server wires the proxy to its listeners: the registry port, the
 // admin port, TLS with certificate reload, and a graceful shutdown.
 package server
@@ -227,7 +230,7 @@ func Check(out io.Writer, configPath, tlsCert, tlsKey, caFile string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "config ok: upstream %s, streamBlobs %v, allowAnonymous %v\n", cfg.Upstream, cfg.StreamBlobs, cfg.AllowAnonymous)
+	fmt.Fprintf(out, "config ok: upstream %s, streamBlobs %v, allowAnonymous %v, passThrough %v\n", cfg.Upstream, cfg.StreamBlobs, cfg.AllowAnonymous, cfg.PassThrough)
 	keys := make([]string, 0, len(cfg.VirtualRepos))
 	for k := range cfg.VirtualRepos {
 		keys = append(keys, k)
