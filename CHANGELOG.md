@@ -6,6 +6,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- When the registry cannot be reached at all, a pull by digest and a tag
+  listing give up after the first org and answer 502. They asked every org
+  of the virtual repository first. The orgs are the same registry, so each
+  further try only made the client wait again, by up to a full timeout,
+  before it could use its next mirror. An org that answers with an error
+  status is still skipped for a digest, as before.
+- A tag list's next-page link that cannot be followed makes the listing
+  answer 502. The link was left out, which cut the merged tag list short
+  and still answered 200.
+
 ## [1.1.0] - 2026-12-24
 
 First release published as images and binaries.

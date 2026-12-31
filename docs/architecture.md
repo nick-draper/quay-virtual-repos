@@ -100,8 +100,10 @@ longest wait is a stalled layer stream, which is cut after 2 minutes.
 |---|---|
 | No org has the content | 404 |
 | Registry unreachable or erroring | 502 |
+| Registry unreachable (no answer at all) | 502 after the first org. The other orgs are the same registry, so they are not asked |
+| A tag list that cannot be read to its end | 502 (never a part of the list) |
 | A **tag** lookup where an earlier org errored | 502 (never an older org's copy of that tag) |
-| A **digest** lookup where an earlier org errored | served from a later org that has it |
+| A **digest** lookup where an earlier org answered with an error | served from a later org that has it |
 | Every token request refused (bad credentials) | 401 |
 | More than `max-in-flight` requests at once | 503 with `Retry-After` |
 | Layer stream with no bytes moving for 2 minutes | connection closed |
