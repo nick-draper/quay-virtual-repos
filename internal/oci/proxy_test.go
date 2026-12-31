@@ -59,6 +59,9 @@ type fakeQuay struct {
 	stallStorage   chan struct{}   // if set, storage sends half then blocks on it
 	authDelay      time.Duration
 	limitAuth      atomic.Int32 // this many token requests answer 429 first
+	tagsLinkBase   string       // put in front of the tag list's next-page link, e.g. another host
+	dropConns      atomic.Bool  // every connection is closed without an answer (Quay unreachable)
+	dropped        atomic.Int64 // requests that arrived while dropConns was set
 
 	// Quay's block after a failed login. With lockout set, a wrong password
 	// for an account that exists answers 401 and counts as a failed login,
@@ -134,6 +137,15 @@ func (q *fakeQuay) serveStorage(w http.ResponseWriter, r *http.Request) {
 func (q *fakeQuay) serveQuay(w http.ResponseWriter, r *http.Request) {
 	if q.down.Load() {
 		w.WriteHeader(http.StatusServiceUnavailable)
+		return
+	}
+	if q.dropConns.Load() {
+		q.dropped.Add(1)
+		if hj, ok := w.(http.Hijacker); ok {
+			if c, _, err := hj.Hijack(); err == nil {
+				c.Close()
+			}
+		}
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/_storage_proxy/") {
@@ -277,7 +289,7 @@ func (q *fakeQuay) serveQuay(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if len(page) == n && page[len(page)-1] != fr.tags[len(fr.tags)-1] {
-			w.Header().Set("Link", fmt.Sprintf(`</v2/%s/tags/list?n=%d&last=%s>; rel="next"`, repo, n, page[len(page)-1]))
+			w.Header().Set("Link", fmt.Sprintf(`<%s/v2/%s/tags/list?n=%d&last=%s>; rel="next"`, q.tagsLinkBase, repo, n, page[len(page)-1]))
 		}
 		json.NewEncoder(w).Encode(map[string]any{"name": repo, "tags": page})
 	}
