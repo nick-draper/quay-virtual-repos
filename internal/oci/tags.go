@@ -40,6 +40,9 @@ func (p *Proxy) tags(w http.ResponseWriter, r *http.Request, cfg *config.Config,
 			upstreamErrs++
 			p.m.Upstream(key, metricOrg(key, ns, false), "tags", "error")
 			p.log.Warn("upstream error", "kind", "tags", "repo", repo, "err", err)
+			if unreachable(err) {
+				break // the next org is the same Quay
+			}
 			continue
 		case res == authFailed:
 			authFails++
@@ -93,7 +96,10 @@ func (p *Proxy) listTags(ctx context.Context, cfg *config.Config, authz, repo st
 	}
 	next := cfg.UpstreamURL().String() + "/v2/" + repo + "/tags/list?n=1000"
 	var all []string
-	for page := 0; next != "" && page < 100; page++ {
+	for page := 0; next != ""; page++ {
+		if page >= maxTagPages {
+			return nil, upstreamFailed, fmt.Errorf("tags list of %s has more than %d pages", repo, maxTagPages)
+		}
 		resp, err := p.do(ctx, http.MethodGet, next, tok, http.Header{})
 		if err != nil {
 			return nil, upstreamFailed, err
@@ -117,7 +123,9 @@ func (p *Proxy) listTags(ctx context.Context, cfg *config.Config, authz, repo st
 			return nil, upstreamFailed, err
 		}
 		all = append(all, body.Tags...)
-		next = nextLink(resp.Request.URL, link)
+		if next, err = nextLink(resp.Request.URL, link); err != nil {
+			return nil, upstreamFailed, fmt.Errorf("tags list of %s: %w", repo, err)
+		}
 	}
 	if all == nil {
 		all = []string{}
@@ -125,23 +133,35 @@ func (p *Proxy) listTags(ctx context.Context, cfg *config.Config, authz, repo st
 	return all, 0, nil
 }
 
-// nextLink parses: Link: </v2/x/tags/list?n=1000&last=foo>; rel="next"
-func nextLink(base *url.URL, link string) string {
-	if link == "" {
-		return ""
-	}
+// maxTagPages bounds one org's tag list. A longer list is an error, never a
+// shorter list.
+const maxTagPages = 100
+
+// nextLink returns the address of the next page of a tag list, or "" when
+// the page was the last. Quay sends:
+//
+//	Link: </v2/x/tags/list?n=1000&last=foo>; rel="next"
+//
+// A next-page link that cannot be followed is an error: leaving it out would
+// cut the list short. A link to another host is not followed, because the
+// Quay token must go to Quay only.
+func nextLink(base *url.URL, link string) (string, error) {
 	for _, part := range strings.Split(link, ",") {
 		if !strings.Contains(part, `rel="next"`) {
 			continue
 		}
 		s, e := strings.Index(part, "<"), strings.Index(part, ">")
 		if s < 0 || e <= s {
-			continue
+			return "", fmt.Errorf("unreadable next page link %q", strings.TrimSpace(part))
 		}
 		u, err := base.Parse(part[s+1 : e])
-		if err == nil && sameOrigin(u, base) {
-			return u.String()
+		if err != nil {
+			return "", fmt.Errorf("unreadable next page link %q", part[s+1:e])
 		}
+		if !sameOrigin(u, base) {
+			return "", fmt.Errorf("next page link names another address, %q", u.Scheme+"://"+u.Host)
+		}
+		return u.String(), nil
 	}
-	return ""
+	return "", nil
 }

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -69,7 +70,9 @@ type resolution struct {
 //
 // For a digest, an org that fails is skipped and the next one is asked. For a
 // tag, an org that fails ends the lookup, because a later org could hand back
-// an older version of that tag.
+// an older version of that tag. When Quay itself cannot be reached the lookup
+// ends for a digest too: every org is the same Quay, and each further try
+// would make the client wait again before it can use its next mirror.
 func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l lookup) resolution {
 	if !nameRe.MatchString(l.name) {
 		return resolution{verdict: invalidName}
@@ -112,7 +115,7 @@ func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l loo
 		default:
 			p.m.Upstream(key, metricOrg(key, org, false), l.kind, "miss")
 		}
-		if out == upstreamFailed && !byDigest {
+		if out == upstreamFailed && (!byDigest || unreachable(err)) {
 			break
 		}
 	}
@@ -126,6 +129,14 @@ func (p *Proxy) resolve(r *http.Request, cfg *config.Config, authz string, l loo
 		res.verdict = notFound
 	}
 	return res
+}
+
+// unreachable reports whether err means that no answer came from the upstream
+// at all: the connection failed, was cut, or timed out. An HTTP status, even
+// a 5xx, is an answer and is not unreachable.
+func unreachable(err error) bool {
+	var ue *url.Error
+	return errors.As(err, &ue)
 }
 
 // metricOrg is the org label for the upstream metric. Under a virtual repo the
